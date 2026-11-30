@@ -216,6 +216,36 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     noErrors(s.errs); await s.close();
   });
 
+  /* 8. Background problems go on System Health, not pop-ups (CN-120, Nov 30): with the relay down for the Pilot Email,
+        the linksupport@ mail-in unreadable, and GitHub's hourly limit, staff see no toast or banner naming the relay,
+        GitHub or a flow, and the System Health line shows only for Jonna, with each Problem or Warning */
+  await check('Background problems show on System Health, only for Jonna, never as pop-ups', async () => {
+    for (const who of ['tester@example.org', 'jcritchley@mismo.org']) {
+      let limit = 1;
+      const s = await open(opts({ email: who, relay: (m, name) => {
+        if (name === 'emails') return { status: 503, body: { error: 'DOWN' } };
+        if (name === 'mailin') return { status: 500, body: { error: 'BROKEN' } };
+        if (m === 'PUT' && name === 'feedback' && limit > 0) { limit--; return { status: 429, body: { error: 'RATE_LIMITED' } }; }
+      } }));
+      const go = async tab => { await s.page.click('.hq nav button[data-hq="' + tab + '"]'); await s.page.waitForTimeout(900); };
+      await go('email'); await go('helpdesk');
+      await s.page.evaluate(() => { window.MLRelay.send('http://lambda-url.test/mismo-link/data/feedback', { method: 'PUT', body: '{}' }); });
+      await s.page.waitForTimeout(400);
+      const seen = await s.page.evaluate(() => {
+        const vis = el => el && !el.hidden && getComputedStyle(el).display !== 'none' && el.offsetParent !== null;
+        const words = ['#pt-toast.on', '#em-note', '#ml-ratewait', '.hd-note'].map(q => document.querySelector(q)).filter(vis).map(el => el.textContent).join(' | ');
+        const h = document.getElementById('ml-health');
+        return { words, health: h && !h.hidden ? h.textContent : '', items: MLHealth.list().map(x => x.level + ' ' + x.key) };
+      });
+      const tag = who + ': ' + JSON.stringify(seen);
+      expect(!/relay|GitHub|hourly limit|flow|feed|mail-in|ticket number/i.test(seen.words), 'a background problem is on a staff screen. ' + tag);
+      expect(seen.items.includes('Problem relay-email') && seen.items.includes('Problem mailin') && seen.items.includes('Warning ratelimit'), 'System Health is missing a line. ' + tag);
+      if (who === 'tester@example.org') expect(!seen.health, 'System Health shows for staff other than Jonna. ' + tag);
+      else expect(/System Health: 2 Problems, 1 Warning/.test(seen.health) && /Since /.test(seen.health) && /What fixes it/.test(seen.health), 'System Health line for Jonna is wrong. ' + tag);
+      noErrors(s.errs); await s.close();
+    }
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');

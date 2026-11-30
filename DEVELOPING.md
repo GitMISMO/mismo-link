@@ -30,3 +30,10 @@
   they give up instead of queueing. Timed re-reads: only the Help Desk has them, `helpdesk` every 2 minutes
   (3 when idle), `mailin` every 15 minutes, nothing while the tab is hidden, one catch-up read when it shows.
   Everything else reads once when the page opens. Check 7 in `tests/run.js` forces a 429 on a save.
+- **Background problems go on System Health (CN-120):** never a toast, banner or note for staff about something
+  they didn't just do (the relay not answering, GitHub's hourly limit, the linksupport@ mail-in, team emails with
+  no ticket number). Call `MLHealth.set(key, {level:"Problem"|"Warning", what, fix})` (and `MLHealth.clear(key)`
+  when it's fixed); it keeps when it started. There's no System Health page yet, so `#ml-health` is one quiet line
+  at the foot of the page, shown only when Jonna (jcritchley@mismo.org / @mba.org) is signed in. Messages about
+  the person's own action stay, calmly worded, never naming the relay, GitHub, flows, jobs or feeds (the
+  `#ml-ratewait` line just says the change will save shortly). Check 8 in `tests/run.js` covers it.

@@ -6,7 +6,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 
-const SESSION = `window.ResourcesSession={current:()=>({email:'tester@example.org',name:'Test Person'}),
+const SESSION = `window.ResourcesSession={current:()=>({email:'__EMAIL__',name:'Test Person'}),
   token:()=>'t',canEdit:()=>true,role:()=>'admin',requireAccess:()=>{document.documentElement.removeAttribute('data-rs-gate');return Promise.resolve(true);},
   signIn:()=>Promise.resolve(),onChange:()=>{},require:()=>Promise.resolve(),ready:Promise.resolve()};`;
 
@@ -31,7 +31,7 @@ async function open(opts = {}) {
   await page.route('**/*', async r => {
     const u = r.request().url();
     if (u.startsWith('http://hq.test/mismo-link/')) return r.fulfill({ body: fs.readFileSync(path.join(ROOT, 'index.html')), contentType: 'text/html' });
-    if (u.includes('/assets/session.js')) return r.fulfill({ contentType: 'application/javascript', body: SESSION });
+    if (u.includes('/assets/session.js')) return r.fulfill({ contentType: 'application/javascript', body: SESSION.replace('__EMAIL__', opts.email || 'tester@example.org') }); /* opts.email: who is signed in */
     if (u.includes('/assets/back.js')) return r.fulfill({ contentType: 'application/javascript', body: await backJs() });
     if (u.includes('/assets/holiday.js')) return r.fulfill({ contentType: 'application/javascript', body: await holidayJs() });
     if (u.includes('lambda-url')) {

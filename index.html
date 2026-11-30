@@ -651,6 +651,12 @@ body.railmini .hq nav .navsep{display:none}
 #app-email .em-note{border:1px solid var(--border);border-left:3px solid var(--warn);background:var(--surface-2);border-radius:8px;padding:13px 16px;font-size:13px;line-height:1.6;color:var(--ink-2);margin:0 0 16px}
 #app-email .em-note b{color:var(--ink)}
 #app-email .em-note[hidden]{display:none}
+/* System Health (CN-120): one quiet line, only for Jonna */
+.ml-health{margin:18px 0 6px;font-size:12.5px;color:var(--ink-3)}
+.ml-health[hidden]{display:none}
+.ml-health summary{cursor:pointer}
+.ml-health ul{margin:6px 0 0;padding-left:18px;line-height:1.55;color:var(--ink-2)}
+.ml-health li b{color:var(--ink)}
 </style>
 <style>
 /* ---------- Feedback: the form in the right-hand panel ---------- */
@@ -672,7 +678,6 @@ body.railmini .hq nav .navsep{display:none}
 /* ---------- Help Desk ---------- */
 #app-helpdesk .hd-tile{cursor:pointer}
 #app-helpdesk .hd-tile:hover{border-color:var(--sky)}
-#app-helpdesk .hd-note{border:1px solid var(--border);border-left:3px solid var(--warn);background:var(--surface);border-radius:8px;padding:11px 14px;font-size:13px;color:var(--ink-2);margin:0 0 14px}
 #app-helpdesk .hd-team{margin-top:22px}
 #rpane .hd-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
 #rpane .hd-esc{border:1px solid var(--border);border-left:3px solid var(--sky);border-radius:8px;padding:12px 14px;margin:0 0 16px;background:var(--surface-2)}
@@ -1003,6 +1008,8 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 
 <section class="pane" id="app-help"></section>
 
+<details class="ml-health" id="ml-health" hidden><summary></summary><ul></ul></details>
+
 </div>
 
 <aside class="rpane" id="rpane" aria-hidden="true" aria-labelledby="rp-title">
@@ -1238,6 +1245,46 @@ window.__mismoLinkGate = (function(){
 
 <script>
 /* ===================================================================
+   System Health (CN-120, Nov 30, 2026). Problems in the background (the
+   save relay not answering, GitHub's hourly limit, the linksupport@
+   mail-in, team emails it could not file) are never a pop-up or banner
+   for staff. Each goes here as a Problem or Warning line: what is wrong,
+   since when, and what fixes it. MISMO Link has no System Health page
+   yet, so this is one quiet line at the foot of the page that only
+   Jonna sees (and only when there is something on it).
+     MLHealth.set(key, {level:"Problem"|"Warning", what, fix})
+     MLHealth.clear(key)
+   =================================================================== */
+window.MLHealth = (function(){
+  "use strict";
+  var JONNA = ["jcritchley@mismo.org", "jcritchley@mba.org"], items = {};
+  function isJonna(){
+    try{ var s = window.ResourcesSession && ResourcesSession.current(); return JONNA.indexOf(String((s && s.email) || "").trim().toLowerCase()) >= 0; }
+    catch(e){ return false; }
+  }
+  function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function when(t){ var d = new Date(t); return d.toLocaleDateString("en-US", {month:"short", day:"numeric"}) + ", " + d.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); }
+  function paint(){
+    var el = document.getElementById("ml-health"); if(!el) return;
+    var list = Object.keys(items).map(function(k){ return items[k]; });
+    if(!list.length || !isJonna()){ el.hidden = true; return; }
+    list.sort(function(a, b){ return (a.level === b.level ? 0 : a.level === "Problem" ? -1 : 1) || a.since - b.since; });
+    var p = list.filter(function(x){ return x.level === "Problem"; }).length, w = list.length - p;
+    el.querySelector("summary").textContent = "System Health: " + [p ? p + " Problem" + (p === 1 ? "" : "s") : "", w ? w + " Warning" + (w === 1 ? "" : "s") : ""].filter(Boolean).join(", ");
+    el.querySelector("ul").innerHTML = list.map(function(x){
+      return '<li><b>' + esc(x.level) + ':</b> ' + esc(x.what) + ' Since ' + esc(when(x.since)) + '.' + (x.fix ? ' What fixes it: ' + esc(x.fix) : '') + '</li>';
+    }).join("");
+    el.hidden = false;
+  }
+  function set(key, o){ var was = items[key]; items[key] = {level:o.level === "Problem" ? "Problem" : "Warning", what:o.what || "", fix:o.fix || "", since:was ? was.since : Date.now()}; paint(); }
+  function clear(key){ if(items[key]){ delete items[key]; paint(); } }
+  function list(){ return Object.keys(items).map(function(k){ return Object.assign({key:k}, items[k]); }); }
+  return {set:set, clear:clear, list:list, paint:paint, isJonna:isJonna};
+})();
+</script>
+
+<script>
+/* ===================================================================
    GitHub's hourly limit (CN-117, Nov 29, 2026). Every MISMO tool reads
    and saves through the one save relay, and the relay uses one GitHub
    account with 5,000 calls an hour for all of them. When it runs out
@@ -1251,6 +1298,9 @@ window.__mismoLinkGate = (function(){
        when the pause ends, so a change is never taken back or lost,
        with a quiet line at the foot of the page saying it will save
        shortly (and a leave-the-page warning while one is waiting).
+       That line is about the person's own change, so it never names
+       GitHub or the relay (CN-120); the limit itself goes on System
+       Health as a Warning.
    =================================================================== */
 window.MLRelay = (function(){
   "use strict";
@@ -1282,11 +1332,14 @@ window.MLRelay = (function(){
     until = Math.max(until, now + PAUSE, Math.min(at || 0, now + LONGEST));
     if(tm) clearTimeout(tm);
     tm = setTimeout(release, until - now + 250);
+    if(window.MLHealth) MLHealth.set("ratelimit", {level:"Warning", what:"The save relay's shared GitHub account reached its hourly limit; MISMO Link stopped reading and is holding saves until " + clock() + ".",
+      fix:"Nothing, usually: it clears when the hour resets and held saves go through then. If it keeps happening, look for a MISMO tool or job reading too often."});
     paint();
   }
   function release(){
     tm = null;
     if(paused()){ tm = setTimeout(release, until - Date.now() + 250); return; }
+    if(window.MLHealth) MLHealth.clear("ratelimit");
     var w = waiters; waiters = []; w.forEach(function(f){ f(); }); paint();
   }
   function wait(){ return paused() ? new Promise(function(r){ waiters.push(r); }) : Promise.resolve(); }
@@ -1301,8 +1354,7 @@ window.MLRelay = (function(){
         "box-shadow:0 1px 4px rgba(13,49,76,.18);border:1px solid rgba(13,49,76,.12)";
       document.body.appendChild(el);
     }
-    el.textContent = "MISMO's save service is at GitHub's hourly limit. " +
-      (held === 1 ? "Your change is" : "Your " + held + " changes are") + " kept on this page and will save shortly" +
+    el.textContent = (held === 1 ? "Your change is" : "Your " + held + " changes are") + " kept on this page and will save shortly" +
       (paused() ? " (about " + clock() + ")" : "") + ".";
     el.hidden = false;
   }
@@ -1999,7 +2051,7 @@ return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Fe
     var pe = window.__pilotEmail, to = get(r,"email");
     /* Pilot Email not loaded (relay down, or the tab never opened): send the
        plain wording rather than nothing, and say which one went. */
-    if(!pe || !pe.html){ draftSubscriberFallback(r); toast("Pilot Email not loaded, so the plain version opened."); return; }
+    if(!pe || !pe.html){ draftSubscriberFallback(r); toast("The plain version of the email opened."); return; }
     var subject = pe.subject || "MISMO Link AI Pilot Program";
     var who = (get(r,"company") || get(r,"name") || "partner").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
     try{
@@ -2192,7 +2244,8 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
       '<ul><li>MISMO Link HQ is at <b>resources.mismo.org/mismo-link/</b>, behind the shared resources.mismo.org sign-in. Access is set per person in People &amp; Access against <b>mismo-link</b>.</li>' +
       '<li>The pages are in the public GitHub repository <b>GitMISMO/mismo-link</b>, which holds no records.</li>' +
       '<li>Every record is in the private repository <b>GitMISMO/mismo-link-data</b>, read and saved through the save relay (project <b>mismo-link</b>): data/partners, data/progress, data/signatures, data/settings, data/emails (the Pilot Email), data/feedback (with its attachments), data/helpdesk (the tickets and Who Handles Tickets), data/hdfile... (help form screenshots) and data/mailin (emails to linksupport@ waiting to be logged). Every save is a commit, so there is a history.</li>' +
-      '<li>Every MISMO tool shares the save relay\'s GitHub account and its 5,000 calls an hour. If that runs out, MISMO Link waits it out: nothing is read for a few minutes, and a change you make is kept on the page and saves on its own when the hour resets, with a quiet line at the foot of the page saying so. Nothing is lost; just leave the tab open until the line goes away.</li></ul>'],
+      '<li>Every MISMO tool shares the save relay\'s GitHub account and its 5,000 calls an hour. If that runs out, MISMO Link waits it out: nothing is read for a few minutes, and a change you make is kept on the page and saves on its own when the hour resets, with a quiet line at the foot of the page saying so. Nothing is lost; just leave the tab open until the line goes away.</li>' +
+      '<li><b>System Health:</b> problems in the background (the save relay not answering, the hourly limit, emails to linksupport@ that could not be filed, team emails with no ticket number) never pop up for staff. They show only to Jonna, as one quiet System Health line at the foot of the page listing each Problem or Warning, since when, and what fixes it.</li></ul>'],
 ["How It\'s Connected","How the help desk is connected",
 '<ul><li><b>Email:</b> linksupport@mismo.org is a shared mailbox (linksupport@mba.org). The Power Automate flow <b>MISMO Link - linksupport Mailbox</b>, on Jonna\'s account, saves each new email to data/mailin in GitMISMO/mismo-link-data. It uses its own GitHub key, <b>MISMO Link - linksupport mail-in</b>, which can reach only that repository and expires November 21, 2027; renew it before then and paste the new one into the flow\'s Initialize variable step.</li>' +
 '<li><b>Filing emails:</b> each save starts the GitHub workflow <b>Help desk mail-in</b> in GitMISMO/mismo-link-data (.github/workflows/mailin.yml, script .github/scripts/mailin.mjs), which files waiting emails into data/helpdesk and skips newsletters. Every six hours it also marks filed emails done and clears their HTML. MISMO Link HQ still files anything waiting when it is open, as a backup.</li>' +
@@ -2329,15 +2382,18 @@ usingRelay = true;
 put(docs[SLOT] || SEED);
 saved = current();
 $("em-note").hidden = true;
+if(window.MLHealth) MLHealth.clear("relay-email");
 paintState();
 }).catch(function(e){
 usingRelay = false;
 put(readLocal() || SEED);
 saved = current();
 var n = $("em-note");
-n.innerHTML = "<b>Could not reach the save relay</b> (" + (e.status || "no response") + "). "
-+ "Edits are kept on this computer only for now. Editing and copying still work.";
+/* CN-120: the person only hears about their own edits, calmly; the relay goes on System Health */
+n.innerHTML = "Edits here are kept on this computer for now. Editing and copying still work.";
 n.hidden = false;
+if(window.MLHealth && e.status !== 401) MLHealth.set("relay-email", {level:"Problem", what:"The Pilot Email could not be read from the save relay (" + (e.status || "no response") + "), so edits to it are kept on that computer only.",
+  fix:"Check the save relay is up and project mismo-link can read data/emails in GitMISMO/mismo-link-data, then reload."});
 paintState();
 });
 }
@@ -2890,7 +2946,7 @@ var DEFAULT_TEAM = {level1:{name:"Kellie Stoll", email:"kstoll@mismo.org"}, leve
 var DAY = 86400000, RESOLVED_DAYS = 30, VIEWKEY = "mismo-link.helpdesk.view";
 
 var hd = {docs:{}, sha:null}, loaded = false, failed = null, canEdit = false, started = false;
-var partners = {}, filter = "open", kind = "all", q = "", openId, tmr = null, mailNote = "", moreDone = false, landed = null;
+var partners = {}, filter = "open", kind = "all", q = "", openId, tmr = null, moreDone = false, landed = null;
 var view = "board"; try{ if(localStorage.getItem(VIEWKEY) === "list") view = "list"; }catch(e){}
 
 /* ---------- small helpers ---------- */
@@ -3137,7 +3193,7 @@ function render(){
     '<div class="pt-seg" role="group" aria-label="Type">' + kinds.map(function(k){ return '<button type="button" data-hdk="' + esc(k[0]) + '" aria-pressed="' + (kind === k[0]) + '">' + esc(k[1]) + '</button>'; }).join("") + '</div>' +
     '<div class="pt-seg" role="group" aria-label="View"><button type="button" data-hdv="board" aria-pressed="' + (view === "board") + '">' + icon("board") + 'Board</button><button type="button" data-hdv="list" aria-pressed="' + (view === "list") + '">' + icon("list") + 'List</button></div></div>';
   el.innerHTML = head + band +
-    (mailNote ? '<div class="hd-note">' + mailNote + '</div>' : "") + bar +
+    bar +
     '<div id="hd-view"></div>' + teamCard() +
     '<p class="foot">Tickets: mismo-link-data, data/helpdesk. Emails to ' + esc(SUPPORT) + ' come in through data/mailin. Nothing is sent from this page; replies open in Outlook.</p>';
   var qi = $("hd-q"); qi.value = q;
@@ -3483,7 +3539,8 @@ function processMail(o){
         list.push(d["tickets/" + id]); done[k] = id; seen[mid] = id; made++;
       });
     }).then(function(){
-      if(held){ mailNote = held + " email" + (held === 1 ? "" : "s") + " from the team to " + SUPPORT + " had no ticket number, so " + (held === 1 ? "it was" : "they were") + " not logged. Put the ticket number (for example MLHD-00054) in the subject to log a reply."; render(); }
+      if(held && window.MLHealth) MLHealth.set("mailin-noticket", {level:"Warning", what:held + " email" + (held === 1 ? "" : "s") + " from the team to " + SUPPORT + " had no ticket number, so " + (held === 1 ? "it was" : "they were") + " not logged.",
+        fix:"Put the ticket number (for example MLHD-00054) in the subject to log a reply, or add the note to the ticket by hand."});
       if(!Object.keys(done).length && !heldKeys.length) return;
       var next = JSON.parse(JSON.stringify(box.docs));
       Object.keys(done).forEach(function(k){ next[k].processed = done[k] ? {at:nowIso(), ticket:done[k]} : {at:nowIso(), ticket:null, skipped:"newsletter or automatic email"}; next[k].html = ""; next[k].body = ""; });
@@ -3492,7 +3549,11 @@ function processMail(o){
         if(made || added) toast((made ? made + " new ticket" + (made === 1 ? "" : "s") : "") + (made && added ? " and " : "") + (added ? added + " email" + (added === 1 ? "" : "s") + " added to tickets" : "") + " from " + SUPPORT + ".");
       });
     });
-  }).catch(function(e){ console.warn("help desk mail:", e && e.message); });
+  }).then(function(){ if(window.MLHealth) MLHealth.clear("mailin"); }, function(e){
+    console.warn("help desk mail:", e && e.message);
+    if(window.MLHealth && !(e && (e.status === 401 || e.status === 429))) MLHealth.set("mailin", {level:"Problem", what:"Emails to " + SUPPORT + " waiting in data/mailin could not be filed (" + ((e && (e.status || e.message)) || "no response") + ").",
+      fix:"Check the save relay and the Help desk mail-in workflow in GitMISMO/mismo-link-data; MISMO Link files waiting emails again on its next read."});
+  });
 }
 
 
