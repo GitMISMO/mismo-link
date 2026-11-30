@@ -162,6 +162,60 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     }
   });
 
+  /* 7. GitHub's hourly limit (CN-117, Nov 29): a save that hits a 429 is kept and sent after the pause;
+        the Help Desk re-reads every 2 minutes (3 idle), mail-in every 15, nothing while the tab is hidden */
+  await check("GitHub's hourly limit: a forced 429 keeps the change and saves it after; read timings", async () => {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    expect(!/\bfetch\(RELAY/.test(html), 'a relay call skips MLRelay.send (fetch(RELAY ...)');
+    let limit = 0;
+    const s = await open(opts({ clock: true, relay: (m, name) => {
+      if (m === 'PUT' && limit > 0) { limit--; return { status: 429, body: { error: 'RATE_LIMITED', message: 'API rate limit exceeded' } }; }
+    } }));
+    const go = async tab => { await s.page.click('.hq nav button[data-hq="' + tab + '"]'); await s.page.waitForTimeout(800); };
+    /* the save: the Pilot Email's subject line */
+    await go('email');
+    limit = 1;
+    await s.page.fill('#em-subj', 'Rate limit test subject');
+    await s.page.click('#em-save'); await s.page.waitForTimeout(1200);
+    const mid = await s.page.evaluate(() => ({ line: (document.getElementById('ml-ratewait') || {}).hidden === false ? document.getElementById('ml-ratewait').textContent : '',
+      subj: document.getElementById('em-subj').value, waiting: MLRelay.waiting(), paused: MLRelay.paused() }));
+    expect(mid.subj === 'Rate limit test subject', 'the change was taken back: ' + JSON.stringify(mid));
+    expect(mid.paused && mid.waiting === 1, 'the relay did not pause with the save waiting: ' + JSON.stringify(mid));
+    expect(/will save shortly/.test(mid.line), 'no quiet line saying it will save shortly: ' + JSON.stringify(mid));
+    expect(!s.puts.includes('emails'), 'the save went through during the pause');
+    /* nothing is read while paused */
+    const g0 = s.gets.length;
+    await s.page.clock.fastForward('04:00'); await s.page.waitForTimeout(800);
+    expect(s.gets.length === g0, 'read during the pause: ' + s.gets.slice(g0).join(', '));
+    await s.page.clock.fastForward('01:30'); await s.page.waitForTimeout(1500);
+    const after = await s.page.evaluate(() => ({ line: !(document.getElementById('ml-ratewait') || { hidden: true }).hidden, waiting: MLRelay.waiting(),
+      subj: document.getElementById('em-subj').value, state: document.getElementById('em-state').textContent }));
+    expect(s.puts.includes('emails'), 'the waiting save was never sent after the pause');
+    expect(!after.line && after.waiting === 0 && after.subj === 'Rate limit test subject' && /Saved/.test(after.state), 'after the pause: ' + JSON.stringify(after));
+    /* Help Desk timings */
+    const t = await s.page.evaluate(() => window.__mlHelpdeskTimings);
+    expect(t && t.busy === 120000 && t.idle === 180000 && t.other === 900000, 'Help Desk read timings: ' + JSON.stringify(t));
+    await go('helpdesk');
+    const count = n => s.gets.filter(x => x === n).length;
+    let h = count('helpdesk');
+    await s.page.clock.fastForward('01:00'); await s.page.waitForTimeout(600);
+    expect(count('helpdesk') === h, 'Help Desk re-read sooner than 2 minutes');
+    await s.page.clock.fastForward('01:10'); await s.page.waitForTimeout(600);
+    expect(count('helpdesk') === h + 1, 'Help Desk did not re-read after 2 minutes (' + (count('helpdesk') - h) + ')');
+    /* hidden: nothing, then one catch-up read */
+    await s.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    h = count('helpdesk'); const m0 = count('mailin');
+    await s.page.clock.fastForward('20:00'); await s.page.waitForTimeout(800);
+    expect(count('helpdesk') === h && count('mailin') === m0, 'read while the tab was hidden');
+    await s.page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+    await s.page.waitForTimeout(800);
+    expect(count('helpdesk') === h + 1, 'no single catch-up read when the tab showed again (' + (count('helpdesk') - h) + ')');
+    expect(count('mailin') === m0 + 1, 'mail-in was not re-read after 15 minutes');
+    await s.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await s.page.waitForTimeout(500);
+    expect(count('helpdesk') === h + 1, 'showing the tab again straight away read again');
+    noErrors(s.errs); await s.close();
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');

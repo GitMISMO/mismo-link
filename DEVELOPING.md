@@ -22,3 +22,11 @@
   name 16px/500/#94c8e9). At 560px and under it takes CMS's phone step (62px bar, logo 19px). Everything
   under it (left menu, `#rpane`, toasts, the Help side menu) offsets from `--hq-h`, never a fixed pixel value.
   Check 6 in `tests/run.js` measures it.
+- **GitHub's hourly limit (CN-117):** every relay call goes through `MLRelay.send` (the script right after the
+  sign-in gate in `index.html`); never call `fetch` on the relay directly. A 429, error `RATE_LIMITED` or
+  "rate limit exceeded" pauses all relay calls for 5 minutes (or to the reset time it gives); saves wait and
+  are sent after, never dropped, with a quiet line (`#ml-ratewait`) and a leave-the-page warning meanwhile. Pass
+  `{onHold}` on a save to keep the change showing while it waits, and `{background:true}` on timed re-reads so
+  they give up instead of queueing. Timed re-reads: only the Help Desk has them, `helpdesk` every 2 minutes
+  (3 when idle), `mailin` every 15 minutes, nothing while the tab is hidden, one catch-up read when it shows.
+  Everything else reads once when the page opens. Check 7 in `tests/run.js` forces a 429 on a save.

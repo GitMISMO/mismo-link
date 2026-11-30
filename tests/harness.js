@@ -26,7 +26,7 @@ async function open(opts = {}) {
   const page = await browser.newPage({ viewport: { width: opts.w || 1440, height: opts.h || 900 } });
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
-  const puts = [];
+  const puts = [], gets = [];
   const store = opts.store || sample();
   await page.route('**/*', async r => {
     const u = r.request().url();
@@ -36,7 +36,12 @@ async function open(opts = {}) {
     if (u.includes('/assets/holiday.js')) return r.fulfill({ contentType: 'application/javascript', body: await holidayJs() });
     if (u.includes('lambda-url')) {
       const name = decodeURIComponent((u.split('/data/')[1] || '').split('?')[0]);
-      if (r.request().method() === 'GET')
+      const method = r.request().method();
+      /* opts.relay(method, name) can answer instead, e.g. with GitHub's hourly limit: {status: 429, body: {...}} */
+      const over = opts.relay && opts.relay(method, name);
+      if (over) return r.fulfill({ status: over.status || 200, contentType: 'application/json', body: JSON.stringify(over.body || {}) });
+      if (method === 'GET') gets.push(name);
+      if (method === 'GET')
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify(store[name] ? { data: store[name], sha: 's0' } : { data: null }) });
       puts.push(name); /* the test copy never saves anywhere real */
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ sha: 's1' }) });
@@ -44,9 +49,10 @@ async function open(opts = {}) {
     if (u.startsWith('http://hq.test')) return r.fulfill({ status: 404, body: '' });
     return r.abort();
   });
+  if (opts.clock) await page.clock.install(); /* lets a check jump ahead in time with page.clock.fastForward */
   await page.goto('http://hq.test/mismo-link/' + (opts.query || ''));
   await page.waitForTimeout(opts.settle || 2500);
-  return { browser, page, errs, puts, store, close: () => opts.browser ? page.close() : browser.close() };
+  return { browser, page, errs, puts, gets, store, close: () => opts.browser ? page.close() : browser.close() };
 }
 
 /* The shared Back-button helper (resources.mismo.org/assets/back.js) is tested as it is live:

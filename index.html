@@ -1238,6 +1238,115 @@ window.__mismoLinkGate = (function(){
 
 <script>
 /* ===================================================================
+   GitHub's hourly limit (CN-117, Nov 29, 2026). Every MISMO tool reads
+   and saves through the one save relay, and the relay uses one GitHub
+   account with 5,000 calls an hour for all of them. When it runs out
+   the relay answers HTTP 429, error RATE_LIMITED, or a message with
+   "rate limit exceeded". Every relay call on this page goes through
+   MLRelay.send, which then:
+     - pauses all relay calls for 5 minutes, or until the reset time
+       the answer gives if that is later;
+     - lets a timed background read (opt.background) simply give up;
+     - holds a save (or a read the person asked for) and sends it again
+       when the pause ends, so a change is never taken back or lost,
+       with a quiet line at the foot of the page saying it will save
+       shortly (and a leave-the-page warning while one is waiting).
+   =================================================================== */
+window.MLRelay = (function(){
+  "use strict";
+  var PAUSE = 5 * 60000, LONGEST = 65 * 60000;
+  var until = 0, held = 0, waiters = [], tm = null;
+  function paused(){ return Date.now() < until; }
+  function asTime(v){
+    if(v == null || v === "") return 0;
+    if(typeof v === "number" || /^\d+(\.\d+)?$/.test(String(v))){
+      var n = +v; return n > 1e12 ? n : n > 1e9 ? n * 1000 : Date.now() + n * 1000; /* ms, epoch seconds, or seconds from now */
+    }
+    var t = Date.parse(v); return isNaN(t) ? 0 : t;
+  }
+  function resetOf(res, j){
+    j = j || {};
+    var h = function(k){ try{ return res.headers.get(k); }catch(e){ return null; } };
+    return asTime(j.resetAt) || asTime(j.reset) || asTime(j.retryAt) ||
+      (j.retryAfter != null ? Date.now() + (+j.retryAfter || 0) * 1000 : 0) ||
+      asTime(h("x-ratelimit-reset")) || (h("retry-after") ? (/^\d+$/.test(h("retry-after")) ? Date.now() + h("retry-after") * 1000 : asTime(h("retry-after"))) : 0);
+  }
+  function isLimit(res, j, text){
+    if(res.status === 429) return true;
+    var code = j && (j.error || j.code);
+    if(String(code || "").toUpperCase() === "RATE_LIMITED") return true;
+    return /rate limit exceeded/i.test(String((j && j.message) || "") + " " + String(code || "") + " " + String(text || ""));
+  }
+  function trip(at){
+    var now = Date.now();
+    until = Math.max(until, now + PAUSE, Math.min(at || 0, now + LONGEST));
+    if(tm) clearTimeout(tm);
+    tm = setTimeout(release, until - now + 250);
+    paint();
+  }
+  function release(){
+    tm = null;
+    if(paused()){ tm = setTimeout(release, until - Date.now() + 250); return; }
+    var w = waiters; waiters = []; w.forEach(function(f){ f(); }); paint();
+  }
+  function wait(){ return paused() ? new Promise(function(r){ waiters.push(r); }) : Promise.resolve(); }
+  function clock(){ return new Date(until).toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}); }
+  function paint(){
+    var el = document.getElementById("ml-ratewait");
+    if(!held){ if(el) el.hidden = true; return; }
+    if(!el){
+      el = document.createElement("div"); el.id = "ml-ratewait"; el.setAttribute("role", "status");
+      el.style.cssText = "position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:98;max-width:calc(100vw - 32px);" +
+        "padding:7px 14px;border-radius:6px;background:var(--surface,#fff);color:var(--muted,#4a5a68);font-size:13px;line-height:1.4;" +
+        "box-shadow:0 1px 4px rgba(13,49,76,.18);border:1px solid rgba(13,49,76,.12)";
+      document.body.appendChild(el);
+    }
+    el.textContent = "MISMO's save service is at GitHub's hourly limit. " +
+      (held === 1 ? "Your change is" : "Your " + held + " changes are") + " kept on this page and will save shortly" +
+      (paused() ? " (about " + clock() + ")" : "") + ".";
+    el.hidden = false;
+  }
+  window.addEventListener("beforeunload", function(e){ if(held){ e.preventDefault(); e.returnValue = ""; } });
+
+  /* send(url, fetchOptions, {background, save, onHold}) - resolves with the Response, like fetch.
+     background: a timed re-read; skipped while paused, and gives up (returns the 429) rather than waiting.
+     save: count it as a waiting change even if it is a GET (a read that is part of saving).
+     onHold: called once, the first time this save has to wait (to keep the change showing on the page). */
+  function send(url, opts, o){
+    o = o || {};
+    var isSave = !!o.save || !!(opts && opts.method && opts.method !== "GET"), holding = false;
+    function hold(){
+      if(!isSave || holding) return;
+      holding = true; held++; paint();
+      if(typeof o.onHold === "function") try{ o.onHold(); }catch(e){}
+    }
+    function done(x){ if(holding){ holding = false; held--; paint(); } return x; }
+    function limited(){ return new Response(JSON.stringify({error:"RATE_LIMITED", message:"Waiting out GitHub's hourly limit."}),
+      {status:429, headers:{"Content-Type":"application/json"}}); }
+    function attempt(){
+      if(paused()){
+        if(o.background) return Promise.resolve(limited());
+        hold(); return wait().then(attempt);
+      }
+      return fetch(url, opts).then(function(res){
+        if(res.ok) return res;
+        return res.clone().text().catch(function(){ return ""; }).then(function(text){
+          var j = null; try{ j = JSON.parse(text); }catch(e){}
+          if(!isLimit(res, j, text)) return res;
+          trip(resetOf(res, j));
+          if(o.background) return res;
+          hold(); return wait().then(attempt);
+        });
+      });
+    }
+    return attempt().then(done, function(e){ done(); throw e; });
+  }
+  return {send:send, paused:paused, until:function(){ return until; }, waiting:function(){ return held; }};
+})();
+</script>
+
+<script>
+/* ===================================================================
    MISMO Link HQ - the beta, from four private files in mismo-link-data,
    read and saved through MISMO's save relay with the shared sign-in:
 
@@ -1305,15 +1414,15 @@ window.__mismoLinkGate = (function(){
 
   /* ---------------- the relay ---------------- */
   function token(){ var rs = window.ResourcesSession; return rs && typeof rs.token === "function" ? rs.token() : null; }
-  function call(method, id, body){
+  function call(method, id, body, o){
     var t = token();
     var go = t ? Promise.resolve(t) : (window.ResourcesSession && ResourcesSession.signIn
       ? ResourcesSession.signIn({reason:"expired"}).then(function(){ return token(); }) : Promise.resolve(null));
     return go.then(function(tk){
       if(!tk){ var e0 = new Error("SIGNED_OUT"); e0.status = 401; throw e0; }
       var h = {Authorization:"Bearer " + tk}; if(body) h["Content-Type"] = "application/json";
-      return fetch(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store",
-        body: body ? JSON.stringify(body) : undefined});
+      return MLRelay.send(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store",
+        body: body ? JSON.stringify(body) : undefined}, o);
     }).then(function(res){
       return res.json().catch(function(){ return {}; }).then(function(j){
         if(res.ok) return j;
@@ -1326,7 +1435,7 @@ window.__mismoLinkGate = (function(){
     tries = tries || 0;
     var holder = F[id], next = JSON.parse(JSON.stringify(holder.docs));
     change(next);
-    return call("PUT", id, {content:{docs:next}, sha:holder.sha}).then(function(j){
+    return call("PUT", id, {content:{docs:next}, sha:holder.sha}, {onHold:function(){ holder.docs = next; render(); }}).then(function(j){
       holder.docs = next; holder.sha = j.sha || holder.sha; render();
     }, function(e){
       if(e.status === 409 && tries < 3) return readDocs(id).then(function(f){ holder.docs = f.docs; holder.sha = f.sha; return saveDocs(id, change, tries + 1); });
@@ -1339,7 +1448,7 @@ window.__mismoLinkGate = (function(){
     next.notify = Array.isArray(next.notify) ? next.notify : [];
     delete next.savedBy; delete next.savedAt;
     change(next);
-    return call("PUT", "settings", {content:next, sha:F.settings.sha}).then(function(j){
+    return call("PUT", "settings", {content:next, sha:F.settings.sha}, {onHold:function(){ F.settings.data = next; render(); }}).then(function(j){
       F.settings.data = next; F.settings.sha = j.sha || F.settings.sha; render();
     }, function(e){
       if(e.status === 409 && tries < 3) return call("GET","settings").then(function(j){ F.settings.data = j.data || {}; F.settings.sha = j.sha; return saveSettings(change, tries + 1); });
@@ -2068,7 +2177,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<p>The public help form is at <b>resources.mismo.org/mismo-link/help/</b>, open to anyone with the link, and looks like the MISMO website and the membership application. It starts with <b>Reset My Password</b> and <b>Create a Profile</b>, since most sign-in problems are fixed there, then asks for name, work email, company, how we can help (General Question, Technical Assistance, or Feedback &amp; Ideas), the request details and an optional screenshot (an image or PDF up to 3 MB, chosen, dropped onto the form, or pasted with Paste a Screenshot or Ctrl+V).</p>' +
 '<p>Once relay request 12 is live, pressing Send makes a ticket straight away and shows the person their ticket number. Until then the form opens the person\'s own email program with their request addressed to linksupport@mismo.org, and when they send it, it becomes a ticket like any other email.</p>'],
 ["Help Desk","Email to linksupport@mismo.org",
-'<p>Every email to linksupport@mismo.org becomes part of the Help Desk on its own within a minute or two, whether or not anyone has it open. An open Help Desk shows new tickets within a minute.</p>' +
+'<p>Every email to linksupport@mismo.org becomes part of the Help Desk on its own within a minute or two, whether or not anyone has it open. An open Help Desk shows new tickets and other people\'s changes within two minutes (three if the tab has sat idle), and checks again as soon as you come back to a tab you had hidden.</p>' +
 '<ul><li><b>A ticket number in the subject</b> (for example MLHD-00054): added to that ticket.</li>' +
 '<li><b>A reply in the same thread</b> to an open ticket, from the person or to them: added to that ticket.</li>' +
 '<li><b>Anything else from outside MISMO</b>: a new ticket in that person\'s name.</li>' +
@@ -2082,7 +2191,8 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 ["How It\'s Connected","Where MISMO Link HQ lives",
       '<ul><li>MISMO Link HQ is at <b>resources.mismo.org/mismo-link/</b>, behind the shared resources.mismo.org sign-in. Access is set per person in People &amp; Access against <b>mismo-link</b>.</li>' +
       '<li>The pages are in the public GitHub repository <b>GitMISMO/mismo-link</b>, which holds no records.</li>' +
-      '<li>Every record is in the private repository <b>GitMISMO/mismo-link-data</b>, read and saved through the save relay (project <b>mismo-link</b>): data/partners, data/progress, data/signatures, data/settings, data/emails (the Pilot Email), data/feedback (with its attachments), data/helpdesk (the tickets and Who Handles Tickets), data/hdfile... (help form screenshots) and data/mailin (emails to linksupport@ waiting to be logged). Every save is a commit, so there is a history.</li></ul>'],
+      '<li>Every record is in the private repository <b>GitMISMO/mismo-link-data</b>, read and saved through the save relay (project <b>mismo-link</b>): data/partners, data/progress, data/signatures, data/settings, data/emails (the Pilot Email), data/feedback (with its attachments), data/helpdesk (the tickets and Who Handles Tickets), data/hdfile... (help form screenshots) and data/mailin (emails to linksupport@ waiting to be logged). Every save is a commit, so there is a history.</li>' +
+      '<li>Every MISMO tool shares the save relay\'s GitHub account and its 5,000 calls an hour. If that runs out, MISMO Link waits it out: nothing is read for a few minutes, and a change you make is kept on the page and saves on its own when the hour resets, with a quiet line at the foot of the page saying so. Nothing is lost; just leave the tab open until the line goes away.</li></ul>'],
 ["How It\'s Connected","How the help desk is connected",
 '<ul><li><b>Email:</b> linksupport@mismo.org is a shared mailbox (linksupport@mba.org). The Power Automate flow <b>MISMO Link - linksupport Mailbox</b>, on Jonna\'s account, saves each new email to data/mailin in GitMISMO/mismo-link-data. It uses its own GitHub key, <b>MISMO Link - linksupport mail-in</b>, which can reach only that repository and expires November 21, 2027; renew it before then and paste the new one into the flow\'s Initialize variable step.</li>' +
 '<li><b>Filing emails:</b> each save starts the GitHub workflow <b>Help desk mail-in</b> in GitMISMO/mismo-link-data (.github/workflows/mailin.yml, script .github/scripts/mailin.mjs), which files waiting emails into data/helpdesk and skips newsletters. Every six hours it also marks filed emails done and clears their HTML. MISMO Link HQ still files anything waiting when it is open, as a backup.</li>' +
@@ -2180,13 +2290,13 @@ var t = $("pt-toast"); if(!t) return;
 t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.add("on");
 if(tmr) clearTimeout(tmr); tmr = setTimeout(function(){ t.classList.remove("on"); }, 3600);
 }
-function call(method, body){
+function call(method, body, o){
 var tk = token();
 if(!tk){ var e0 = new Error("SIGNED_OUT"); e0.status = 401; return Promise.reject(e0); }
 var h = {Authorization: "Bearer " + tk};
 if(body) h["Content-Type"] = "application/json";
-return fetch(RELAY + "/" + PROJECT + "/data/" + DOCID, {method: method, headers: h, cache: "no-store",
-body: body ? JSON.stringify(body) : undefined}).then(function(r){
+return MLRelay.send(RELAY + "/" + PROJECT + "/data/" + DOCID, {method: method, headers: h, cache: "no-store",
+body: body ? JSON.stringify(body) : undefined}, o).then(function(r){
 if(!r.ok){ var e = new Error("status " + r.status); e.status = r.status; throw e; }
 return r.status === 204 ? null : r.json();
 });
@@ -2244,7 +2354,7 @@ $("em-save").disabled = true;
    changed here is written; the other keeps the newest saved version. If both people changed
    the same part, the person saving is asked which to keep. */
 var was = saved || v, out = null;
-call("GET").then(function(j){
+call("GET", null, {save:true}).then(function(j){
 var d = j && j.data, docs = (d && d.docs) || {};
 var now = docs[SLOT] ? {subject: docs[SLOT].subject || "", html: normHtml(docs[SLOT].html)} : was;
 out = {};
@@ -2382,15 +2492,15 @@ function typedDay(iso){
 
 /* ---------- the relay ---------- */
 function token(){ var rs = window.ResourcesSession; return rs && typeof rs.token === "function" ? rs.token() : null; }
-function call(method, id, body){
+function call(method, id, body, o){
   var t = token();
   var go = t ? Promise.resolve(t) : (window.ResourcesSession && ResourcesSession.signIn
     ? ResourcesSession.signIn({reason:"expired"}).then(function(){ return token(); }) : Promise.resolve(null));
   return go.then(function(tk){
     if(!tk){ var e0 = new Error("SIGNED_OUT"); e0.status = 401; throw e0; }
     var h = {Authorization:"Bearer " + tk}; if(body) h["Content-Type"] = "application/json";
-    return fetch(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store",
-      body: body ? JSON.stringify(body) : undefined});
+    return MLRelay.send(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store",
+      body: body ? JSON.stringify(body) : undefined}, o);
   }).then(function(res){
     return res.json().catch(function(){ return {}; }).then(function(j){
       if(res.ok) return j;
@@ -2408,7 +2518,7 @@ function saveFb(change, tries){
   tries = tries || 0;
   var next = JSON.parse(JSON.stringify(fb.docs));
   change(next);
-  return call("PUT", DOC, {content:{docs:next}, sha:fb.sha}).then(function(j){
+  return call("PUT", DOC, {content:{docs:next}, sha:fb.sha}, {onHold:function(){ fb.docs = next; render(); }}).then(function(j){
     fb.docs = next; fb.sha = (j && j.sha) || fb.sha; render();
   }, function(e){
     if(e.status === 409 && tries < 3) return readFb().then(function(f){ fb = f; return saveFb(change, tries + 1); });
@@ -2874,15 +2984,15 @@ function avatar(t, big){
 
 /* ---------- the relay ---------- */
 function token(){ var rs = window.ResourcesSession; return rs && typeof rs.token === "function" ? rs.token() : null; }
-function call(method, id, body){
+function call(method, id, body, o){
   var t = token();
   var go = t ? Promise.resolve(t) : (window.ResourcesSession && ResourcesSession.signIn
     ? ResourcesSession.signIn({reason:"expired"}).then(function(){ return token(); }) : Promise.resolve(null));
   return go.then(function(tk){
     if(!tk){ var e0 = new Error("SIGNED_OUT"); e0.status = 401; throw e0; }
     var h = {Authorization:"Bearer " + tk}; if(body) h["Content-Type"] = "application/json";
-    return fetch(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store",
-      body: body ? JSON.stringify(body) : undefined});
+    return MLRelay.send(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store",
+      body: body ? JSON.stringify(body) : undefined}, o);
   }).then(function(res){
     return res.json().catch(function(){ return {}; }).then(function(j){
       if(res.ok) return j;
@@ -2890,8 +3000,8 @@ function call(method, id, body){
     });
   });
 }
-function readDocs(id){
-  return call("GET", id).then(function(j){ var d = j && j.data; return {docs:(d && d.docs) || {}, sha:(j && j.sha) || null}; },
+function readDocs(id, o){
+  return call("GET", id, null, o).then(function(j){ var d = j && j.data; return {docs:(d && d.docs) || {}, sha:(j && j.sha) || null}; },
     function(e){ if(e.status === 404) return {docs:{}, sha:null}; throw e; });
 }
 /* One change re-applied to what was read; a 409 re-reads and tries again. */
@@ -2899,7 +3009,7 @@ function saveHd(change, tries){
   tries = tries || 0;
   var next = JSON.parse(JSON.stringify(hd.docs));
   change(next);
-  return call("PUT", DOC, {content:{docs:next}, sha:hd.sha}).then(function(j){
+  return call("PUT", DOC, {content:{docs:next}, sha:hd.sha}, {onHold:function(){ hd.docs = next; render(); if(openId) drawPanel(); }}).then(function(j){
     hd.docs = next; hd.sha = (j && j.sha) || hd.sha; render(); if(openId) drawPanel();
   }, function(e){
     if(e.status === 409 && tries < 3) return readDocs(DOC).then(function(f){ hd = f; return saveHd(change, tries + 1); });
@@ -3321,9 +3431,10 @@ function bulk(m, from){
   if(d !== "mba.org" && d !== "mismo.org" && /\.(mba|mismo)\.org$/.test(d)) return true;
   return /^\s*(automatic reply|auto-?reply|out of (the )?office|undeliverable|delivery status notification)/i.test(String(m.subject || ""));
 }
-function processMail(){
+function processMail(o){
+  lastMail = Date.now();
   if(!canEdit) return Promise.resolve();
-  return readDocs(MAILIN).then(function(box){
+  return readDocs(MAILIN, o).then(function(box){
     var handled = hd.docs["mailin/handled"] || {};
     var waiting = Object.keys(box.docs).filter(function(k){ var m = box.docs[k]; return m && !m.processed && !handled[k]; });
     if(!waiting.length) return;
@@ -3507,21 +3618,43 @@ function load(){
   try{ canEdit = !!(window.ResourcesSession && ResourcesSession.canEdit && ResourcesSession.canEdit("mismo-link")); }catch(e){ canEdit = false; }
   if(/trujillo/.test(lc(me())) || /trujillo/.test(myEmail())) filter = "With Chris";
   return Promise.all([readDocs(DOC), call("GET", "partners").catch(function(){ return null; })]).then(function(x){
-    hd = x[0]; loaded = true; failed = null;
+    hd = x[0]; loaded = true; failed = null; lastRead = Date.now();
     partners = (x[1] && x[1].data && x[1].data.docs) || {};
     render();
     return processMail();
   }, function(e){ failed = (e && (e.status === 401 || e.status === 403)) ? 401 : 1; render(); });
 }
-/* Keep the board current while it is open: new emails become tickets, and new tickets and other people's
-   changes show up, within a minute. Skipped while someone is typing on the page, dragging, or has a ticket open. */
-function refresh(){
-  if(!loaded || drag || document.hidden || openId !== undefined) return;
-  var a = document.activeElement; if(a && a.closest && a.closest("#app-helpdesk") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-  readDocs(DOC).then(function(f){ if(f.sha && f.sha !== hd.sha){ hd = f; render(); } return processMail(); }).catch(function(){});
+/* Keep the board current while it is open, without using up GitHub's hourly limit that every MISMO tool
+   shares (CN-117, Nov 29, 2026): the tickets file is re-read every 2 minutes, or every 3 when the tab is idle
+   (nothing pressed or typed for 5 minutes, or another page of HQ is showing); the mail-in file only every
+   15 minutes (the "Help desk mail-in" workflow files emails on its own; this is the backup). Nothing at all
+   while the browser tab is hidden, and one catch-up read when it shows again if one was missed. Nothing while
+   the relay is waiting out GitHub's limit (MLRelay). Skipped while someone is typing on the page, dragging,
+   or has a ticket open. */
+var BUSY_MS = 2 * 60000, IDLE_MS = 3 * 60000, OTHER_MS = 15 * 60000, IDLE_AFTER = 5 * 60000;
+var lastRead = Date.now(), lastMail = 0, lastActive = Date.now();
+["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(ev){
+  document.addEventListener(ev, function(){ lastActive = Date.now(); }, {passive:true, capture:true});
+});
+function idle(){
+  var on = document.querySelector('.hq nav button[data-hq][aria-current]');
+  return Date.now() - lastActive > IDLE_AFTER || !(on && on.dataset.hq === "helpdesk");
 }
-setInterval(refresh, 60000);
+function refresh(){
+  if(!loaded || document.hidden || MLRelay.paused()) return;
+  if(Date.now() - lastRead < (idle() ? IDLE_MS : BUSY_MS)) return;
+  if(drag || openId !== undefined) return;
+  var a = document.activeElement; if(a && a.closest && a.closest("#app-helpdesk") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  lastRead = Date.now();
+  var mailDue = Date.now() - lastMail >= OTHER_MS;
+  readDocs(DOC, {background:true}).then(function(f){
+    if(f.sha && f.sha !== hd.sha){ hd = f; render(); }
+    return mailDue ? processMail({background:true}) : null;
+  }).catch(function(){});
+}
+setInterval(refresh, 30000); /* only checks the clock; it reads when a read is due */
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) refresh(); });
+window.__mlHelpdeskTimings = {busy:BUSY_MS, idle:IDLE_MS, other:OTHER_MS}; /* for the checks */
 window.__mlHelpdeskReload = load;
 function fromHash(){ if(location.hash === "#helpdesk" && window.__show) window.__show("helpdesk"); }
 fromHash(); window.addEventListener("hashchange", fromHash);
