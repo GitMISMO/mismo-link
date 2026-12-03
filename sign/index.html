@@ -113,6 +113,8 @@
   .in.bad{border-color:var(--bad);}
   .fld-msg{font-size:11.5px; color:var(--bad); margin-top:4px; display:none;}
   .fld-msg.on{display:block;}
+  .ts{margin-top:18px;}
+  .ts[hidden]{display:none;}
 
   /* ---------- the agreement reader ---------- */
   .readbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;}
@@ -213,7 +215,7 @@
   .foot{margin-top:30px; font-size:11.5px; color:var(--ink-3); line-height:1.6;}
 
   @media print{
-    .mm-header,.mm-footer,.readbar,.accept-tick,.acts,.toast,.foot,.step-head{display:none !important;}
+    .mm-header,.mm-footer,.readbar,.accept-tick,.acts,.toast,.ts,.ts-msg,.foot,.step-head{display:none !important;}
     .doc-scroll{height:auto; overflow:visible; border:none; padding:0; background:#fff; color:#000;}
     .step{border:none;} .wrap{max-width:none; padding:0;}
   }
@@ -665,6 +667,9 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
         signature for the company. It has the same effect as signing on paper under the U.S. E-SIGN Act. MISMO records
         the date and time, the version of the agreement you saw, and a fingerprint of its text.</p>
 
+      <div class="ts" id="ts"></div>
+      <div class="fld-msg ts-msg" id="ts-msg" role="alert"></div>
+
       <div id="outcome" style="margin-top:18px"></div>
     </div>
   </section>
@@ -874,6 +879,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
     t3.textContent = submitted ? "Sent" : (signed ? "Ready" : "Not signed");
     t3.classList.toggle("done", submitted || signed);
 
+    var ts = $("ts"); if(ts) ts.hidden = submitted;
     paintOutcome();
   }
 
@@ -986,24 +992,58 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 
     var b = $("dosign");
     if(b){ b.disabled = true; b.textContent = "Sending..."; }
-    fetch(SUBMIT_URL, {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(body)
-    }).then(function(r){
-      if(!r.ok) throw new Error("status " + r.status);
-      return r.json().catch(function(){ return {}; });
+    tsSay("");
+    tsSend(SUBMIT_URL, JSON.stringify(body)).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if(r.ok) return j;
+        var e = new Error("status " + r.status);
+        if(j && TS_SAY[j.error]) e.check = TS_SAY[j.error];
+        throw e;
+      });
     }).then(function(j){
       submitted = true; delivered = true; reference = (j && j.reference) || "";
       try{ localStorage.removeItem(KEY); }catch(e){}
       paint();
       toast("Signed and sent to MISMO.");
-    }).catch(function(){
+    }).catch(function(e){
+      tsReset();   /* a token works once */
+      /* the relay's check on the "I'm not a robot" box: nothing was filed, so say what to do and let them send again */
+      if(e && e.check){ tsSay(e.check); paint(); return; }
       /* not switched on yet, or the relay is resting: the signer keeps a file to send in */
       download(body);
       submitted = true; delivered = false; paint();
       toast("Saved to your computer - please email it to info@mismo.org.");
     });
   }
+
+  /* ---------- the "I'm not a robot" check (Cloudflare Turnstile, CN-161) ----------
+     The site key is public; IT limited it to resources.mismo.org, so the box only works there. The token goes to the
+     relay in an X-Turnstile-Token header. It works once and lasts 5 minutes, so the box is reset after any send that
+     doesn't go through. The relay checks it only once its project says "turnstile": true (CN-163). Until relay
+     request 12 is live, the relay's address doesn't accept that header and the browser stops the send before it
+     leaves, so a send that can't leave with the token goes once more without it, exactly as before. */
+  var TS_KEY = "0x4AAAAAAGZ04dm-MXsV7nnC", tsId = null;
+  var TS_SAY = {
+    CHECK_NEEDED: "Please finish the quick check (the \u201cI\u2019m not a robot\u201d box) just above, then send again.",
+    CHECK_FAILED: "The quick check didn\u2019t go through. Please do it again, then send again.",
+    CHECK_UNAVAILABLE: "The form couldn\u2019t be checked just now. Nothing was sent: please try again in a minute."
+  };
+  window.mlTurnstileReady = function(){
+    try{ tsId = window.turnstile.render("#ts", {sitekey: TS_KEY, callback: function(){ tsSay(""); }}); }catch(e){ tsId = null; }
+  };
+  if(window.turnstile && window.turnstile.render) window.mlTurnstileReady();
+  function tsToken(){ try{ return (tsId != null && window.turnstile && window.turnstile.getResponse(tsId)) || ""; }catch(e){ return ""; } }
+  function tsReset(){ try{ if(tsId != null && window.turnstile) window.turnstile.reset(tsId); }catch(e){} }
+  function tsSend(url, json){
+    var token = tsToken();
+    function send(withToken){
+      var h = {"Content-Type": "application/json"};
+      if(withToken) h["X-Turnstile-Token"] = token;
+      return fetch(url, {method: "POST", headers: h, body: json});
+    }
+    return token ? send(true).catch(function(){ return send(false); }) : send(false);
+  }
+  function tsSay(t){ var m = $("ts-msg"); if(!m) return; m.textContent = t || ""; m.classList.toggle("on", !!t); }
 
   /* ---------------- reading the agreement ---------------- */
   function checkRead(){
@@ -1072,5 +1112,6 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 </div>
 </footer>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=mlTurnstileReady" async defer></script>
 </body>
 </html>

@@ -167,6 +167,7 @@ background:linear-gradient(180deg,var(--mm-blue-top) 0%,var(--mm-blue) 100%);box
 .next{margin:6px 0 0;padding-left:22px;color:var(--mm-text)}
 .next li{margin:6px 0}
 .done-card{border-left:3px solid var(--good)}
+.ts{margin-top:18px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 /* ---------- footer (the website's) ---------- */
@@ -296,6 +297,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 <div class="err" id="file-err">That file is over 3 MB.</div></div>
 <div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input type="text" id="f-website" tabindex="-1" autocomplete="off"></div>
 </div>
+<div class="ts" id="ts"></div>
 <div class="problem" id="msg" role="alert" hidden></div>
 <div class="navrow"><span class="aside">We&rsquo;ll reply to the work email above.</span><button class="btn" type="submit" id="go">Send My Request&nbsp;&rarr;</button></div>
 </form>
@@ -402,7 +404,35 @@ function byEmail(){
   document.body.appendChild(a); a.click(); a.remove();
   showDone(null);
 }
-function problem(t){ var m = $("msg"); m.textContent = t || ""; m.hidden = !t; }
+/* ---------- the "I'm not a robot" check (Cloudflare Turnstile, CN-161) ----------
+   The site key is public; IT limited it to resources.mismo.org, so the box only works there. The token goes to the
+   relay in an X-Turnstile-Token header. It works once and lasts 5 minutes, so the box is reset after any send that
+   doesn't go through. The relay checks it only once its project says "turnstile": true (CN-163). Until relay
+   request 12 is live, the relay's address doesn't accept that header and the browser stops the send before it
+   leaves, so a send that can't leave with the token goes once more without it, exactly as before. */
+var TS_KEY = "0x4AAAAAAGZ04dm-MXsV7nnC", tsId = null;
+var TS_SAY = {
+  CHECK_NEEDED: "Please finish the quick check (the \u201cI\u2019m not a robot\u201d box) just above, then send again.",
+  CHECK_FAILED: "The quick check didn\u2019t go through. Please do it again, then send again.",
+  CHECK_UNAVAILABLE: "The form couldn\u2019t be checked just now. Nothing was sent: please try again in a minute."
+};
+window.mlTurnstileReady = function(){
+  try{ tsId = window.turnstile.render("#ts", {sitekey: TS_KEY, callback: function(){ if(TS_CHECK) problem(""); }}); }catch(e){ tsId = null; }
+};
+if(window.turnstile && window.turnstile.render) window.mlTurnstileReady();
+function tsToken(){ try{ return (tsId != null && window.turnstile && window.turnstile.getResponse(tsId)) || ""; }catch(e){ return ""; } }
+function tsReset(){ try{ if(tsId != null && window.turnstile) window.turnstile.reset(tsId); }catch(e){} }
+function tsSend(url, json){
+  var token = tsToken();
+  function send(withToken){
+    var h = {"Content-Type": "application/json"};
+    if(withToken) h["X-Turnstile-Token"] = token;
+    return fetch(url, {method: "POST", headers: h, body: json});
+  }
+  return token ? send(true).catch(function(){ return send(false); }) : send(false);
+}
+var TS_CHECK = false; /* the message showing is about the check */
+function problem(t){ TS_CHECK = false; var m = $("msg"); m.textContent = t || ""; m.hidden = !t; }
 function ready(go){ go.disabled = false; go.innerHTML = "Send My Request&nbsp;&rarr;"; }
 
 $("f").addEventListener("submit", function(e){
@@ -415,17 +445,20 @@ $("f").addEventListener("submit", function(e){
     var body = {startedAt:OPENED, website:val("f-website"), name:val("f-name"), email:val("f-email"), company:val("f-co"),
       type:picked(), text:val("f-text"), pageUrl:location.origin + location.pathname, userAgent:navigator.userAgent};
     if(data) body.file = {name:f.name || "screenshot", type:f.type || "", size:f.size, data:data};
-    return fetch(SUBMIT, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    return tsSend(SUBMIT, JSON.stringify(body));
   }).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
       if(r.ok && j && j.reference) return showDone(j.reference);
+      tsReset(); /* a token works once */
+      if(j && TS_SAY[j.error]){ ready(go); problem(TS_SAY[j.error]); TS_CHECK = true; return; }
       if(r.status === 400 && j && j.problems){ ready(go); problem(j.problems.join(" ")); return; }
       if(r.status === 413 || r.status === 429){ ready(go); problem((j && j.message) || "Please try again in an hour, or email " + SUPPORT + "."); return; }
       byEmail(); /* not switched on yet, or resting: the person's own email carries it instead */
     });
-  }).catch(function(){ byEmail(); });
+  }).catch(function(){ tsReset(); byEmail(); });
 });
 })();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=mlTurnstileReady" async defer></script>
 </body>
 </html>

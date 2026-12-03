@@ -37,3 +37,14 @@
   at the foot of the page, shown only when Jonna (jcritchley@mismo.org / @mba.org) is signed in. Messages about
   the person's own action stay, calmly worded, never naming the relay, GitHub, flows, jobs or feeds (the
   `#ml-ratewait` line just says the change will save shortly). Check 8 in `tests/run.js` covers it.
+- **"I'm not a robot" check on the public forms (CN-161):** `help/`, `sign/` and `user/` show Cloudflare Turnstile
+  (site key `0x4AAAAAAGZ04dm-MXsV7nnC`, public; IT limited it to resources.mismo.org, so the box only works there).
+  `api.js` loads at the end of the page (`render=explicit`, `onload=mlTurnstileReady`) and renders into `#ts`. Every
+  send to the relay goes through `tsSend`, which puts the token in the `X-Turnstile-Token` header. A token works once
+  and lasts 5 minutes: any send that doesn't go through calls `tsReset`. The relay's `CHECK_NEEDED`, `CHECK_FAILED`
+  and `CHECK_UNAVAILABLE` answers show in plain words (`TS_SAY`) and the form stays ready to send again; they never
+  fall back to email or the downloaded file. The live relay (before relay request 12) doesn't list that header for
+  the browser, which refuses such a send before it leaves, so `tsSend` sends once more without it; that retry can
+  stay. The relay checks the token only once mismo-link has `"turnstile": true` in projects.json (CN-163). None of
+  these pages has a Content-Security-Policy today; if one is ever added, it must allow `challenges.cloudflare.com` in
+  `script-src` and `frame-src` (check 9 in `tests/run.js` looks for it, and covers the rest).

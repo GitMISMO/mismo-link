@@ -246,6 +246,95 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     }
   });
 
+  /* 9. The "I'm not a robot" check on the public forms (CN-161, Dec 3): help/, sign/ and user/ load Turnstile with
+        MISMO's site key and send its token in X-Turnstile-Token. Today's relay doesn't accept that header (the browser
+        refuses the send), so the form sends again without it and still goes through. CHECK_NEEDED, CHECK_FAILED and
+        CHECK_UNAVAILABLE show in plain words, reset the box, keep the form, and the next send goes through. */
+  await check('Public forms: Turnstile token sent, works with today\'s relay, check answers in plain words', async () => {
+    const KEY = '0x4AAAAAAGZ04dm-MXsV7nnC';
+    /* a pretend Turnstile: hands out a fresh token after each reset */
+    const FAKE = `window.__ts={renders:0,resets:0,n:1};window.turnstile={render:function(el,o){__ts.renders++;__ts.key=o.sitekey;__ts.cb=o.callback;
+      var d=document.querySelector(el);if(d)d.textContent='[check box]';return 'w1';},getResponse:function(){return 'tok'+__ts.n;},
+      reset:function(){__ts.resets++;__ts.n++;}};if(window.mlTurnstileReady)window.mlTurnstileReady();`;
+    for (const f of ['help', 'sign', 'user']) {
+      const html = fs.readFileSync(path.join(ROOT, f, 'index.html'), 'utf8');
+      expect(/<script src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js[^"]*"/.test(html), f + ': no Turnstile script');
+      expect(html.includes(KEY), f + ': not MISMO\'s site key');
+      const csp = (html.match(/http-equiv=["']Content-Security-Policy["'][^>]*content=["']([^"']*)/i) || [])[1];
+      if (csp) for (const d of ['script-src', 'frame-src']) expect(new RegExp(d + '[^;]*challenges\\.cloudflare\\.com').test(csp), f + ': CSP ' + d + ' lacks challenges.cloudflare.com');
+    }
+    async function form(dir, relay) {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const errs = [], sent = [];
+      page.on('pageerror', e => errs.push(e.message));
+      page.on('dialog', d => d.dismiss());
+      await page.route('**/*', async r => {
+        const u = r.request().url();
+        if (u === 'http://hq.test/mismo-link/' + dir + '/') return r.fulfill({ body: fs.readFileSync(path.join(ROOT, dir, 'index.html')), contentType: 'text/html' });
+        if (u.startsWith('https://challenges.cloudflare.com/turnstile/v0/api.js')) return r.fulfill({ contentType: 'application/javascript', body: FAKE });
+        if (u.includes('lambda-url') && r.request().method() === 'POST') {
+          const h = r.request().headers(), tok = h['x-turnstile-token'] || '';
+          sent.push(tok);
+          const a = relay(tok, sent.length);
+          if (a === 'refuse') return r.abort('failed'); /* what the browser does when the relay doesn't allow the header */
+          return r.fulfill({ status: a.status || 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(a.body || {}) });
+        }
+        if (u.startsWith('mailto:')) return r.abort();
+        return r.abort();
+      });
+      await page.goto('http://hq.test/mismo-link/' + dir + '/');
+      await page.waitForTimeout(600);
+      if (dir === 'help') {
+        await page.fill('#f-name', 'Pat Tester'); await page.fill('#f-email', 'pat@example.org'); await page.fill('#f-co', 'Alpha Lending');
+        await page.check('input[name="type"][value="Question"]'); await page.fill('#f-text', 'A test request, nothing real.');
+      } else {
+        await page.fill('#f-name', 'Pat Tester'); await page.fill('#f-title', 'Tester'); await page.fill('#f-org', 'Alpha Lending'); await page.fill('#f-email', 'pat@example.org');
+        await page.click('#jumpend'); await page.waitForTimeout(700);
+        await page.check('#f-accept'); await page.fill('#f-sig', 'Pat Tester'); await page.waitForTimeout(200);
+      }
+      const send = async () => { await page.click(dir === 'help' ? '#go' : '#dosign'); await page.waitForTimeout(900); };
+      const state = () => page.evaluate(d => {
+        const msg = d === 'help' ? document.getElementById('msg') : document.getElementById('ts-msg');
+        const shown = d === 'help' ? !msg.hidden && msg.textContent : msg.classList.contains('on') && msg.textContent;
+        const done = d === 'help' ? !document.getElementById('done').hidden && document.getElementById('done').textContent
+          : (document.querySelector('#outcome h3') || {}).textContent || '';
+        return { msg: shown || '', done, ts: window.__ts && { renders: __ts.renders, resets: __ts.resets, key: __ts.key },
+          box: (document.getElementById('ts') || {}).textContent, again: !!document.querySelector(d === 'help' ? '#go:not([disabled])' : '#dosign:not([disabled])') };
+      }, dir);
+      return { page, errs, sent, send, state };
+    }
+    const sentOK = (dir, st) => dir === 'help' ? /TEST-1/.test(st.done) : /Signed and Sent to MISMO/.test(st.done);
+    for (const dir of ['help', 'sign', 'user']) {
+      /* today's relay: the header is refused, so it goes again without it, once */
+      let s = await form(dir, tok => tok ? 'refuse' : { body: { reference: 'TEST-1' } });
+      let st = await s.state();
+      expect(st.ts && st.ts.renders === 1 && st.ts.key === KEY && st.box === '[check box]', dir + ': the check box was not shown: ' + JSON.stringify(st));
+      await s.send(); st = await s.state();
+      expect(JSON.stringify(s.sent) === '["tok1",""]', dir + ': with today\'s relay it should send with the token, then once without: ' + JSON.stringify(s.sent));
+      expect(sentOK(dir, st), dir + ': with today\'s relay the form did not go through: ' + JSON.stringify(st));
+      noErrors(s.errs); await s.page.close();
+      /* the waiting relay, check not switched on yet: one send, token in the header */
+      s = await form(dir, () => ({ body: { reference: 'TEST-1' } }));
+      await s.send(); st = await s.state();
+      expect(JSON.stringify(s.sent) === '["tok1"]' && sentOK(dir, st), dir + ': with the token accepted: ' + JSON.stringify({ sent: s.sent, st }));
+      noErrors(s.errs); await s.page.close();
+      /* the relay's three answers about the check */
+      const SAY = { CHECK_NEEDED: [403, /finish the quick check/i], CHECK_FAILED: [403, /didn.t go through.*do it again/i], CHECK_UNAVAILABLE: [503, /try again in a minute/i] };
+      for (const code of Object.keys(SAY)) {
+        s = await form(dir, (tok, n) => n === 1 ? { status: SAY[code][0], body: { error: code, message: 'relay words' } } : { body: { reference: 'TEST-1' } });
+        await s.send(); st = await s.state();
+        const tag = dir + ' ' + code + ': ' + JSON.stringify(st);
+        expect(SAY[code][1].test(st.msg) && !/relay|token|turnstile|cloudflare/i.test(st.msg), 'not said in plain words. ' + tag);
+        expect(st.ts.resets === 1, 'the check box was not reset after the failed send. ' + tag);
+        expect(st.again && !sentOK(dir, st) && !/One Step Left/.test(st.done), 'the form did not stay ready to send again. ' + tag);
+        await s.send(); st = await s.state();
+        expect(JSON.stringify(s.sent) === '["tok1","tok2"]', 'the second send did not carry the new token: ' + JSON.stringify(s.sent) + ' ' + tag);
+        expect(sentOK(dir, st) && !st.msg, 'the second send did not go through. ' + tag);
+        noErrors(s.errs); await s.page.close();
+      }
+    }
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');
