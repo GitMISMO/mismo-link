@@ -387,7 +387,7 @@ $("add-me").addEventListener("click", function(){
   if(!n && !m){ $("f-name").focus(); return; }
   if(people().some(function(p){ return p.email.toLowerCase() === m.toLowerCase() && m; })) return;
   var empty = rows().filter(function(r){ return !r.querySelector('[data-k="name"]').value.trim() && !r.querySelector('[data-k="email"]').value.trim(); })[0];
-  if(empty){ empty.querySelector('[data-k="name"]').value = n; empty.querySelector('[data-k="email"]').value = m; tidy(); }
+  if(empty){ empty.querySelector('[data-k="name"]').value = n; empty.querySelector('[data-k="email"]').value = m; empty.querySelectorAll("input").forEach(function(i){ i.classList.remove("bad"); }); tidy(); }
   else addRow(n, m, false);
 });
 addRow("", "", false);
