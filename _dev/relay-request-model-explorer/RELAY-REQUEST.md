@@ -28,7 +28,7 @@ Misuse checks are the same as for the help form:
 
 - the Origin must be the site
 - the hidden field must be empty, and at least 3 seconds on the page, for apply and sign
-- Turnstile on apply and sign (the project already has `"turnstile": true`)
+- Turnstile on apply and sign, checked once relay request 13 is live and project mismo-link has `"turnstile": true` (CN-163); until then the pages show the check and the routes accept requests without it, as the help form does today
 - 5 applications an hour per address and 60 in all; 60 portal reads an hour per address; 10 signatures an hour per address
 - a wrong or archived portal key gets `NOT_FOUND`, and 20 wrong keys in an hour stop that address for the rest of the hour
 - 32 kB at most per request; every field checked; the typed signature must match the signer's name
