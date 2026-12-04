@@ -463,6 +463,7 @@ function drawSign(){
     '<div class="navrow"><span class="aside">Recorded with your signature: the date and time, the agreement version, and where you signed from.</span><button class="btn" type="button" id="sign-go">Sign the Agreement&nbsp;&rarr;</button></div></div>';
   $("sign-go").addEventListener("click", sign);
   if(window.turnstile && window.turnstile.render) window.mlTurnstileReady();
+  setTimeout(atEnd, 0); /* a short agreement has nothing to scroll */
 }
 function norm(s){ return String(s).toLowerCase().replace(/[^a-z]/g, ""); }
 var SIGN_CHECKS = [
