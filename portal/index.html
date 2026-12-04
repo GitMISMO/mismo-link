@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISMO Link Model Explorer Portal | MISMO</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" sizes="48x48" href="https://resources.mismo.org/assets/favicon-48x48.png">
+<meta name="description" content="Your MISMO Link Model Explorer subscription portal: download your annual fee invoice and sign your user agreement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* ===================================================================
+MISMO Link Model Explorer company portal, in the MISMO website skin used by the Member 360
+membership application (resources.mismo.org/member-360/apply/). Values
+copied from that page so the forms read as one family. Light only, as
+the website is.
+=================================================================== */
+:root{
+--mm-font:"IBM Plex Sans","Segoe UI",-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;
+--mm-hero:#071d2e; --mm-pill:#0f314c; --mm-blue:#1a8fe3; --mm-blue-top:#2e9dee;
+--mm-sky:#74bfeb; --mm-sky-2:#56b4f2; --mm-sub:#a9d8f3;
+--mm-text:#44607a; --mm-line:#cfdeeb; --mm-tag-bg:#e3f1fc; --mm-tag-ink:#1a74b8;
+--rule:#e5eef5; --good:#0f7b5c; --bad:#b3372c; --warn:#a2701a;
+color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+body{font-family:var(--mm-font);font-size:16px;line-height:1.6;background:#ffffff;color:#0d314c;font-variant-numeric:tabular-nums}
+a{color:var(--mm-blue)}
+
+/* ---------- header bar (the website's) ---------- */
+.mm-header{position:relative;z-index:5;height:70px;background:var(--mm-hero);box-shadow:0 2px 4px 0 rgba(0,0,0,.1),0 0 2px 0 rgba(153,153,153,.25);display:flex;align-items:center;padding:0 50px;gap:56px}
+.mm-logo img{display:block;width:194px;height:36px;max-width:100%;object-fit:contain;object-position:left center}
+.mm-logo{flex:0 1 194px;min-width:0}
+.mm-nav{display:flex;align-items:stretch;height:70px;margin:0;padding:0;list-style:none;flex:1 1 auto}
+.mm-nav>li{position:relative;display:flex;align-items:center;list-style:none}
+.mm-nav-link{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font-family:var(--mm-font);font-size:15px;font-weight:500;line-height:21px;color:#ffffff;text-decoration:none;white-space:nowrap}
+.mm-nav>li:hover>.mm-nav-link,.mm-nav-link:focus-visible{color:var(--mm-sky)}
+.mm-chev{display:none}
+.mm-dd{display:none;position:absolute;left:0;top:100%;z-index:20;min-width:250px;margin:0;padding:8px 0;list-style:none;background:#0b2740;border-top:2px solid var(--mm-blue);border-radius:0 0 8px 8px;box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
+.mm-nav>li:hover>.mm-dd,.mm-nav>li:focus-within>.mm-dd{display:block}
+.mm-dd a{display:block;padding:10px 18px 10px 16px;border-left:2px solid transparent;font-family:var(--mm-font);font-size:15px;font-weight:500;line-height:19.5px;color:#e6eef5;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.mm-dd a:hover,.mm-dd a:focus-visible{outline:none;background:rgba(116,191,235,.1);border-left-color:var(--mm-sky);color:var(--mm-sky)}
+.mm-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.mm-login{display:inline-block;padding:10px 20px;border-radius:8px;background:var(--mm-pill);color:#ffffff;font-family:var(--mm-font);font-size:16px;font-weight:600;line-height:16px;text-decoration:none;white-space:nowrap;min-width:max-content}
+.mm-login:hover{background:#17476d;color:#ffffff}
+.mm-login:focus-visible,.mm-search-btn:focus-visible,.mm-search-in:focus-visible{outline:2px solid var(--mm-sky);outline-offset:2px}
+.mm-search{display:flex;align-items:center;margin:0}
+.mm-search-in{box-sizing:border-box;width:0;height:34px;padding:0;border:0;border-radius:6px;opacity:0;background:#ffffff;color:#0d314c;font-family:var(--mm-font);font-size:15px;transition:width .2s ease,opacity .2s ease,padding .2s ease}
+.mm-search.is-open .mm-search-in{width:200px;padding:0 10px;opacity:1}
+.mm-search-btn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;background:transparent;color:#ffffff;cursor:pointer}
+.mm-burger{display:none;width:40px;height:40px;margin-left:0;padding:9px 8px;border:0;border-radius:6px;background:transparent;cursor:pointer}
+.mm-burger span{display:block;height:2px;margin:4px 0;border-radius:2px;background:#ffffff;transition:transform .2s,opacity .2s}
+@media (max-width:1100px){
+.mm-header{padding:0 20px;gap:12px}
+.mm-burger{display:block}
+.mm-nav{display:none}
+.mm-search{display:none}
+.mm-header.is-open .mm-nav{display:block;position:absolute;top:70px;left:0;right:0;height:auto;max-height:calc(100vh - 70px);overflow-y:auto;padding:8px 0 16px;background:#0b2740;border-top:2px solid var(--mm-blue);box-shadow:0 18px 40px -14px rgba(0,0,0,.6)}
+.mm-header.is-open .mm-nav>li{display:block}
+.mm-header.is-open .mm-nav-link{display:flex;padding:12px 20px 6px;font-weight:600}
+.mm-header.is-open .mm-dd{display:block;position:static;min-width:0;padding:0 0 6px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.mm-header.is-open .mm-dd a{padding:9px 20px 9px 34px;white-space:normal}
+.mm-header.is-open .mm-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.mm-header.is-open .mm-burger span:nth-child(2){opacity:0}
+.mm-header.is-open .mm-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+}
+@media (max-width:720px){.mm-login{padding:9px 16px;font-size:15px}}
+
+/* ---------- hero: the live site's rules for every hero ---------- */
+div[style*="min-height: clamp(380px"]{min-height:502px !important;padding-top:40px !important;padding-bottom:40px !important}
+div[style*="max-width: 560px"] > a{flex:0 0 auto !important}
+@media (max-width:600px){
+div[style*="min-height: clamp(380px"]{min-height:0 !important;padding:30px 20px !important}
+div[style*="flex: 0 1 200px"]{display:flex !important;flex-wrap:wrap;gap:4px 16px;border-left:0 !important;padding-left:0 !important;min-width:0 !important}
+div[style*="flex: 0 1 200px"] > div:nth-child(n+5){display:none !important}
+div[style*="max-width: 560px"] > a{flex:0 0 100% !important}
+}
+
+/* ---------- the page column ---------- */
+.wrap{max-width:960px;margin:0 auto;padding:46px clamp(20px,5vw,48px) 110px}
+.sect-head{margin:0 0 22px}
+.sect-head .mm-eyebrow{margin:0 0 10px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--mm-blue)}
+.sect-head h2{margin:0 0 12px;font-size:38px;font-weight:700;line-height:1.2;color:#0d314c}
+.sect-head p{margin:0;font-size:16px;line-height:1.6;color:var(--mm-text)}
+@media (max-width:600px){.sect-head h2{font-size:30px}}
+
+/* ---------- quick fixes for sign-in ---------- */
+.quick{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.quick .qi{border-left:3px solid var(--mm-blue);background:#f4f8fc;padding:14px 16px;border-radius:0 8px 8px 0;line-height:1.5;font-size:15px;color:var(--mm-text)}
+.quick .qi b{display:block;color:#0d314c;font-size:16px;margin-bottom:2px}
+.qa{display:flex;gap:12px;align-items:center;border:1px solid var(--mm-line);border-radius:12px;background:#ffffff;padding:14px 16px;text-decoration:none;color:#0d314c;box-shadow:0 14px 34px -26px rgba(7,29,46,.35);transition:border-color .15s,box-shadow .15s,transform .15s}
+.qa:hover{border-color:var(--mm-blue);box-shadow:0 0 0 1px var(--mm-blue) inset,0 14px 34px -22px rgba(7,29,46,.4);transform:translateY(-1px)}
+.qa:focus-visible{outline:3px solid rgba(26,143,227,.35);outline-offset:2px}
+.qa .ic{flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:var(--mm-tag-bg);color:var(--mm-blue);display:flex;align-items:center;justify-content:center}
+.qa .ic svg{width:20px;height:20px}
+.qa b{display:block;font-size:15px;font-weight:600;white-space:nowrap}
+.qa small{display:block;font-size:13.5px;color:var(--mm-text);line-height:1.35}
+@media (max-width:760px){.quick{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- the form card ---------- */
+.panel{border:1px solid var(--mm-line);border-radius:12px;background:#ffffff;box-shadow:0 14px 34px -26px rgba(7,29,46,.35);padding:26px 28px}
+@media (max-width:600px){.panel{padding:20px 18px}}
+.panel h2.ph{font-size:24px;font-weight:700;line-height:1.25;color:#0d314c}
+.panel .lead{color:var(--mm-text);margin:6px 0 20px;font-size:16px}
+.panel h3{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;color:var(--mm-blue);margin:28px 0 12px;padding-top:20px;border-top:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.c6{grid-column:span 6}.c3{grid-column:span 3}.c2{grid-column:span 2}
+@media (max-width:640px){.c3,.c2{grid-column:span 6}}
+
+/* ---------- fields: 44px tall, 8px corners ---------- */
+.f label,.f .lab{display:block;font-size:14px;font-weight:600;color:#0d314c;margin-bottom:6px}
+.f .optl{font-weight:400;color:var(--mm-text)}
+.f input[type=text],.f input[type=email],.f textarea{width:100%;border:1px solid var(--mm-line);border-radius:8px;background:#ffffff;color:#0d314c;font-size:15px}
+.f input[type=text],.f input[type=email]{height:44px;padding:0 14px}
+.f textarea{min-height:150px;padding:12px 14px;line-height:1.5;resize:vertical}
+.f input:focus,.f textarea:focus{outline:none;border-color:var(--mm-blue);box-shadow:0 0 0 3px rgba(26,143,227,.18)}
+.f .help{font-size:13px;color:var(--mm-text);margin-top:6px;line-height:1.45}
+.f .err{display:none;font-size:13px;color:var(--bad);margin-top:6px}
+.f.bad input,.f.bad textarea{border-color:var(--bad)}
+.f.bad .err{display:block}
+.f.bad .choices{outline:1px solid var(--bad);outline-offset:4px;border-radius:8px}
+
+/* ---------- choices ---------- */
+.choices{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.choices{grid-template-columns:minmax(0,1fr)}}
+.f label.choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--mm-line);border-radius:8px;padding:12px 14px;cursor:pointer;background:#ffffff;font-weight:400;font-size:15px;margin:0}
+.f label.choice:hover{background:#f8fbfe}
+.choice input{margin:3px 0 0;accent-color:var(--mm-blue);width:17px;height:17px;flex:0 0 auto}
+.choice b{display:block;font-weight:600;color:#0d314c}
+.choice small{display:block;color:var(--mm-text);font-size:13.5px;margin-top:2px;line-height:1.4}
+.f label.choice:has(input:checked){border-color:var(--mm-blue);box-shadow:0 0 0 1px var(--mm-blue) inset;background:#f2f9fe}
+.choice:has(input:focus-visible){outline:3px solid rgba(26,143,227,.35);outline-offset:2px}
+
+/* ---------- the screenshot drop (the forms' .att) ---------- */
+.f label.drop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:130px;border:1.5px dashed var(--mm-line);border-radius:12px;background:#f8fbfe;cursor:pointer;padding:16px;position:relative;margin:0;font-weight:400}
+.f label.drop:hover,.drop.over{border-color:var(--mm-blue);background:#f2f9fe}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop:has(input:focus-visible){outline:3px solid rgba(26,143,227,.35);outline-offset:2px}
+.drop-in{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.drop-in svg{width:28px;height:28px;color:var(--mm-blue);margin-bottom:2px}
+.drop-in b{font-weight:600;color:var(--mm-blue);font-size:15px}
+.drop-in small{color:var(--mm-text);font-size:13.5px}
+.shot-prev{max-height:90px;max-width:260px;background:#fff;border:1px solid var(--mm-line);border-radius:8px;padding:4px;margin-bottom:6px}
+.f.bad label.drop{border-color:var(--bad)}
+.btn.sm{padding:9px 16px;font-size:14px}
+.pastebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.pastebar .phelp{flex:1 1 280px;font-size:13px;color:var(--mm-text);line-height:1.45}
+.clear-shot{pointer-events:auto;position:relative;z-index:2;background:none;border:0;color:var(--mm-blue);font-weight:600;font-size:13.5px;cursor:pointer;text-decoration:underline;padding:2px 4px}
+
+/* ---------- sending ---------- */
+.navrow{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
+.navrow .aside{font-size:13.5px;color:var(--mm-text)}
+.btn{display:inline-block;cursor:pointer;border-radius:8px;font-family:var(--mm-font);font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;min-width:max-content;padding:14px 22px;border:1.5px solid var(--mm-blue);color:#ffffff;text-decoration:none;
+background:linear-gradient(180deg,var(--mm-blue-top) 0%,var(--mm-blue) 100%);box-shadow:0 5px 16px -4px rgba(26,143,227,.55)}
+.btn:hover{background:linear-gradient(180deg,var(--mm-blue) 0%,#1580cc 100%)}
+.btn.ghost{background:#ffffff;color:var(--mm-blue);border:1.5px solid var(--mm-blue);box-shadow:none}
+.btn.ghost:hover{background:#f2f9fe}
+.btn:focus-visible{outline:3px solid rgba(26,143,227,.35);outline-offset:2px}
+.btn[disabled]{opacity:.6;cursor:progress}
+.problem{background:#fdf2f1;border:1px solid var(--bad);border-radius:8px;padding:12px 14px;color:#0d314c;margin-top:16px;font-size:15px}
+.problem[hidden]{display:none}
+.done-ref{font-size:24px;font-weight:700;letter-spacing:.02em;background:#e3f1fc;color:#0d314c;border-radius:8px;padding:10px 16px;display:inline-block;margin:6px 0 4px}
+.next{margin:6px 0 0;padding-left:22px;color:var(--mm-text)}
+.next li{margin:6px 0}
+.done-card{border-left:3px solid var(--good)}
+.ts{margin-top:18px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* ---------- footer (the website's) ---------- */
+.mm-footer{background:#f4f7f9}
+.mm-footer-bar{background:#f4f7f9;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding:18px 50px;font-family:var(--mm-font)}
+.mm-f-logo{flex:0 0 auto;line-height:0;--logo-body:#0d314c;--logo-s:#50a4db}
+.mm-f-mark{display:block;width:197px;height:30px}
+.mm-f-addr{flex:1 1 300px;text-align:center;font-size:12.5px;line-height:20px;color:#5b7183}
+.mm-f-addr a{color:#0d314c;text-decoration:none}
+.mm-f-addr a:hover{text-decoration:underline}
+.mm-f-env{width:15px;height:12px;margin:0 7px 0 14px;color:#5b7183;vertical-align:-1px}
+.mm-f-links{flex:0 0 auto;display:flex;gap:16px}
+.mm-f-links a{font-size:13px;font-weight:600;color:#0d314c;text-decoration:none;white-space:nowrap}
+.mm-f-links a:hover{text-decoration:underline}
+.mm-f-social{flex:0 0 auto;display:flex;gap:13px}
+.mm-f-soc{width:32px;height:32px;border-radius:50%;background:#50a4db;color:#0d314c;display:flex;align-items:center;justify-content:center}
+.mm-f-soc svg{width:17px;height:17px;display:block}
+.mm-f-soc:hover{background:#74bfeb}
+@media (max-width:600px){
+.mm-footer-bar{padding:18px 20px;justify-content:center;gap:14px 20px}
+.mm-f-addr{flex:1 1 100%}
+.mm-f-mark{width:170px;height:26px}
+.navrow .btn{flex:1 1 100%;text-align:center}
+}
+
+/* ---------- the company portal ---------- */
+.psteps{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.psteps{grid-template-columns:minmax(0,1fr)}}
+.psteps li{border:1px solid var(--mm-line);border-radius:8px;padding:12px 14px;background:#ffffff;font-size:14px;line-height:1.35;color:var(--mm-text);display:flex;gap:10px;align-items:flex-start}
+.psteps li i{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--mm-line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:var(--mm-text)}
+.psteps li b{display:block;color:#0d314c;font-size:14.5px}
+.psteps li.done{border-color:#bfe3d5;background:#f3faf7}
+.psteps li.done i{background:var(--good);border-color:var(--good);color:#ffffff}
+.psteps li.now{border-color:var(--mm-blue);box-shadow:0 0 0 1px var(--mm-blue) inset;background:#f2f9fe}
+.psteps li.now i{border-color:var(--mm-blue);color:var(--mm-blue)}
+.panel+.panel{margin-top:22px}
+.kvt{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px 18px;margin:4px 0 0;font-size:15px}
+.kvt dt{color:var(--mm-text);font-weight:600}
+.kvt dd{margin:0;color:#0d314c;overflow-wrap:anywhere}
+@media (max-width:600px){.kvt{grid-template-columns:minmax(0,1fr);gap:2px 0}.kvt dt{margin-top:8px}}
+.amount{font-size:28px;font-weight:700;color:#0d314c;letter-spacing:-.01em}
+.acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.note{border-left:3px solid var(--mm-blue);background:#f4f8fc;padding:12px 16px;border-radius:0 8px 8px 0;color:var(--mm-text);font-size:15px;line-height:1.55;margin:16px 0 0}
+.note.good{border-left-color:var(--good);background:#f3faf7}
+.note.warn{border-left-color:var(--warn);background:#fbf6ec}
+.doc-scroll{max-height:420px;overflow:auto;border:1px solid var(--mm-line);border-radius:8px;padding:20px 22px;background:#fbfdff;font-size:15px;line-height:1.65;color:#0d314c;margin-top:14px}
+.doc-scroll:focus-visible{outline:3px solid rgba(26,143,227,.35);outline-offset:2px}
+.doc-scroll h4{font-size:16px;margin:18px 0 6px}
+.doc-scroll h4:first-child{margin-top:0}
+.doc-scroll p{margin:0 0 10px}
+.readmark{font-size:13.5px;color:var(--mm-text);margin-top:8px}
+.readmark.ok{color:var(--good);font-weight:600}
+.signbox{margin-top:20px;padding-top:20px;border-top:1px solid var(--rule)}
+.signbox[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.sigin{font-family:"Segoe Script","Brush Script MT","Lucida Handwriting",cursive !important;font-size:22px !important}
+.ulist{margin:8px 0 0;padding:0;list-style:none;border:1px solid var(--mm-line);border-radius:8px}
+.ulist li{padding:10px 14px;border-bottom:1px solid var(--rule);font-size:15px;color:#0d314c;display:flex;gap:6px 14px;flex-wrap:wrap}
+.ulist li:last-child{border-bottom:0}
+.ulist li span{color:var(--mm-text)}
+.signed-card{border-left:3px solid var(--good)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mismo-logo" viewBox="0 0 708 108"><g transform="translate(0.000000,108.000000) scale(0.100000,-0.100000)" fill="var(--logo-body, #0f314c)"><path d="M5917 1065 c-169 -46 -279 -153 -335 -323 -21 -65 -25 -96 -25 -197
+0 -101 4 -132 25 -197 57 -172 168 -280 335 -323 84 -22 723 -22 808 0 222 58
+355 253 355 520 0 270 -132 459 -361 520 -74 20 -730 20 -802 0z m692 -320
+c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
+-297 0 -307 2 -346 83 -30 61 -31 198 -2 262 41 93 68 100 368 97 219 -2 243
+-4 274 -22z M0 545 l0 -515 225 0 225 0 2 296 3 296 116 -294 116 -293 197 0 198
+0 119 295 118 295 1 -297 0 -298 225 0 225 0 0 515 0 515 -337 -2 -338 -3
+-104 -264 c-80 -204 -107 -260 -113 -245 -5 10 -52 129 -106 264 l-98 245
+-337 3 -337 2 0 -515z M1892 1044 l-22 -15 0 -483 c0 -455 1 -484 18 -499 16 -15 48 -17
+246 -17 128 0 235 4 246 10 32 17 34 57 4 95 -33 44 -64 143 -64 206 l0 49
+203 0 c191 0 205 -1 222 -20 10 -11 34 -24 54 -30 49 -13 586 -13 612 0 22 12
+26 62 7 78 -8 6 -174 15 -413 21 -502 15 -549 23 -628 110 -43 48 -57 93 -57
+187 0 82 19 156 55 208 30 44 32 77 7 99 -27 25 -456 25 -490 1z M3716 1044 c-23 -22 -20 -31 19 -77 43 -49 78 -155 73 -218 l-3 -44
+-204 -3 c-194 -2 -205 -1 -218 17 -24 35 -78 41 -355 41 -255 0 -269 -1 -288
+-20 -27 -27 -26 -58 3 -70 12 -5 202 -14 422 -19 421 -12 476 -18 555 -62 92
+-51 132 -159 111 -299 -12 -77 -34 -129 -77 -179 -23 -28 -25 -36 -16 -57 l12
+-24 215 0 215 0 2 306 3 306 120 -303 120 -304 197 -3 196 -2 118 296 119 297
+3 -296 2 -297 225 0 225 0 0 515 0 515 -338 0 -337 0 -104 -265 c-58 -146
+-106 -263 -108 -261 -2 2 -50 120 -107 262 l-104 259 -340 3 c-300 2 -342 0
+-356 -14z"/></g><g transform="translate(0.000000,108.000000) scale(0.100000,-0.100000)" fill="var(--logo-s, #50a4db)"><path d="M2485 1046 c-44 -20 -111 -94 -136 -151 -27 -60 -37 -198 -20 -263
+13 -48 68 -115 114 -138 64 -34 162 -43 562 -55 239 -6 405 -15 413 -21 19
+-16 15 -66 -7 -78 -26 -13 -563 -13 -612 0 -20 6 -44 19 -54 30 -17 19 -31 20
+-222 20 l-203 0 0 -49 c0 -81 34 -172 86 -230 78 -87 31 -81 672 -81 l568 0
+46 29 c79 50 122 121 139 231 21 140 -19 248 -111 299 -79 44 -134 50 -555 62
+-220 5 -410 14 -422 19 -29 12 -30 43 -3 70 19 19 33 20 288 20 277 0 331 -6
+355 -41 13 -18 24 -19 218 -17 l204 3 3 44 c4 60 -31 168 -70 215 -17 21 -52
+52 -77 67 l-45 29 -550 0 c-440 -1 -557 -3 -581 -14z"/></g></symbol>
+<symbol id="mismo-hat" viewBox="0 0 100 100">
+  <path d="M17,73 C9,44 20,17 42,9 C59,3 72,10 80,22 C85,30 86,38 81,41
+           C76,44 70,40 65,32 C60,46 57,60 57,73 Z" fill="#c0392f"/>
+  <path d="M17,73 C9,44 20,17 42,9 C48,7 53,6 58,7 C41,19 30,45 30,73 Z"
+        fill="#0f314c" opacity=".17"/>
+  <rect x="10" y="65" width="56" height="20" rx="10" fill="#ffffff"/>
+  <rect x="10" y="75" width="56" height="10" rx="5" fill="#0f314c" opacity=".07"/>
+  <circle cx="86" cy="45" r="11.5" fill="#ffffff"/>
+</symbol></defs></svg>
+
+<header class="mm-header">
+<a class="mm-logo" href="https://www.mismo.org/home"><img src="https://higherlogicdownload.s3.amazonaws.com/MISMO/LogoImages/6e07790a-6fc9-43dc-b9d6-9178e00c3342_mismo-reverse-nav-logo.png" alt="MISMO logo. This will take you to the homepage"></a>
+</header>
+
+<div class="hero" style="position: relative; overflow: hidden; background: #071d2e; min-height: clamp(380px,37vw,520px); display: flex; align-items: center; padding: clamp(34px,3.8vw,50px) clamp(20px,5vw,48px);"><svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%;"> <defs> <linearGradient id="gndhm" x1="0" y1="0" x2="0" y2="1"> <stop offset="0%" stop-color="#0e3a5c"></stop><stop offset="100%" stop-color="#071d2e"></stop> </linearGradient> <radialGradient id="glowhm" cx="50%" cy="50%" r="50%"> <stop offset="0%" stop-color="#74bfeb" stop-opacity=".42"></stop> <stop offset="100%" stop-color="#74bfeb" stop-opacity="0"></stop> </radialGradient> <linearGradient id="trailhm" x1="0" y1="0" x2="1" y2="0"> <stop offset="0%" stop-color="#74bfeb" stop-opacity="0"></stop> <stop offset="45%" stop-color="#9ad4f4" stop-opacity=".95"></stop> <stop offset="100%" stop-color="#ffffff" stop-opacity=".55"></stop> </linearGradient> </defs> <rect x="0" y="0" width="1200" height="560" fill="url(#gndhm)"></rect> <ellipse cx="930" cy="360" rx="420" ry="250" fill="url(#glowhm)"></ellipse> <g fill="#0a2740"> <rect x="640" y="300" width="52" height="260"></rect><rect x="698" y="236" width="40" height="324"></rect> <rect x="744" y="318" width="60" height="242"></rect><rect x="810" y="186" width="48" height="374"></rect> <rect x="864" y="268" width="68" height="292"></rect><rect x="938" y="214" width="42" height="346"></rect> <rect x="986" y="296" width="56" height="264"></rect><rect x="1048" y="238" width="50" height="322"></rect> <rect x="1104" y="310" width="64" height="250"></rect><rect x="1174" y="258" width="44" height="302"></rect> </g> <rect x="560" y="548" width="660" height="12" fill="#0a2740"></rect> <g fill="#74bfeb" opacity=".30"> <rect x="684" y="222" width="5" height="7"></rect><rect x="696" y="246" width="5" height="7"></rect> <rect x="800" y="184" width="5" height="7"></rect><rect x="814" y="216" width="5" height="7"></rect> <rect x="860" y="258" width="5" height="7"></rect><rect x="884" y="290" width="5" height="7"></rect> <rect x="932" y="214" width="5" height="7"></rect><rect x="988" y="292" width="5" height="7"></rect> <rect x="1050" y="240" width="5" height="7"></rect><rect x="1108" y="312" width="5" height="7"></rect> </g> <g fill="none" stroke="url(#trailhm)" stroke-linecap="round"> <path d="M470,620 C690,540 880,470 1250,398" stroke-width="13" opacity=".15"></path> <path d="M470,620 C690,540 880,470 1250,398" stroke-width="3"></path> <path d="M450,654 C680,572 890,500 1258,428" stroke-width="1.4" opacity=".7"></path> <path d="M520,684 C740,604 940,534 1264,464" stroke-width="7" opacity=".2"></path> <path d="M520,684 C740,604 940,534 1264,464" stroke-width="2" opacity=".85"></path> <path d="M580,712 C800,636 990,570 1272,500" stroke-width="1.2" opacity=".55"></path> </g> </svg>
+<div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg,#071d2e 0%,rgba(7,29,46,.96) 30%,rgba(7,29,46,.80) 50%,rgba(7,29,46,.42) 72%,rgba(7,29,46,.22) 100%);"></div>
+<div style="position: relative; z-index: 2; width: 100%; max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 30px; align-items: center;">
+<div style="flex: 1 1 440px; min-width: 0; max-width: 620px; margin-right: auto;">
+<p style="margin: 0 0 14px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: #74bfeb; font-family: inherit; line-height: 1.5;">MISMO Link Model Explorer</p>
+<h1 style="margin: 0 0 18px; font-family: inherit; font-size: clamp(33px,5.3vw,53px); font-weight: bold; line-height: 1.04; letter-spacing: -.027em; color: #ffffff; text-shadow: 0 2px 18px rgba(7,29,46,.6);">Your Subscription<span style="display: block; color: #74bfeb;">Portal</span></h1>
+<p style="margin: 0 0 12px; font-family: inherit; font-size: clamp(16.5px,1.8vw,19px); font-weight: 500; line-height: 1.5; color: #ffffff; max-width: 42ch;">Everything for your MISMO Link Model Explorer subscription, in one place.</p>
+<ol style="margin: 8px 0 0; padding-left: 22px; font-family: inherit; font-size: 15px; line-height: 1.6; color: #a9d8f3; max-width: 52ch;">
+<li style="margin: 0 0 4px; padding-left: 4px;">Download your annual fee invoice.</li>
+<li style="margin: 0 0 4px; padding-left: 4px;">Read and sign your user agreement.</li>
+<li style="margin: 0; padding-left: 4px;">Pay the invoice, and we&rsquo;ll set up your access.</li>
+</ol>
+</div>
+<div style="flex: 0 1 200px; box-sizing: border-box; min-width: 170px; border-left: 1px solid rgba(116,191,235,.35); padding-left: 26px;">
+<div style="font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; color: #56b4f2; line-height: 2.15; text-shadow: 0 1px 10px rgba(7,29,46,.9);">People</div>
+<div style="font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; color: #56b4f2; line-height: 2.15; text-shadow: 0 1px 10px rgba(7,29,46,.9);">Systems</div>
+<div style="font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; color: #56b4f2; line-height: 2.15; text-shadow: 0 1px 10px rgba(7,29,46,.9);">Standards</div>
+<div style="font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; color: #56b4f2; line-height: 2.15; text-shadow: 0 1px 10px rgba(7,29,46,.9);">Progress</div>
+<div style="width: 44px; height: 1px; background: rgba(255,255,255,.4); margin: 18px 0;"></div>
+<div style="font-family: inherit; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.85); line-height: 1.75; text-shadow: 0 1px 10px rgba(7,29,46,.9);">A More Efficient</div>
+<div style="font-family: inherit; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.85); line-height: 1.75; text-shadow: 0 1px 10px rgba(7,29,46,.9);">Mortgage Industry</div>
+</div>
+</div>
+</div>
+
+<main class="wrap" id="portal">
+<div class="panel" id="p-wait"><h2 class="ph">Opening Your Portal&hellip;</h2><p class="lead" style="margin-bottom:0">One moment while we find your subscription.</p></div>
+<div id="p-body" hidden>
+<div class="sect-head"><p class="mm-eyebrow" id="p-ref"></p><h2 id="p-co"></h2><p id="p-say"></p></div>
+<ol class="psteps" id="p-steps" aria-label="Where you are"></ol>
+
+<section class="panel" id="p-inv" aria-labelledby="h-inv"><h2 class="ph" id="h-inv">Your Annual Fee Invoice</h2><div id="inv-body"></div></section>
+
+<section class="panel" id="p-agr" aria-labelledby="h-agr"><h2 class="ph" id="h-agr">Your User Agreement</h2>
+<div id="agr-top"></div>
+<div class="doc-scroll" id="docscroll" tabindex="0" role="article" aria-label="MISMO Link Model Explorer Subscription Agreement">
+<div id="agreement-text">
+<h4>MISMO Link Model Explorer Subscription Agreement</h4>
+<p><b>Placeholder.</b> MISMO is finalizing the subscription agreement for MISMO Link Model Explorer. Its full text will appear here, and you&rsquo;ll be able to read and sign it in this portal.</p>
+<p>The agreement will cover your organization&rsquo;s subscription to MISMO Link Model Explorer: the annual fee on your invoice, the term, who may use it, and how it may be used.</p>
+<p>Questions in the meantime? Email <a href="mailto:link@mismo.org">link@mismo.org</a>.</p>
+</div>
+</div>
+<div class="readmark" id="readmark">Scroll to the end of the agreement to sign it.</div>
+<div id="agr-sign"></div>
+</section>
+
+<section class="panel" id="p-users" aria-labelledby="h-users"><h2 class="ph" id="h-users">Who Will Have Access</h2><div id="users-body"></div></section>
+</div>
+</main>
+
+<footer class="mm-footer">
+<div class="mm-footer-bar">
+<a class="mm-f-logo" href="https://www.mismo.org/home"><svg class="mm-f-mark" role="img" aria-label="MISMO" viewBox="0 0 708 108"><use href="#mismo-logo"/></svg></a>
+<div class="mm-f-addr">1919 M Street NW, 5th Floor, Washington, DC 20036<svg class="mm-f-env" viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 3l8.2 6 8.2-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><a href="mailto:link@mismo.org">link@mismo.org</a></div>
+<div class="mm-f-links"><a href="https://www.mismo.org/privacy-policy">Privacy Policy</a><a href="https://www.mismo.org/terms-of-use">Terms of Use</a></div>
+<div class="mm-f-social"><a class="mm-f-soc" href="https://www.linkedin.com/company/mismo-mortgage-industry-standards-maintenance-organization" aria-label="MISMO on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9.5" width="3" height="11" rx="1" fill="currentColor"/><circle cx="5" cy="5.6" r="1.9" fill="currentColor"/><path d="M10 20.5v-11h3v1.5a3.7 3.7 0 0 1 3.2-1.7c2.4 0 3.8 1.6 3.8 4.4v6.8h-3v-6.3c0-1.6-.6-2.5-2-2.5s-2 .9-2 2.5v6.3z" fill="currentColor"/></svg></a><a class="mm-f-soc" href="https://www.youtube.com/channel/UCuKIkeqACTIU7j0eL_igPHA" aria-label="MISMO on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.6" fill="currentColor"/><path d="M10.2 9.4l5.4 2.6-5.4 2.6z" fill="#f4f7f9"/></svg></a></div>
+</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var BASE = "https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws/mismo-link/model-explorer/";
+var LINK = "link@mismo.org", OPENED = Date.now();
+var AGREEMENT = "MISMO Link Model Explorer Subscription Agreement";
+/* The agreement above is a placeholder until MISMO's final text is in (Jonna, Dec 4, 2026). When it is: paste the
+   text into #agreement-text, set VERSION (for example "1.0 (updated 01/15/2027)") and READY = true. Signing stays
+   closed until then, so nobody signs the placeholder. */
+var VERSION = "Draft", READY = false;
+var key = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{32})/) || [])[1] || "";
+var P = null, readToEnd = false, fingerprint = "";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function day(x){
+  if(!x) return "";
+  var d = /^\d{4}-\d{2}-\d{2}$/.test(x) ? new Date(x + "T12:00:00") : new Date(x);
+  return isNaN(d) ? String(x) : d.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"});
+}
+function money(n){ return "$" + Number(n || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function post(path, body, withTs){
+  var json = JSON.stringify(Object.assign({key:key}, body || {}));
+  if(withTs) return tsSend(BASE + path, json);
+  return fetch(BASE + path, {method:"POST", headers:{"Content-Type":"application/json"}, body:json});
+}
+function stop(title, text){
+  $("p-body").hidden = true;
+  $("p-wait").innerHTML = '<h2 class="ph">' + title + '</h2><p class="lead" style="margin-bottom:0">' + text + '</p>';
+}
+
+/* ---------- opening the portal ---------- */
+function load(){
+  if(!key){ stop("This Portal Link Isn&rsquo;t Complete", 'Please open the link from your email exactly as it was sent. If it still doesn&rsquo;t open, email <a href="mailto:' + LINK + '">' + LINK + '</a>.'); return; }
+  post("portal").then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if(r.ok && j && j.portal){ P = j.portal; draw(); return; }
+      if(r.status === 404) return stop("This Portal Link Isn&rsquo;t Working", 'Please check the link in your email, or email <a href="mailto:' + LINK + '">' + LINK + '</a> and we&rsquo;ll send it again.');
+      if(r.status === 429) return stop("Please Try Again Shortly", esc((j && j.message) || "Too many tries from here. Please try again in a little while."));
+      stop("Your Portal Couldn&rsquo;t Be Opened Just Now", 'Please try again in a minute. If it keeps happening, email <a href="mailto:' + LINK + '">' + LINK + '</a>.');
+    });
+  }).catch(function(){ stop("Your Portal Couldn&rsquo;t Be Opened Just Now", 'Please check your connection and reload this page. If it keeps happening, email <a href="mailto:' + LINK + '">' + LINK + '</a>.'); });
+}
+
+function draw(){
+  $("p-wait").hidden = true; $("p-body").hidden = false;
+  var inv = P.invoice, sg = P.agreement && P.agreement.signed, paid = P.paid;
+  $("p-ref").textContent = "Reference " + P.reference;
+  $("p-co").textContent = P.company;
+  $("p-say").innerHTML = P.active ? "Your subscription is active. Thank you!"
+    : sg && paid ? "Thank you: your agreement is signed and your invoice is paid. We&rsquo;re setting up your access now."
+    : "Hello " + esc(String(P.name || "").split(" ")[0] || "") + ". Here&rsquo;s where your subscription stands.";
+  var steps = [
+    ["Application received", true, ""],
+    ["Invoice ready", !!inv, inv ? "download below" : "being prepared"],
+    ["Agreement signed", !!sg, sg ? day(sg.at) : READY ? "sign below" : "coming soon"],
+    ["Invoice paid", !!paid, paid ? day(paid.on) : "as your invoice describes"],
+    ["Access set up", !!P.active, P.active ? "you&rsquo;re all set" : "once signed and paid"]
+  ];
+  var nowAt = -1; steps.forEach(function(s, i){ if(nowAt < 0 && !s[1]) nowAt = i; });
+  $("p-steps").innerHTML = steps.map(function(s, i){
+    return '<li class="' + (s[1] ? "done" : i === nowAt ? "now" : "") + '"><i aria-hidden="true">' + (s[1] ? "&#10003;" : i + 1) + '</i><span><b>' + s[0] + '</b>' + s[2] + '</span></li>';
+  }).join("");
+
+  /* the invoice */
+  if(inv){
+    $("inv-body").innerHTML = '<div class="amount">' + esc(money(inv.amount)) + '</div>' +
+      '<dl class="kvt"><dt>Invoice</dt><dd>' + esc(inv.number || inv.orderId) + '</dd>' +
+      (inv.orderId && inv.orderId !== inv.number ? '<dt>Order</dt><dd>' + esc(inv.orderId) + '</dd>' : "") +
+      (inv.term && inv.term.start ? '<dt>Subscription term</dt><dd>' + esc(day(inv.term.start)) + ' to ' + esc(day(inv.term.end)) + '</dd>' : "") +
+      (inv.issuedOn ? '<dt>Issued</dt><dd>' + esc(day(inv.issuedOn)) + '</dd>' : "") +
+      '<dt>Company</dt><dd>' + esc(P.company) + '</dd></dl>' +
+      '<div class="acts"><button type="button" class="btn" id="dl">Download Invoice&nbsp;&darr;</button><span class="aside" id="dl-say" style="font-size:13.5px;color:var(--mm-text)"></span></div>' +
+      (paid ? '<div class="note good"><b>Paid ' + esc(day(paid.on)) + '.</b> Thank you.</div>'
+        : '<div class="note">To pay, follow the instructions on your invoice. Questions about your invoice or payment? Email <a href="mailto:' + LINK + '?subject=' + encodeURIComponent(P.reference + " invoice") + '">' + LINK + '</a>.</div>');
+    $("dl").addEventListener("click", download);
+  } else {
+    $("inv-body").innerHTML = '<p class="lead" style="margin-bottom:0">Your invoice is being prepared. We&rsquo;ll email you when it&rsquo;s ready to download here.</p>';
+  }
+
+  /* the agreement */
+  if(sg){
+    $("p-agr").classList.add("signed-card");
+    $("agr-top").innerHTML = '<div class="note good"><b>Signed ' + esc(day(sg.at)) + '</b> by ' + esc(sg.name) + (sg.title ? ", " + esc(sg.title) : "") + '. Thank you. A copy of the agreement stays here for you to read.</div>';
+    $("readmark").hidden = true; $("agr-sign").innerHTML = "";
+  } else if(!READY){
+    $("agr-top").innerHTML = '<div class="note warn">MISMO is finalizing this agreement. Signing opens here as soon as it&rsquo;s ready; please check back, or email <a href="mailto:' + LINK + '">' + LINK + '</a>.</div>';
+    $("readmark").hidden = true; $("agr-sign").innerHTML = "";
+  } else {
+    $("agr-top").innerHTML = '<p class="lead" style="margin:0">Please read the agreement to the end, then sign it below for ' + esc(P.company) + '.</p>';
+    drawSign();
+  }
+
+  /* who will have access */
+  var us = P.users || [];
+  $("users-body").innerHTML = '<ul class="ulist">' + us.map(function(u){ return '<li><b>' + esc(u.name) + '</b><span>' + esc(u.email) + '</span></li>'; }).join("") + '</ul>' +
+    '<p style="margin:12px 0 0;color:var(--mm-text);font-size:14.5px">Need to change this list? Email <a href="mailto:' + LINK + '?subject=' + encodeURIComponent(P.reference + " access list") + '">' + LINK + '</a>.</p>';
+}
+
+/* ---------- Download Invoice ---------- */
+function download(){
+  var b = $("dl"), say = $("dl-say"); b.disabled = true; b.textContent = "Preparing..."; say.textContent = "";
+  post("invoice").then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      var m = r.ok && j && String(j.data || "").match(/^data:application\/pdf;base64,(.+)$/);
+      if(!m) throw new Error((j && j.message) || "NOT_READY");
+      var bin = atob(m[1]), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u], {type:"application/pdf"})), a = document.createElement("a");
+      a.href = url; a.download = j.name || "Invoice.pdf"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+      say.textContent = "Downloaded: " + (j.name || "Invoice.pdf");
+    });
+  }).catch(function(e){ say.textContent = "The invoice couldn't be downloaded just now. Please try again in a minute, or email " + LINK + "."; })
+    .then(function(){ b.disabled = false; b.innerHTML = "Download Invoice&nbsp;&darr;"; });
+}
+
+/* ---------- signing ---------- */
+function drawSign(){
+  var dis = readToEnd ? "false" : "true";
+  $("agr-sign").innerHTML = '<div class="signbox" id="signbox" aria-disabled="' + dis + '"><div class="grid">' +
+    '<div class="f c3" id="w-sn"><label for="s-name">Your Name</label><input type="text" id="s-name" autocomplete="name" value="' + esc(P.name || "") + '"><div class="err">Please add your name.</div></div>' +
+    '<div class="f c3" id="w-st"><label for="s-title">Your Title</label><input type="text" id="s-title" autocomplete="organization-title"><div class="err">Please add your title.</div></div>' +
+    '<div class="f c3" id="w-se"><label for="s-email">Work Email</label><input type="email" id="s-email" autocomplete="email" value="' + esc(P.email || "") + '"><div class="err">Please add your work email.</div></div>' +
+    '<div class="f c3" id="w-ss"><label for="s-sig">Type Your Name as Your Signature</label><input type="text" id="s-sig" class="sigin" autocomplete="off"><div class="err">Please type your name exactly as above.</div></div>' +
+    '<div class="f c6" id="w-sa"><label class="ack"><input type="checkbox" id="s-ok"><span>I have read the ' + esc(AGREEMENT) + ' and agree to it for ' + esc(P.company) + ', and I am authorized to sign agreements for that company.</span></label><div class="err">Please tick the box to agree.</div></div>' +
+    '</div><div class="hp" aria-hidden="true"><label for="s-website">Leave this empty</label><input type="text" id="s-website" tabindex="-1" autocomplete="off"></div>' +
+    '<div class="ts" id="ts"></div><div class="problem" id="msg" role="alert" hidden></div>' +
+    '<div class="navrow"><span class="aside">Recorded with your signature: the date and time, the agreement version, and where you signed from.</span><button class="btn" type="button" id="sign-go">Sign the Agreement&nbsp;&rarr;</button></div></div>';
+  $("sign-go").addEventListener("click", sign);
+  if(window.turnstile && window.turnstile.render) window.mlTurnstileReady();
+}
+function norm(s){ return String(s).toLowerCase().replace(/[^a-z]/g, ""); }
+var SIGN_CHECKS = [
+  ["w-sn", function(){ return $("s-name").value.trim().length >= 2; }],
+  ["w-st", function(){ return $("s-title").value.trim().length >= 2; }],
+  ["w-se", function(){ return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test($("s-email").value.trim()); }],
+  ["w-ss", function(){ var s = $("s-sig").value.trim(); return s.length >= 2 && norm(s) === norm($("s-name").value); }],
+  ["w-sa", function(){ return $("s-ok").checked; }]
+];
+function sign(){
+  if(!readToEnd) return;
+  var first = null;
+  SIGN_CHECKS.forEach(function(c){ var ok = c[1](); $(c[0]).classList.toggle("bad", !ok); if(!ok && !first) first = c[0]; });
+  if(first){ problem(""); var x = $(first).querySelector("input"); if(x) x.focus(); return; }
+  var go = $("sign-go"); go.disabled = true; go.textContent = "Signing...";
+  problem("");
+  post("sign", {startedAt:OPENED, website:$("s-website").value, name:$("s-name").value.trim(), title:$("s-title").value.trim(), email:$("s-email").value.trim(),
+    signature:$("s-sig").value.trim(), version:VERSION, agreement:AGREEMENT, accepted:true, fingerprint:fingerprint, userAgent:navigator.userAgent}, true).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if(r.ok && j && j.signedAt){ load(); window.scrollTo({top:$("p-agr").offsetTop - 20, behavior:"smooth"}); return; }
+      tsReset(); go.disabled = false; go.innerHTML = "Sign the Agreement&nbsp;&rarr;";
+      if(j && TS_SAY[j.error]){ problem(TS_SAY[j.error]); TS_CHECK = true; return; }
+      if(r.status === 400 && j && j.problems){ problem(j.problems.join(" ")); return; }
+      problem((j && j.message) || "Your signature couldn't be saved just now. Please try again in a minute, or email " + LINK + ".");
+    });
+  }).catch(function(){ tsReset(); go.disabled = false; go.innerHTML = "Sign the Agreement&nbsp;&rarr;"; problem("Your signature couldn't be sent just now. Please check your connection and try again."); });
+}
+
+/* reading to the end opens the signing box; the fingerprint is of the text as it stands on screen */
+var sc = $("docscroll");
+function atEnd(){
+  if(readToEnd || !READY || !sc) return;
+  if(sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 24){
+    readToEnd = true; var m = $("readmark"); m.textContent = "You have reached the end of the agreement."; m.classList.add("ok");
+    var b = $("signbox"); if(b) b.setAttribute("aria-disabled", "false");
+  }
+}
+if(sc) sc.addEventListener("scroll", atEnd);
+try{
+  var txt = $("agreement-text").textContent.replace(/\s+/g, " ").trim();
+  crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function(h){
+    fingerprint = Array.prototype.map.call(new Uint8Array(h), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+  }).catch(function(){});
+}catch(e){}
+
+/* ---------- the "I'm not a robot" check (Cloudflare Turnstile, CN-161), on signing ---------- */
+var TS_KEY = "0x4AAAAAAGZ04dm-MXsV7nnC", tsId = null;
+var TS_SAY = {
+  CHECK_NEEDED: "Please finish the quick check (the I'm not a robot box) just above, then sign again.",
+  CHECK_FAILED: "The quick check didn't go through. Please do it again, then sign again.",
+  CHECK_UNAVAILABLE: "Your signature couldn't be checked just now. Nothing was saved: please try again in a minute."
+};
+window.mlTurnstileReady = function(){
+  if(!$("ts") || tsId != null) return;
+  try{ tsId = window.turnstile.render("#ts", {sitekey: TS_KEY, callback: function(){ if(TS_CHECK) problem(""); }}); }catch(e){ tsId = null; }
+};
+function tsToken(){ try{ return (tsId != null && window.turnstile && window.turnstile.getResponse(tsId)) || ""; }catch(e){ return ""; } }
+function tsReset(){ try{ if(tsId != null && window.turnstile) window.turnstile.reset(tsId); }catch(e){} }
+function tsSend(url, json){
+  var token = tsToken();
+  function send(withToken){
+    var h = {"Content-Type": "application/json"};
+    if(withToken) h["X-Turnstile-Token"] = token;
+    return fetch(url, {method: "POST", headers: h, body: json});
+  }
+  return token ? send(true).catch(function(){ return send(false); }) : send(false);
+}
+var TS_CHECK = false;
+function problem(t){ TS_CHECK = false; var m = $("msg"); if(!m) return; m.textContent = t || ""; m.hidden = !t; }
+
+window.addEventListener("hashchange", function(){ var k = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{32})/) || [])[1]; if(k && k !== key){ key = k; load(); } });
+load();
+})();
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=mlTurnstileReady" async defer></script>
+</body>
+</html>
