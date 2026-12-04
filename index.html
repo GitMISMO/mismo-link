@@ -710,6 +710,38 @@ Help Desk board (Nov 21, 2026). Buttons one size; status colors; the
 board with cards you drag between statuses; the ticket panel timeline.
 =================================================================== */
 .btn{border:1px solid transparent}
+/* ---------- Model Explorer subscriptions ---------- */
+:root{--me-inv:var(--c4);--me-send:var(--c1);--me-wait:#7a6fb0;--me-setup:var(--c2);--me-on:var(--c3)}
+:root[data-theme="dark"]{--me-wait:#a99be0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--me-wait:#a99be0}}
+.me-tile{cursor:pointer}
+.me-tile:hover,.me-tile[aria-pressed="true"]{border-color:var(--sky)}
+.me-tile[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--sky)}
+.me-tile:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.chip.me-st{background:var(--surface-3);color:var(--ink)}
+.chip.me-st i{width:8px;height:8px;border-radius:2px;background:var(--sc)}
+.me-track{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.me-track span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-3);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:5px 10px}
+.me-track span i{width:9px;height:9px;border-radius:50%;border:2px solid var(--border-strong)}
+.me-track span.on{color:var(--ink);border-color:var(--good)}
+.me-track span.on i{background:var(--good);border-color:var(--good)}
+.me-acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.me-told{margin:12px 0 0}
+.me-tk{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink-3);margin-bottom:4px}
+.me-add{margin-top:12px}
+.me-add select{border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:inherit;font-size:13px;background:var(--surface);color:var(--ink)}
+.me-steps{margin:0;padding-left:20px;font-size:13.5px;color:var(--ink-2);line-height:1.6}
+.me-steps li{margin:0 0 6px}
+.me-steps b{color:var(--ink)}
+.me-msg{margin-top:10px;font-size:13px;color:var(--bad)}
+.me-msg[hidden]{display:none}
+.me-pending{color:var(--warn);font-weight:600;font-size:13.5px}
+.me-log{border:1px solid var(--border);border-radius:7px}
+.me-le{display:flex;gap:12px;padding:8px 12px;border-bottom:1px solid var(--rule);font-size:13px;line-height:1.5}
+.me-le:last-child{border-bottom:0}
+.me-lw{flex:0 0 150px;color:var(--ink-3);font-size:12px}
+@media(max-width:600px){.me-le{flex-direction:column;gap:0}.me-lw{flex:none}}
+.kv dd code{font-family:var(--mono);font-size:12px}
 :root{--hd-new:var(--c4);--hd-work:var(--c1);--hd-wait:#7a6fb0;--hd-chris:var(--c2);--hd-done:var(--c3)}
 :root[data-theme="dark"]{--hd-wait:#a99be0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hd-wait:#a99be0}}
@@ -925,6 +957,9 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 <button type="button" data-hq="helpdesk" title="Help Desk">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg>
 <span>Help Desk</span></button>
+<button type="button" data-hq="modelexplorer" title="Model Explorer">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></svg>
+<span>Model Explorer</span></button>
 <button type="button" data-hq="feedback" title="Feedback">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
 <span>Feedback</span></button>
@@ -1003,6 +1038,8 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 <section class="pane" id="app-access"></section>
 
   <section class="pane" id="app-helpdesk"></section>
+
+<section class="pane" id="app-modelexplorer"></section>
 
 <section class="pane" id="app-feedback"></section>
 
@@ -2167,7 +2204,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
       '<ul><li><b>Overview</b>: the headline numbers, where each company stands, what is waiting on the team, and what has happened lately.</li>' +
       '<li><b>Beta Agreement</b>: the two signing pages, who is told when someone signs, and what is recorded.</li>' +
       '<li><b>Testers and Access</b>: the beta list company by company (<b>Companies</b>) and every signed agreement (<b>Who Has Signed</b>).</li>' +
-      '<li><b>Help Desk</b>: requests for help from the help form and linksupport@mismo.org, Kellie first, Chris when escalated.</li><li><b>Feedback</b>: what pilot participants report, with a status and outcome, and Export to Excel.</li><li><b>Help</b>: this page.</li></ul>' +
+      '<li><b>Help Desk</b>: requests for help from the help form and linksupport@mismo.org, Kellie first, Chris when escalated.</li><li><b>Model Explorer</b>: applications to keep access to Model Explorer, with each company&rsquo;s invoice, portal, signature and payment, and setting up access.</li><li><b>Feedback</b>: what pilot participants report, with a status and outcome, and Export to Excel.</li><li><b>Help</b>: this page.</li></ul>' +
       '<p>Clicking a company, a person or a signature opens it in the panel on the right. Press <b>Close</b> or Escape to put it away. The browser&rsquo;s <b>Back</b> button goes to the last page you were on, and closes an open panel first; it never undoes a change. The search box at the top of the menu finds companies, people, signatures and help topics.</p>'],
     ["Getting Started","The beta, step by step",
       '<ol><li><b>Send the Subscriber Agreement.</b> On Testers and Access, open the company and press <b>Email the Subscriber Agreement</b> beside the person. A ready-to-send email opens in your mail program with the signing link.</li>' +
@@ -2240,6 +2277,42 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<p><b>Feedback</b> keeps what pilot participants report: the date, who reported it, the company, what they said, a status and the outcome. Press <b>Add Feedback</b>, fill it in and press <b>Save</b>. Open any row to change it.</p>' +
 '<p>Attach a file up to 3 MB, or paste a link to anything bigger (Teams, SharePoint, OneDrive). The status is one of New, In Review, Shared, Resolved or Closed.</p>' +
 '<p><b>Export to Excel</b> saves what is showing as a spreadsheet, so pick a status or search first to export just those. <b>Archive</b> takes an item off the list without deleting it; choose <b>Archived</b> to see it again or put it back.</p>'],
+["Model Explorer","Model Explorer subscriptions, step by step",
+'<p class="lead">MISMO Link Model Explorer is becoming a paid subscription: $400 a month, billed annually, with deals possible. Everyone who uses it today (members, for free) applies to keep their access.</p>' +
+'<ol><li><b>They apply</b> on the public form, <b>resources.mismo.org/mismo-link/model-explorer/</b>: company, name, email, whether they are a MISMO member, whether they used or beta tested Model Explorer before, who from the company needs access, and that they understand they will be sent a portal with their annual fee invoice and user agreement. They get a reference number (MLME-00001 and so on) on screen.</li>' +
+'<li><b>The invoicing team is emailed</b> (Vanessa, with Jonna and Kellie copied) and the application appears under <b>To Invoice</b>.</li>' +
+'<li><b>Create the invoice in Aptify</b>, then open the application and attach it.</li>' +
+'<li><b>Press Send Portal Link.</b> The applicant gets an email from link@mismo.org with a link to their own portal.</li>' +
+'<li><b>In the portal they download the invoice and sign the agreement.</b> The signature shows here straight away.</li>' +
+'<li><b>They pay the invoice.</b> When MISMO Money sees the Aptify order paid, it shows here on its own.</li>' +
+'<li><b>Signed and paid:</b> Kellie is emailed to set up their access to the paid Model Explorer, and presses <b>Mark Access Set Up</b> when done. The company moves to <b>Active</b>.</li></ol>' +
+'<p>The figure boxes at the top count each step and show only those applications when pressed. Open an application to see every step across the top, with a tick on the ones done.</p>'],
+["Model Explorer","Attaching the invoice",
+'<p>Open the application and fill in the <b>Invoice</b> section: the Aptify order number, the invoice number if it differs, the amount, the term and the date it was issued, then choose the invoice PDF (up to 700 KB) and press <b>Attach the Invoice</b>.</p>' +
+'<p>The amount starts at 12 months of the price under Who Is Told ($4,800 at $400 a month). For a deal, change the amount and say what the deal is; the application shows a <b>Deal</b> tag. Choosing the start of the term fills in the end, a year later.</p>' +
+'<p>The order number matters: it is how the payment is matched in MISMO Money. <b>Replace the Invoice</b> attaches a new one; the old one is kept on the record, never deleted.</p>'],
+["Model Explorer","The portal and the agreement",
+'<p>Each company has its own portal at <b>resources.mismo.org/mismo-link/portal/</b>, opened with the private link in their email. It shows their reference, the invoice details with <b>Download Invoice</b>, who will have access, where they are in the steps, and the subscription agreement to sign.</p>' +
+'<p>To sign, they read the agreement to the end, then give their name, title and work email, type their name as their signature, and tick that they agree and can sign for the company. What is recorded: who signed, their title and email, the typed signature, the date and time, the agreement and its version, a fingerprint of the text they saw, and the address they signed from. A second signature never replaces the first.</p>' +
+'<p><b>Copy Portal Link</b> copies the link for anywhere else; share it only with that company. <b>Send the Portal Link Again</b> emails it again. Archiving an application closes its portal.</p>' +
+'<p>The agreement in the portal is a placeholder until MISMO&rsquo;s final agreement is ready, and the portal says so; signing opens once the final text is in.</p>'],
+["Model Explorer","Payment and setting up access",
+'<p>Payment comes from MISMO Money: when the Aptify order on the invoice is paid in full, the application shows <b>Paid</b> with the date, on its own, within a few minutes of MISMO Money&rsquo;s next update. A deal counts as paid once the deal amount is in.</p>' +
+'<p>For a payment MISMO Money cannot see, press <b>Mark Paid by Hand</b>, give the date and a note, and press <b>Mark Paid</b>. <b>Not Paid</b> takes a hand mark off.</p>' +
+'<p>Once an application is both signed and paid, it moves to <b>Ready to Set Up</b> and Kellie is emailed with everyone to set up. Press <b>Mark Access Set Up</b> when they have access; the company moves to <b>Active</b>.</p>'],
+["Model Explorer","Who is told, and the emails",
+'<p>Three emails go out on their own, from link@mismo.org, each one once:</p>' +
+'<ul><li><b>A new application</b>: to the invoicing team, with everything they applied for.</li>' +
+'<li><b>The portal link</b>: to the applicant, when someone presses Send Portal Link.</li>' +
+'<li><b>Signed and paid</b>: to the person who sets up access, with who needs it.</li></ul>' +
+'<p>Who gets the first and last is set in <b>Who Is Told</b> at the bottom of the Model Explorer page: add someone with the email, their name and address, or press <b>Remove</b>. Each email always keeps at least one person. The price a month is set there too. Each application shows when each email went.</p>'],
+["How It\'s Connected","How Model Explorer subscriptions are connected",
+'<ul><li><b>The application form</b> (resources.mismo.org/mismo-link/model-explorer/) and <b>the portal</b> (resources.mismo.org/mismo-link/portal/) are open to anyone with the link and post to the save relay&rsquo;s public Model Explorer routes (in GitMISMO/mismo-link under _dev/relay-request-model-explorer, with their tests). The routes only add applications and signatures and read a company&rsquo;s own portal; they send no email. Both pages show Cloudflare&rsquo;s &ldquo;I&rsquo;m not a robot&rdquo; check. Until the routes are live, the form opens the person&rsquo;s own email program with their application addressed to link@mismo.org.</li>' +
+'<li><b>Records</b>: mismo-link-data, data/model-explorer (applications, signatures, who is told); invoice PDFs in data/mefile00001 and so on. Each portal link carries a private key kept only there.</li>' +
+'<li><b>Emails</b>: the GitHub workflow <b>Model Explorer subscriptions</b> in GitMISMO/mismo-link-data (.github/workflows/model-explorer.yml, script .github/scripts/model-explorer.mjs) runs on every save and hourly. It sends through the Power Automate flow <b>MISMO Link - Send Emails</b>, on Jonna&rsquo;s account, from link@mismo.org; the flow&rsquo;s address is the repository secret ML_MAIL_FLOW_URL.</li>' +
+'<li><b>Payment</b>: MISMO Money writes the paid Aptify orders for these invoices to data/mismo-money-paid in mismo-link-data (as it does for the CMS); the workflow matches them on the order number.</li>' +
+'<li><b>The website</b> links to the application form from its MISMO Link page.</li></ul>'],
+
 ["How It\'s Connected","Where MISMO Link HQ lives",
       '<ul><li>MISMO Link HQ is at <b>resources.mismo.org/mismo-link/</b>, behind the shared resources.mismo.org sign-in. Access is set per person in People &amp; Access against <b>mismo-link</b>.</li>' +
       '<li>The pages are in the public GitHub repository <b>GitMISMO/mismo-link</b>, which holds no records.</li>' +
@@ -2892,7 +2965,7 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){
   /* another section's record opening in the shared panel ends this one */
-  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm]")) openId = undefined;
+  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-meo]")) openId = undefined;
 }, true);
 var rx = $("rp-x"); if(rx) rx.addEventListener("click", closePanel);
 document.addEventListener("keydown", function(e){
@@ -3667,7 +3740,7 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){
   /* another section opening its own record in the shared panel ends this one */
-  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew]")) openId = undefined;
+  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew],[data-meo]")) openId = undefined;
 }, true);
 var rx = $("rp-x"); if(rx) rx.addEventListener("click", closePanel);
 document.addEventListener("keydown", function(e){
@@ -3718,6 +3791,527 @@ document.addEventListener("visibilitychange", function(){ if(!document.hidden) r
 window.__mlHelpdeskTimings = {busy:BUSY_MS, idle:IDLE_MS, other:OTHER_MS}; /* for the checks */
 window.__mlHelpdeskReload = load;
 function fromHash(){ if(location.hash === "#helpdesk" && window.__show) window.__show("helpdesk"); }
+fromHash(); window.addEventListener("hashchange", fromHash);
+render();
+var g = window.__mismoLinkGate;
+(g && typeof g.then === "function" ? g : Promise.resolve(true)).then(function(ok){
+  if(ok === false || started) return; started = true; load();
+}, function(){ failed = 1; render(); });
+})();
+</script>
+<script>
+/* ===================================================================
+   Model Explorer - paid subscriptions to MISMO Link Model Explorer ($400 a month, billed annually; deals
+   allowed). Applications come from the public form (resources.mismo.org/mismo-link/model-explorer/) through
+   the relay's model-explorer routes; each company gets its own portal (resources.mismo.org/mismo-link/portal/)
+   to download its invoice and sign the subscription agreement. Here staff attach the Aptify invoice, send the
+   portal link, see the signature and the payment, and mark access set up. Records: data/model-explorer;
+   invoice PDFs: data/mefile<number>. Nothing is sent from this page: the "Model Explorer subscriptions"
+   workflow in mismo-link-data emails new applications to the invoicing team, the portal link when someone
+   presses Send Portal Link, and signed-and-paid companies to the person who sets up access, and records
+   payment from MISMO Money (data/mismo-money-paid, matched on the Aptify order number).
+   =================================================================== */
+(function(){
+"use strict";
+var RELAY = "https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws";
+var PROJECT = "mismo-link", DOC = "model-explorer", LINK = "link@mismo.org";
+var PORTAL = "https://resources.mismo.org/mismo-link/portal/#k=";
+var MAXPDF = 700 * 1024, DAY = 86400000;
+var DEFAULTS = {
+  price: 400,
+  newApps: {to: [{name: "Vanessa Rios", email: "vrios@mismo.org"}], cc: [{name: "Jonna Critchley", email: "jcritchley@mismo.org"}, {name: "Kellie Stoll", email: "kstoll@mismo.org"}]},
+  ready: {to: [{name: "Kellie Stoll", email: "kstoll@mismo.org"}], cc: []}
+};
+var STAGE = {
+  invoice: {label: "To Invoice", c: "var(--me-inv)"}, send: {label: "Portal to Send", c: "var(--me-send)"},
+  waiting: {label: "With the Company", c: "var(--me-wait)"}, setup: {label: "Ready to Set Up", c: "var(--me-setup)"},
+  active: {label: "Active", c: "var(--me-on)"}, archived: {label: "Archived", c: "var(--ink-3)"}
+};
+var ORDER = ["invoice", "send", "waiting", "setup", "active"];
+
+var me = {docs: {}, sha: null}, loaded = false, failed = null, canEdit = false, started = false;
+var filter = "all", q = "", openId, tmr = null, busy = false, form = "";
+
+/* ---------- small helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function lc(s){ return String(s || "").trim().toLowerCase(); }
+function who(){ try{ var s = window.ResourcesSession && ResourcesSession.current(); return (s && (s.name || s.email)) || ""; }catch(e){ return ""; } }
+function nowIso(){ return new Date().toISOString(); }
+function toast(msg, bad){
+  var t = $("pt-toast"); if(!t) return;
+  t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.add("on");
+  if(tmr) clearTimeout(tmr); tmr = setTimeout(function(){ t.classList.remove("on"); }, 3800);
+}
+function day(x){
+  if(!x) return "";
+  var d = /^\d{4}-\d{2}-\d{2}$/.test(x) ? new Date(x + "T12:00:00") : new Date(x);
+  return isNaN(d) ? String(x) : d.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+}
+function when(x){
+  var d = new Date(x); if(isNaN(d)) return day(x);
+  return d.toLocaleString("en-US", {month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"});
+}
+function ms(x){ var d = new Date(x); return isNaN(d) ? 0 : d.getTime(); }
+function daysSince(x){ var t = ms(x); return t ? Math.max(0, Math.floor((Date.now() - t) / DAY)) : 0; }
+function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
+function persons(n){ return n + (n === 1 ? " person" : " people"); }
+function money(n){ return "$" + Number(n || 0).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function money0(n){ return "$" + Math.round(Number(n || 0)).toLocaleString("en-US"); }
+function okEmail(e){ return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(e || "").trim()); }
+function iso(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function yearOn(start){ var d = new Date(start + "T12:00:00"); if(isNaN(d)) return ""; d.setFullYear(d.getFullYear() + 1); d.setDate(d.getDate() - 1); return iso(d); }
+function copy(text, said){
+  var done = function(){ toast(said); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  else fallback();
+  function fallback(){ var t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy did not work here. Select the text and copy it instead.", true); } t.remove(); }
+}
+
+/* ---------- the relay ---------- */
+function token(){ var rs = window.ResourcesSession; return rs && typeof rs.token === "function" ? rs.token() : null; }
+function call(method, id, body, o){
+  var t = token();
+  var go = t ? Promise.resolve(t) : (window.ResourcesSession && ResourcesSession.signIn
+    ? ResourcesSession.signIn({reason:"expired"}).then(function(){ return token(); }) : Promise.resolve(null));
+  return go.then(function(tk){
+    if(!tk){ var e0 = new Error("SIGNED_OUT"); e0.status = 401; throw e0; }
+    var h = {Authorization:"Bearer " + tk}; if(body) h["Content-Type"] = "application/json";
+    return MLRelay.send(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store",
+      body: body ? JSON.stringify(body) : undefined}, o);
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(j){
+      if(res.ok) return j;
+      var e = new Error((j && (j.error || j.code)) || ("HTTP_" + res.status)); e.status = res.status; throw e;
+    });
+  });
+}
+function readDocs(id, o){
+  return call("GET", id, null, o).then(function(j){ var d = j && j.data; return {docs:(d && d.docs) || {}, sha:(j && j.sha) || null}; },
+    function(e){ if(e.status === 404) return {docs:{}, sha:null}; throw e; });
+}
+/* One change re-applied to what was read; a 409 (the form, the portal or the workflow saved first) re-reads and tries again. */
+function saveMe(change, tries){
+  tries = tries || 0;
+  var next = JSON.parse(JSON.stringify(me.docs));
+  change(next);
+  return call("PUT", DOC, {content:{docs:next}, sha:me.sha}, {save:true, onHold:function(){ me.docs = next; render(); if(openId) drawPanel(); }}).then(function(j){
+    me.docs = next; me.sha = (j && j.sha) || me.sha; render(); if(openId) drawPanel();
+  }, function(e){
+    if(e.status === 409 && tries < 3) return readDocs(DOC).then(function(f){ me = f; return saveMe(change, tries + 1); });
+    throw e;
+  });
+}
+function failedSave(e){
+  busy = false;
+  toast(e && e.status === 403 ? "Your account can view MISMO Link but not change it." : "That did not save just now. Try again in a minute.", true);
+}
+function logTo(id, entry, more){
+  return saveMe(function(d){
+    var a = d["apps/" + id]; if(!a) return;
+    if(more) more(a, d);
+    if(entry) a.log = (a.log || []).concat([Object.assign({at:nowIso(), by:who()}, entry)]);
+  });
+}
+
+/* ---------- records ---------- */
+function settings(){
+  var s = me.docs.settings || {};
+  var ok = function(l){ return (Array.isArray(l) ? l : []).filter(function(p){ return p && okEmail(p.email); }); };
+  var pick = function(v, d){ return v && ok(v.to).length ? {to:ok(v.to), cc:ok(v.cc)} : d; };
+  return {price: Number(s.price) > 0 ? Number(s.price) : DEFAULTS.price, newApps: pick(s.newApps, DEFAULTS.newApps), ready: pick(s.ready, DEFAULTS.ready), saved: !!me.docs.settings};
+}
+function allApps(){
+  return Object.keys(me.docs).filter(function(k){ return k.indexOf("apps/") === 0 && me.docs[k]; }).map(function(k){ return me.docs[k]; })
+    .sort(function(a, b){ return String(b.at || "").localeCompare(String(a.at || "")) || String(b.id).localeCompare(String(a.id)); });
+}
+function stage(a){
+  if(a.archived) return "archived";
+  if(a.setup) return "active";
+  if(a.signed && a.paid) return "setup";
+  if(a.sendLink && a.sendLink.requestedAt) return "waiting";
+  if(a.invoice && a.invoice.file) return "send";
+  return "invoice";
+}
+function counts(list){
+  var n = {all:0, archived:0}; ORDER.forEach(function(s){ n[s] = 0; });
+  list.forEach(function(a){ var s = stage(a); n[s]++; if(s !== "archived") n.all++; });
+  return n;
+}
+function chip(a){ var s = STAGE[stage(a)]; return '<span class="chip me-st" style="--sc:' + s.c + '"><i></i>' + esc(s.label) + '</span>'; }
+function memberChip(a){
+  return a.member === "Yes" ? '<span class="chip ok">Member</span>' : a.member === "No" ? '<span class="chip wait">Not a Member</span>' : '<span class="chip review">Member?</span>';
+}
+function sendState(a){
+  var s = a.sendLink; if(!s || !s.requestedAt) return null;
+  if(s.sentAt && s.sentAt >= s.requestedAt) return {sent:true, text:"Emailed to " + (s.sentTo || a.email) + " " + when(s.sentAt)};
+  return {sent:false, text:"Sending to " + a.email + " (asked by " + (s.by || "the team") + " " + when(s.requestedAt) + "). It goes within a few minutes."};
+}
+
+/* ---------- the page ---------- */
+var IC = {
+  cube:'<path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/>'
+};
+function render(){
+  var el = $("app-modelexplorer"); if(!el) return;
+  var s = settings();
+  var tools = '<a class="btn ghost" href="model-explorer/" target="_blank" rel="noopener">Open the Application Form</a>' +
+    '<button class="btn ghost" type="button" data-mecopyform>Copy the Form Link</button>';
+  var head = '<div class="phead"><div><div class="eyebrow">MISMO Link Model Explorer</div><h1>Model Explorer Subscriptions</h1>' +
+    '<div class="sub">Everyone who uses Model Explorer today applies to keep their access: ' + esc(money0(s.price)) + ' a month, billed annually (' + esc(money0(s.price * 12)) + '). Attach each company&rsquo;s Aptify invoice, send their portal link, and set up access once they have signed and paid.</div></div>' +
+    '<div class="tools">' + tools + '</div></div>';
+  if(!loaded){
+    el.innerHTML = head + '<div class="card"><div class="empty">' + (failed
+      ? (failed === 401 ? "<b>Sign in to see Model Explorer subscriptions.</b>" : "<b>Model Explorer subscriptions could not be read just now.</b> Reload in a minute; nothing has been lost.")
+      : "Loading Model Explorer subscriptions&hellip;") + '</div></div>';
+    return;
+  }
+  var all = allApps(), n = counts(all);
+  var live = all.filter(function(a){ return !a.archived; });
+  var week = live.filter(function(a){ return daysSince(a.at) < 7; }).length;
+  var waiting = live.filter(function(a){ return stage(a) === "waiting"; });
+  var signedN = waiting.filter(function(a){ return a.signed; }).length, paidN = waiting.filter(function(a){ return a.paid; }).length;
+  var oldestInv = live.filter(function(a){ return stage(a) === "invoice"; }).reduce(function(m, a){ return Math.max(m, daysSince(a.at)); }, 0);
+  var value = live.filter(function(a){ return stage(a) === "active"; }).reduce(function(m, a){ return m + Number((a.invoice && a.invoice.amount) || 0); }, 0);
+  var users = live.filter(function(a){ return stage(a) === "active"; }).reduce(function(m, a){ return m + (a.users || []).length; }, 0);
+  var tile = function(f, v, k, sub, hot){
+    return '<button type="button" class="tile me-tile" data-mef="' + f + '"' + (filter === f ? ' aria-pressed="true"' : "") + '><div class="v' + (hot ? " hot" : "") + '">' + v + '</div><div class="k">' + esc(k) + '</div><div class="s">' + esc(sub) + '</div></button>';
+  };
+  var band = '<div class="band"><div class="tiles">' +
+    tile("all", n.all, "Applications", week ? week + " came in this week" : "none this week") +
+    tile("invoice", n.invoice, "To Invoice", n.invoice ? "oldest " + (oldestInv ? plural(oldestInv, "day") : "today") : "all invoiced", n.invoice > 0) +
+    tile("send", n.send, "Portal to Send", n.send ? "invoice attached, not sent" : "none waiting", n.send > 0) +
+    tile("waiting", n.waiting, "With the Company", n.waiting ? signedN + " signed · " + paidN + " paid" : "nobody waiting") +
+    tile("setup", n.setup, "Ready to Set Up", n.setup ? "signed and paid" : "nobody waiting", n.setup > 0) +
+    tile("active", n.active, "Active", n.active ? persons(users) + " · " + money0(value) + " a year" : "none yet") +
+    '</div></div>';
+  var segs = [["all","All"],["invoice","To Invoice"],["send","Portal to Send"],["waiting","With the Company"],["setup","Ready to Set Up"],["active","Active"],["archived","Archived"]];
+  var bar = '<div class="ta-tools"><input type="search" id="me-q" placeholder="Find by company, person, email or MLME number" aria-label="Find an application">' +
+    '<div class="pt-seg" role="group" aria-label="Show">' + segs.map(function(g){
+      return '<button type="button" data-mef="' + g[0] + '" aria-pressed="' + (filter === g[0]) + '">' + esc(g[1]) + ' (' + n[g[0]] + ')</button>';
+    }).join("") + '</div></div>';
+  el.innerHTML = head + band + bar + '<div class="card"><div class="rows" id="me-rows"></div></div>' +
+    '<div class="grid2">' + toldCard(s) + howCard() + '</div>' +
+    '<p class="foot">Records: mismo-link-data, data/model-explorer (invoice PDFs in data/mefile). Payments: MISMO Money, data/mismo-money-paid. Emails: the &ldquo;Model Explorer subscriptions&rdquo; workflow in mismo-link-data, sent from ' + LINK + '. Nothing is sent from this page.</p>';
+  var qi = $("me-q"); qi.value = q;
+  qi.oninput = function(){ q = lc(qi.value); paint(); };
+  paint();
+}
+function paint(){
+  var box = $("me-rows"); if(!box) return;
+  var list = allApps().filter(function(a){
+    var s = stage(a);
+    if(filter === "archived" ? s !== "archived" : (s === "archived" || (filter !== "all" && s !== filter))) return false;
+    if(!q) return true;
+    return lc([a.id, a.company, a.name, a.email].concat((a.users || []).map(function(u){ return u.name + " " + u.email; })).join(" ")).indexOf(q) >= 0;
+  });
+  if(!list.length){
+    box.innerHTML = '<div class="empty">' + (allApps().length ? "Nothing matches." :
+      "<b>No applications yet.</b> They appear here as soon as someone sends the application form, and the invoicing team is emailed.") + '</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(a){
+    var s = stage(a), us = (a.users || []).length;
+    var sub = esc(a.name || "") + (a.email ? " &middot; " + esc(a.email) : "") + " &middot; " + persons(us);
+    var marks = s === "waiting" ? '<span class="chip ' + (a.signed ? "ok" : "wait") + '">' + (a.signed ? "Signed" : "Not Signed") + '</span><span class="chip ' + (a.paid ? "ok" : "wait") + '">' + (a.paid ? "Paid" : "Not Paid") + '</span>' : "";
+    return '<button type="button" class="row" data-meo="' + esc(a.id) + '"><span class="rw"><b>' + esc(a.company || "Company not given") + '</b><span>' + sub + '</span></span>' +
+      '<span class="rf">' + memberChip(a) + chip(a) + marks + '</span><span class="rd">' + esc(a.id) + ' &middot; ' + esc(day(a.at)) + '</span></button>';
+  }).join("");
+}
+function peopleList(l){ return (l || []).map(function(p){ return esc(p.name || p.email) + (p.name ? " (" + esc(p.email) + ")" : ""); }).join(", ") || "nobody"; }
+function toldCard(s){
+  var rows = [["newApps", "to", "New applications", "emailed with each new application"], ["newApps", "cc", "New applications, copied", "copied on that email"], ["ready", "to", "Signed and paid", "emailed to set up access"], ["ready", "cc", "Signed and paid, copied", "copied on that email"]];
+  var lists = rows.map(function(r){
+    var l = s[r[0]][r[1]] || [];
+    return '<div class="me-told"><div class="me-tk">' + esc(r[2]) + '</div><ul class="nt-list">' + (l.length ? l.map(function(p, i){
+      return '<li><span><b>' + esc(p.name || p.email) + '</b> &middot; ' + esc(p.email) + '</span>' + (canEdit ? '<button class="linkbtn" type="button" data-merm="' + r[0] + '|' + r[1] + '|' + i + '">Remove</button>' : "") + '</li>';
+    }).join("") : '<li><span class="muted">Nobody</span></li>') + '</ul></div>';
+  }).join("");
+  var add = canEdit ? '<div class="pt-inline me-add"><select id="me-tl" aria-label="Which email"><option value="newApps|to">New applications</option><option value="newApps|cc">New applications, copied</option><option value="ready|to">Signed and paid</option><option value="ready|cc">Signed and paid, copied</option></select>' +
+    '<input type="text" id="me-tn" placeholder="Name" aria-label="Name"><input type="email" id="me-te" placeholder="Email" aria-label="Email"><button class="btn sm" type="button" data-meadd>Add</button></div>' +
+    '<div class="pt-inline me-add"><label for="me-price" class="muted">Price a month ($)</label><input type="number" id="me-price" min="1" step="1" value="' + esc(s.price) + '" style="flex:0 0 110px"><button class="btn sm ghost" type="button" data-meprice>Save Price</button></div>' : "";
+  return '<div class="card"><div class="ch"><h2>Who Is Told</h2></div><div class="cb">' +
+    '<p>The emails go from ' + LINK + ' on their own. A new application goes to the invoicing team; once a company has signed and paid, the person who sets up access is told.</p>' + lists + add + '</div></div>';
+}
+function howCard(){
+  return '<div class="card"><div class="ch"><h2>Step by Step</h2></div><div class="cb"><ol class="me-steps">' +
+    '<li><b>An application comes in</b> from the form. The invoicing team is emailed.</li>' +
+    '<li><b>Create the invoice in Aptify</b>, then open the application and attach it: the Aptify order number, the amount (any deal), the term and the PDF.</li>' +
+    '<li><b>Press Send Portal Link.</b> The applicant is emailed their own portal, with the invoice and the agreement.</li>' +
+    '<li><b>They sign in the portal and pay the invoice.</b> The signature shows here at once; the payment when MISMO Money sees the order paid.</li>' +
+    '<li><b>Signed and paid:</b> Kellie is emailed to set up access, then presses <b>Mark Access Set Up</b>.</li></ol></div></div>';
+}
+
+/* ---------- the panel ---------- */
+function openPanel(id){ openId = id; form = ""; drawPanel(); $("rpane").classList.add("open"); $("rpane").setAttribute("aria-hidden", "false"); }
+function closePanel(){ if(openId === undefined) return; openId = undefined; $("rpane").classList.remove("open"); $("rpane").setAttribute("aria-hidden", "true"); }
+function sect(title, html){ return '<section class="psec"><h3>' + esc(title) + '</h3>' + html + '</section>'; }
+function kv(list){ return '<dl class="kv">' + list.filter(function(r){ return r[1] !== "" && r[1] != null; }).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>'; }).join("") + '</dl>'; }
+function drawPanel(){
+  if(openId === undefined) return;
+  var a = me.docs["apps/" + openId]; if(!a){ closePanel(); return; }
+  var s = stage(a), set = settings(), edit = canEdit && !a.archived, ss = sendState(a), inv = a.invoice && a.invoice.file ? a.invoice : null;
+  $("rp-eye").textContent = a.id + " · " + STAGE[s].label;
+  $("rp-title").textContent = a.company || "Company not given";
+  var foot = $("rp-foot"); if(foot){ foot.hidden = true; foot.innerHTML = ""; }
+  var steps = [["Applied", true], ["Invoice Attached", !!inv], ["Portal Sent", !!(ss && ss.sent)], ["Signed", !!a.signed], ["Paid", !!a.paid], ["Access Set Up", !!a.setup]];
+  var track = '<div class="me-track">' + steps.map(function(t){ return '<span class="' + (t[1] ? "on" : "") + '"><i></i>' + esc(t[0]) + '</span>'; }).join("") + '</div>';
+  var acts = "";
+  if(canEdit){
+    acts = '<div class="hd-acts me-acts">' +
+      (edit && inv && a.email ? '<button class="btn" type="button" data-mesend>' + (ss ? "Send the Portal Link Again" : "Send Portal Link to " + esc(a.email)) + '</button>' : "") +
+      (edit && a.signed && a.paid && !a.setup ? '<button class="btn" type="button" data-mesetup>Mark Access Set Up</button>' : "") +
+      (a.key ? '<button class="btn ghost" type="button" data-mecopy>Copy Portal Link</button>' : "") +
+      (a.archived ? '<button class="btn" type="button" data-meback>Put Back</button>' : '<button class="btn ghost danger" type="button" data-mearch>Archive</button>') + '</div>';
+  }
+  if(a.archived) acts = '<div class="hd-esc hd-gone"><b>Archived ' + esc(day(a.archived.at)) + (a.archived.by ? " by " + esc(a.archived.by) : "") + '</b>: ' + esc(a.archived.reason || "") + (a.archived.note ? ". " + esc(a.archived.note) : "") + '. The portal link no longer opens.</div>' + acts;
+  var arch = form === "archive" ? '<div class="hd-esc hd-gone"><div class="fgrid"><div><label for="me-ar">Why</label><select id="me-ar"><option>Not continuing</option><option>Duplicate</option><option>Test</option><option>Other</option></select></div>' +
+    '<div><label for="me-an">Note (optional)</label><input id="me-an" autocomplete="off"></div></div>' +
+    '<div class="pt-inline"><button class="btn danger" type="button" data-mearchgo>Archive This Application</button><button class="btn ghost" type="button" data-mex>Keep It</button></div></div>' : "";
+
+  var applicant = kv([
+    ["Company", esc(a.company)],
+    ["Applicant", esc(a.name) + (a.email ? ' &middot; <a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' : "")],
+    ["MISMO member", esc(a.member || "")],
+    ["Used Model Explorer before", esc(a.previous || "")],
+    ["Applied", esc(when(a.at)) + (a.source ? " &middot; " + esc(a.source) : "")],
+    ["They confirmed", a.ack && a.ack.text ? esc(a.ack.text) : ""],
+    ["Invoicing team told", a.notice && a.notice.newAppAt ? esc(when(a.notice.newAppAt)) + (a.notice.to ? " &middot; " + esc(a.notice.to) : "") : '<span class="muted">Not yet: the email goes within a few minutes.</span>']
+  ]);
+  var us = a.users || [];
+  var people = '<div class="plist">' + (us.length ? us.map(function(u){ return '<div class="prow"><span class="pwho static"><b>' + esc(u.name) + '</b><span>' + esc(u.email) + '</span></span></div>'; }).join("") : '<div class="prow"><span class="muted">Nobody listed.</span></div>') + '</div>' +
+    (us.length ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-mecopyusers>Copy Their Emails</button></div>' : "");
+
+  var invoice;
+  if(inv && form !== "invoice"){
+    var dflt = set.price * 12;
+    invoice = kv([
+      ["Aptify order", esc(inv.orderId)], ["Invoice number", esc(inv.number && inv.number !== inv.orderId ? inv.number : "")],
+      ["Amount", esc(money(inv.amount)) + (Number(inv.amount) !== dflt ? ' <span class="chip review">Deal</span>' + (inv.deal ? " " + esc(inv.deal) : "") : "")],
+      ["Term", inv.term ? esc(day(inv.term.start) + " to " + day(inv.term.end)) : ""], ["Issued", esc(day(inv.issuedOn))],
+      ["PDF", '<button class="linkbtn" type="button" data-medl>' + esc(inv.fileName || "Invoice.pdf") + '</button>'],
+      ["Attached", esc(when(inv.uploadedAt)) + (inv.by ? " by " + esc(inv.by) : "")]
+    ]) + (edit ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-meinv>Replace the Invoice</button></div>' : "");
+  } else if(edit){
+    var v = inv || {}, start = (v.term && v.term.start) || "", end = (v.term && v.term.end) || "";
+    invoice = '<p class="muted" style="margin:0 0 10px">Create the invoice in Aptify first, then attach it here. The company sees these details and downloads the PDF in its portal.</p>' +
+      '<div class="fgrid"><div><label for="me-io">Aptify Order Number</label><input id="me-io" inputmode="numeric" autocomplete="off" value="' + esc(v.orderId || "") + '"></div>' +
+      '<div><label for="me-in">Invoice Number (if not the order number)</label><input id="me-in" autocomplete="off" value="' + esc(v.number && v.number !== v.orderId ? v.number : "") + '"></div>' +
+      '<div><label for="me-ia">Amount ($)</label><input id="me-ia" type="number" min="0" step="0.01" value="' + esc(v.amount != null ? v.amount : set.price * 12) + '"></div>' +
+      '<div><label for="me-id">Deal (if the amount is not ' + esc(money0(set.price * 12)) + ')</label><input id="me-id" autocomplete="off" value="' + esc(v.deal || "") + '"></div>' +
+      '<div><label for="me-is">Term Starts</label><input id="me-is" type="date" value="' + esc(start) + '"></div>' +
+      '<div><label for="me-ie">Term Ends</label><input id="me-ie" type="date" value="' + esc(end) + '"></div>' +
+      '<div><label for="me-iu">Issued On</label><input id="me-iu" type="date" value="' + esc(v.issuedOn || iso(new Date())) + '"></div>' +
+      '<div><label for="me-if">Invoice PDF (up to 700 KB)</label><input id="me-if" type="file" accept="application/pdf"></div></div>' +
+      '<div class="msg me-msg" id="me-imsg" hidden></div>' +
+      '<div class="pt-inline"><button class="btn" type="button" data-meinvgo>' + (inv ? "Replace the Invoice" : "Attach the Invoice") + '</button>' + (inv ? '<button class="btn ghost" type="button" data-mex>Cancel</button>' : "") + '</div>';
+  } else invoice = '<p class="muted">No invoice attached yet.</p>';
+
+  var portal = (ss ? '<p class="' + (ss.sent ? "" : "me-pending") + '" style="margin:0 0 8px">' + esc(ss.text) + '</p>' : '<p class="muted" style="margin:0 0 8px">' + (inv ? "Not sent yet. Send Portal Link emails it to the applicant from " + LINK + "." : "Attach the invoice first; then the portal link can be sent.") + '</p>') +
+    (a.key && canEdit ? '<div class="pt-inline"><input type="text" readonly value="' + esc(PORTAL + a.key) + '" aria-label="Portal link" onfocus="this.select()"></div><p class="muted" style="margin:6px 0 0">Anyone with this link sees this company&rsquo;s invoice and can sign for it. Share it only with the company.</p>' : "");
+
+  var sg = a.signed;
+  var agreement = sg ? kv([["Signed by", esc(sg.name) + (sg.title ? ", " + esc(sg.title) : "")], ["Email", esc(sg.email || "")], ["Typed signature", esc(sg.signature || "")], ["When", esc(when(sg.at))],
+      ["Agreement", esc((sg.agreement || "") + (sg.version ? ", version " + sg.version : ""))], ["Signed from", esc(sg.ip || "")], ["Text fingerprint", sg.fingerprint ? '<code>' + esc(sg.fingerprint.slice(0, 16)) + '&hellip;</code>' : ""]])
+    : '<p class="muted">Not signed yet. They sign in their portal; it shows here straight away.</p>';
+
+  var pd = a.paid, payment;
+  if(pd) payment = kv([["Paid", esc(day(pd.on))], ["Amount", pd.amount != null ? esc(money(pd.amount)) : ""], ["Aptify order", esc(pd.orderId || "")],
+      ["Recorded by", esc(pd.by || "") + (pd.at ? " &middot; " + esc(when(pd.at)) : "")], ["Note", esc(pd.note || "")]]) +
+      (edit && pd.hand && !a.setup ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-meunpaid>Not Paid</button></div>' : "");
+  else payment = '<p class="muted" style="margin:0 0 8px">' + (inv && inv.orderId ? "Not paid yet. When MISMO Money sees Aptify order " + esc(inv.orderId) + " paid, it shows here on its own." : "Not paid yet. Payment is matched on the Aptify order number on the invoice.") + '</p>' +
+      (edit && inv ? (form === "paid" ? '<div class="fgrid"><div><label for="me-po">Paid On</label><input id="me-po" type="date" value="' + esc(iso(new Date())) + '"></div><div><label for="me-pn">Note</label><input id="me-pn" placeholder="How it was paid" autocomplete="off"></div></div>' +
+        '<div class="pt-inline"><button class="btn" type="button" data-mepaidgo>Mark Paid</button><button class="btn ghost" type="button" data-mex>Cancel</button></div>'
+        : '<div class="pt-inline"><button class="btn sm ghost" type="button" data-mepaid>Mark Paid by Hand</button></div>') : "");
+
+  var access = a.setup ? '<p style="margin:0">Set up ' + esc(when(a.setup.at)) + (a.setup.by ? " by " + esc(a.setup.by) : "") + '.</p>' + (canEdit && !a.archived ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-meunsetup>Not Set Up</button></div>' : "")
+    : a.readyAt ? '<p style="margin:0">' + esc(peopleList(set.ready.to)) + ' emailed to set up access ' + esc(when(a.readyAt)) + '.</p>'
+    : '<p class="muted" style="margin:0">Once they have signed and paid, ' + esc(peopleList(set.ready.to)) + ' is emailed to set up access for everyone listed above.</p>';
+
+  var log = (a.log || []).slice().reverse();
+  var history = '<div class="me-log">' + (log.length ? log.map(function(l){ return '<div class="me-le"><span class="me-lw">' + esc(when(l.at)) + '</span><span><b>' + esc(l.by || "") + '</b> ' + esc(l.text || "") + '</span></div>'; }).join("") : '<p class="muted">Nothing yet.</p>') + '</div>' +
+    (canEdit ? '<div class="pt-inline"><input type="text" id="me-note" placeholder="Add a note" autocomplete="off"><button class="btn sm" type="button" data-menote>Save Note</button></div>' : "");
+
+  $("rp-body").innerHTML = track + acts + arch +
+    sect("Application", applicant) + sect("Who Needs Access (" + us.length + ")", people) + sect("Invoice", invoice) + sect("Portal", portal) +
+    sect("Agreement", agreement) + sect("Payment", payment) + sect("Access", access) + sect("Notes and History", history);
+  var st = $("me-is"); if(st) st.addEventListener("change", function(){ var e = $("me-ie"); if(e && !e.value && st.value) e.value = yearOn(st.value); });
+}
+
+/* ---------- actions ---------- */
+function attachInvoice(id){
+  var a = me.docs["apps/" + id]; if(!a || busy) return;
+  var m = $("me-imsg"), say = function(t){ m.textContent = t; m.hidden = !t; };
+  var orderId = $("me-io").value.trim(), number = $("me-in").value.trim(), amount = Number($("me-ia").value), deal = $("me-id").value.trim();
+  var start = $("me-is").value, end = $("me-ie").value, issued = $("me-iu").value, f = $("me-if").files[0];
+  var dflt = settings().price * 12;
+  if(!/^[A-Za-z0-9-]{2,30}$/.test(orderId)) return say("Add the Aptify order number.");
+  if(!(amount > 0)) return say("Add the amount.");
+  if(Math.abs(amount - dflt) > 0.005 && !deal) return say("The amount is not " + money0(dflt) + ": say what the deal is.");
+  if(!start || !end || end < start) return say("Add when the term starts and ends.");
+  if(!f) return say("Choose the invoice PDF.");
+  if(f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return say("The invoice needs to be a PDF.");
+  if(f.size > MAXPDF) return say("That PDF is over 700 KB. Save it smaller from Aptify (or print it to PDF again) and try again.");
+  say(""); busy = true;
+  var go = document.querySelector("[data-meinvgo]"); if(go){ go.disabled = true; go.textContent = "Attaching..."; }
+  var nextFile = function(){
+    var n = allApps().map(function(x){ var m2 = String((x.invoice && x.invoice.file) || "").match(/^mefile(\d+)$/); return m2 ? +m2[1] : 0; })
+      .concat((a.invoices || []).map(function(x){ var m3 = String(x.file || "").match(/^mefile(\d+)$/); return m3 ? +m3[1] : 0; }))
+      .reduce(function(x, y){ return Math.max(x, y); }, 0);
+    return n + 1;
+  };
+  var at = nowIso(), by = who();
+  new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result)); }; r.onerror = rej; r.readAsDataURL(f); }).then(function(data){
+    data = data.replace(/^data:[^;,]*;base64,/, "data:application/pdf;base64,");
+    var put = function(n, tries){
+      var file = "mefile" + String(n).padStart(5, "0");
+      return call("PUT", file, {content:{name:f.name, type:"application/pdf", size:f.size, data:data, app:id, at:at, by:by}, sha:null}, {save:true}).then(function(){ return file; }, function(e){
+        if(e.status === 409 && tries < 4) return put(n + 1, tries + 1); throw e; });
+    };
+    return put(nextFile(), 0);
+  }).then(function(file){
+    return saveMe(function(d){
+      var x = d["apps/" + id]; if(!x) return;
+      if(x.invoice && x.invoice.file) x.invoices = (x.invoices || []).concat([x.invoice]); /* the one it replaces is kept */
+      x.invoice = {orderId:orderId, number:number || orderId, amount:Math.round(amount * 100) / 100, deal:Math.abs(amount - dflt) > 0.005 ? deal : "",
+        term:{start:start, end:end}, issuedOn:issued, file:file, fileName:f.name, size:f.size, uploadedAt:at, by:by};
+      x.log = (x.log || []).concat([{kind:"invoice", at:at, by:by, text:(x.invoices ? "Replaced the invoice: " : "Attached the invoice: ") + "Aptify order " + orderId + ", " + money(amount) + "."}]);
+    });
+  }).then(function(){ busy = false; form = ""; drawPanel(); toast("Invoice attached. Next: Send Portal Link."); }, function(e){
+    busy = false; if(go){ go.disabled = false; go.textContent = "Attach the Invoice"; }
+    say(e && e.status === 413 ? "That PDF is too large to save. Save it smaller and try again." : e && e.status === 403 ? "Your account can view MISMO Link but not change it." : "The invoice did not save just now. Try again in a minute.");
+  });
+}
+function download(id){
+  var a = me.docs["apps/" + id], inv = a && a.invoice; if(!inv || !inv.file) return;
+  call("GET", inv.file).then(function(j){
+    var f = j && j.data, data = String((f && f.data) || "");
+    var m = data.match(/^data:([^;,]+);base64,(.*)$/); if(!m) throw new Error("NO_FILE");
+    var bin = atob(m[2]), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([u], {type:m[1]})), l = document.createElement("a");
+    l.href = url; l.download = inv.fileName || "Invoice.pdf"; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }).catch(function(){ toast("The invoice could not be opened just now. Try again in a minute.", true); });
+}
+function sendLink(id){
+  var a = me.docs["apps/" + id]; if(!a || busy) return; busy = true;
+  var again = !!(a.sendLink && a.sendLink.requestedAt);
+  saveMe(function(d){
+    var x = d["apps/" + id]; if(!x) return;
+    x.sendLink = Object.assign({}, x.sendLink, {requestedAt:nowIso(), by:who()});
+    x.log = (x.log || []).concat([{kind:"portal", at:nowIso(), by:who(), text:(again ? "Asked for the portal link to be sent again to " : "Asked for the portal link to be sent to ") + x.email + "."}]);
+  }).then(function(){ busy = false; toast("The portal link goes to " + a.email + " within a few minutes."); }, failedSave);
+}
+
+/* ---------- Who Is Told ---------- */
+function saveSettings(change){
+  return saveMe(function(d){
+    var cur = settings();
+    var s = d.settings || {price:cur.price, newApps:JSON.parse(JSON.stringify(cur.newApps)), ready:JSON.parse(JSON.stringify(cur.ready))};
+    s.newApps = s.newApps || {to:[], cc:[]}; s.ready = s.ready || {to:[], cc:[]};
+    ["newApps", "ready"].forEach(function(k){ s[k].to = s[k].to || []; s[k].cc = s[k].cc || []; });
+    change(s); s.updatedAt = nowIso(); s.updatedBy = who(); d.settings = s;
+  });
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-mef],[data-meo],[data-mecopyform],[data-mesend],[data-mesetup],[data-meunsetup],[data-mecopy],[data-mearch],[data-mearchgo],[data-meback],[data-mex],[data-mecopyusers],[data-meinv],[data-meinvgo],[data-medl],[data-mepaid],[data-mepaidgo],[data-meunpaid],[data-menote],[data-merm],[data-meadd],[data-meprice]");
+  if(!b || !b.closest("#app-modelexplorer,#rpane")) return;
+  if(b.hasAttribute("data-mef")){ filter = b.getAttribute("data-mef"); render(); return; }
+  if(b.hasAttribute("data-meo")){ openPanel(b.getAttribute("data-meo")); return; }
+  if(b.hasAttribute("data-mecopyform")){ copy("https://resources.mismo.org/mismo-link/model-explorer/", "Application form link copied."); return; }
+  if(b.hasAttribute("data-merm")){
+    var p = b.getAttribute("data-merm").split("|"), list = settings()[p[0]][p[1]], was = list[+p[2]]; if(!was) return;
+    if(p[1] === "to" && list.length === 1){ toast("Add someone else first: this email always needs somebody to go to.", true); return; }
+    saveSettings(function(s){ s[p[0]][p[1]] = s[p[0]][p[1]].filter(function(x){ return lc(x.email) !== lc(was.email); }); }).catch(failedSave); return;
+  }
+  if(b.hasAttribute("data-meadd")){
+    var t = $("me-tl").value.split("|"), nm = $("me-tn").value.trim(), em = $("me-te").value.trim();
+    if(!okEmail(em)){ $("me-te").focus(); return; }
+    saveSettings(function(s){ if(!s[t[0]][t[1]].some(function(x){ return lc(x.email) === lc(em); })) s[t[0]][t[1]].push({name:nm, email:em}); }).catch(failedSave); return;
+  }
+  if(b.hasAttribute("data-meprice")){
+    var pr = Number($("me-price").value); if(!(pr > 0)){ $("me-price").focus(); return; }
+    saveSettings(function(s){ s.price = pr; }).then(function(){ toast("Price saved: " + money0(pr) + " a month."); }, failedSave); return;
+  }
+  var id = openId; if(!id) return;
+  var a = me.docs["apps/" + id]; if(!a) return;
+  if(b.hasAttribute("data-mex")){ form = ""; drawPanel(); return; }
+  if(b.hasAttribute("data-mecopy")){ copy(PORTAL + a.key, "Portal link copied. Share it only with " + (a.company || "the company") + "."); return; }
+  if(b.hasAttribute("data-mecopyusers")){ copy((a.users || []).map(function(u){ return u.email; }).join("; "), "Emails copied."); return; }
+  if(b.hasAttribute("data-medl")){ download(id); return; }
+  if(b.hasAttribute("data-meinv")){ form = "invoice"; drawPanel(); return; }
+  if(b.hasAttribute("data-meinvgo")){ attachInvoice(id); return; }
+  if(b.hasAttribute("data-mesend")){ sendLink(id); return; }
+  if(b.hasAttribute("data-mepaid")){ form = "paid"; drawPanel(); return; }
+  if(b.hasAttribute("data-mepaidgo")){
+    var on = $("me-po").value, note = $("me-pn").value.trim(); if(!on){ $("me-po").focus(); return; }
+    logTo(id, {kind:"paid", text:"Marked paid by hand (" + day(on) + ")" + (note ? ": " + note : "") + "."}, function(x){
+      x.paid = {on:on, amount:x.invoice && x.invoice.amount, orderId:x.invoice && x.invoice.orderId, by:"Marked by " + who(), at:nowIso(), note:note, hand:true}; }).then(function(){ form = ""; drawPanel(); toast("Marked paid."); }, failedSave);
+    return;
+  }
+  if(b.hasAttribute("data-meunpaid")){ logTo(id, {kind:"paid", text:"Took off the paid mark."}, function(x){ delete x.paid; delete x.readyAt; }).catch(failedSave); return; }
+  if(b.hasAttribute("data-mesetup")){ logTo(id, {kind:"setup", text:"Marked access set up for " + persons((a.users || []).length) + "."}, function(x){ x.setup = {at:nowIso(), by:who()}; }).then(function(){ toast(a.company + " is active."); }, failedSave); return; }
+  if(b.hasAttribute("data-meunsetup")){ logTo(id, {kind:"setup", text:"Took off Access Set Up."}, function(x){ delete x.setup; }).catch(failedSave); return; }
+  if(b.hasAttribute("data-mearch")){ form = "archive"; drawPanel(); var r = $("me-ar"); if(r) r.focus(); return; }
+  if(b.hasAttribute("data-mearchgo")){
+    var why = $("me-ar").value, an = $("me-an").value.trim();
+    logTo(id, {kind:"archive", text:"Archived: " + why + (an ? ". " + an : "") + "."}, function(x){ x.archived = {at:nowIso(), by:who(), reason:why, note:an}; }).then(function(){ form = ""; toast("Archived. Put Back returns it."); }, failedSave);
+    return;
+  }
+  if(b.hasAttribute("data-meback")){ logTo(id, {kind:"archive", text:"Put back."}, function(x){ delete x.archived; }).catch(failedSave); return; }
+  if(b.hasAttribute("data-menote")){
+    var n = $("me-note").value.trim(); if(!n) return;
+    logTo(id, {kind:"note", text:n}).then(function(){ toast("Note saved."); }, failedSave);
+  }
+});
+document.addEventListener("click", function(e){
+  /* another section opening its own record in the shared panel ends this one */
+  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew],[data-hdo],[data-hdnew]")) openId = undefined;
+}, true);
+var rx = $("rp-x"); if(rx) rx.addEventListener("click", closePanel);
+document.addEventListener("keydown", function(e){
+  var t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
+  if(e.key === "Escape" && openId !== undefined && !typing) closePanel();
+});
+
+/* the menu's search box: companies, people and MLME numbers */
+var before = window.__mlSearch;
+window.__mlSearch = function(t){
+  var out = []; try{ out = before ? before(t) : []; }catch(e){ out = []; }
+  if(!loaded) return out;
+  var go = function(id){ var b = document.querySelector('.hq nav button[data-hq="modelexplorer"]'); if(b && !b.hasAttribute("aria-current")) b.click(); openPanel(id); };
+  allApps().forEach(function(a){
+    var hay = lc([a.id, a.company, a.name, a.email].concat((a.users || []).map(function(u){ return u.name + " " + u.email; })).join(" "));
+    if(hay.indexOf(t) >= 0) out.push({group:"Companies", name:a.company || a.id, where:"Model Explorer · " + a.id + " · " + STAGE[stage(a)].label, go:function(){ go(a.id); }});
+  });
+  return out;
+};
+
+function load(){
+  try{ canEdit = !!(window.ResourcesSession && ResourcesSession.canEdit && ResourcesSession.canEdit("mismo-link")); }catch(e){ canEdit = false; }
+  return readDocs(DOC).then(function(f){ me = f; loaded = true; failed = null; lastRead = Date.now(); render(); if(openId) drawPanel(); },
+    function(e){ failed = (e && (e.status === 401 || e.status === 403)) ? 401 : 1; render(); });
+}
+/* Kept current while open, gently (CN-117): re-read every 2 minutes while this page of HQ is showing, every 15
+   otherwise; nothing while the browser tab is hidden or the relay is waiting out GitHub's limit; skipped while
+   someone is typing here or has an application open. */
+var lastRead = Date.now(), ON_MS = 2 * 60000, OFF_MS = 15 * 60000;
+function refresh(){
+  if(!loaded || document.hidden || (window.MLRelay && MLRelay.paused && MLRelay.paused()) || busy) return;
+  var on = document.querySelector('.hq nav button[data-hq][aria-current]'), here = !!(on && on.dataset.hq === "modelexplorer");
+  if(Date.now() - lastRead < (here ? ON_MS : OFF_MS)) return;
+  if(openId !== undefined) return;
+  var a = document.activeElement; if(a && a.closest && a.closest("#app-modelexplorer") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  lastRead = Date.now();
+  readDocs(DOC, {background:true}).then(function(f){ if(f.sha && f.sha !== me.sha){ me = f; render(); } }).catch(function(){});
+}
+setInterval(refresh, 30000);
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) refresh(); });
+function fromHash(){ if(/^#modelexplorer/.test(location.hash) && window.__show) window.__show("modelexplorer"); }
 fromHash(); window.addEventListener("hashchange", fromHash);
 render();
 var g = window.__mismoLinkGate;
