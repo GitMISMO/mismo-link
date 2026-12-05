@@ -37,6 +37,13 @@
   at the foot of the page, shown only when Jonna (jcritchley@mismo.org / @mba.org) is signed in. Messages about
   the person's own action stay, calmly worded, never naming the relay, GitHub, flows, jobs or feeds (the
   `#ml-ratewait` line just says the change will save shortly). Check 8 in `tests/run.js` covers it.
+- **Health report for the Failure Watcher (CN-180):** MISMO Link never emails Jonna or opens a GitHub issue for her about
+  its own health; the Failure Watcher in GitMISMO/mismo-connections decides that. The "Health report" workflow in
+  mismo-link-data (`.github/workflows/health.yml`, `.github/scripts/health.mjs`, checks in `health.test.mjs`; every 6
+  hours and after the mail-in and Model Explorer jobs) writes `data/health-report.json` in the README format, listing only
+  what isn't fine: `mailin` (emails to linksupport@ not filed after an hour) and `model-explorer` (emails due over two
+  hours). The relay and hourly-limit lines happen only in a browser, so they stay on the page line. A new background
+  problem that the data can show gets a key in `health.mjs` as well as an `MLHealth.set` line.
 - **"I'm not a robot" check on the public forms (CN-161):** `help/`, `sign/` and `user/` show Cloudflare Turnstile
   (site key `0x4AAAAAAGZ04dm-MXsV7nnC`, public; IT limited it to resources.mismo.org, so the box only works there).
   `api.js` loads at the end of the page (`render=explicit`, `onload=mlTurnstileReady`) and renders into `#ts`. Every
