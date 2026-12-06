@@ -229,7 +229,7 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
       } }));
       const go = async tab => { await s.page.click('.hq nav button[data-hq="' + tab + '"]'); await s.page.waitForTimeout(900); };
       await go('email'); await go('helpdesk');
-      await s.page.evaluate(() => { window.MLRelay.send('http://lambda-url.test/mismo-link/data/feedback', { method: 'PUT', body: '{}' }); });
+      await s.page.evaluate(() => { window.MLRelay.send('https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws/mismo-link/data/feedback', { method: 'PUT', body: '{}' }); });
       await s.page.waitForTimeout(400);
       const seen = await s.page.evaluate(() => {
         const vis = el => el && !el.hidden && getComputedStyle(el).display !== 'none' && el.offsetParent !== null;
@@ -260,7 +260,7 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
       const html = fs.readFileSync(path.join(ROOT, f, 'index.html'), 'utf8');
       expect(/<script src="https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js[^"]*"/.test(html), f + ': no Turnstile script');
       expect(html.includes(KEY), f + ': not MISMO\'s site key');
-      const csp = (html.match(/http-equiv=["']Content-Security-Policy["'][^>]*content=["']([^"']*)/i) || [])[1];
+      const csp = (html.match(/http-equiv="Content-Security-Policy"[^>]*content="([^"]*)"/i) || [])[1];
       if (csp) for (const d of ['script-src', 'frame-src']) expect(new RegExp(d + '[^;]*challenges\\.cloudflare\\.com').test(csp), f + ': CSP ' + d + ' lacks challenges.cloudflare.com');
     }
     async function form(dir, relay) {
@@ -333,6 +333,60 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
         noErrors(s.errs); await s.page.close();
       }
     }
+  });
+
+  /* 10. Page safety list (CN-239): every page has a Content-Security-Policy before anything loads, it is strict where it
+     matters (no eval, no wildcard places, no plugins, no <base> swap), every outside place the page names is on it, and the
+     page breaks none of it when it opens. Adding a new place (a script, font, picture or relay) means adding it to the list. */
+  await check('Page safety list: every page has one, it is strict, and the page keeps to it', async () => {
+    const bad = [];
+    const policy = csp => Object.fromEntries(csp.split(';').map(x => x.trim().split(/\s+/)).filter(x => x[0]).map(x => [x[0], x.slice(1)]));
+    const allows = (p, dir, origin) => { const l = p[dir] || p['default-src'] || []; return l.includes(origin); };
+    for (const f of htmlFiles()) {
+      const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+      if (!m) { bad.push(f + ': no page safety list (Content-Security-Policy)'); continue; }
+      const head = html.slice(0, html.indexOf('</head>'));
+      const first = head.search(/<script|<link rel="stylesheet"|<style/);
+      if (m.index > html.indexOf('</head>') || (first >= 0 && first < m.index)) bad.push(f + ': the safety list must come before any script or style in <head>');
+      const p = policy(m[1]);
+      if (!p['default-src']) bad.push(f + ': no default-src');
+      for (const d of ['object-src', 'base-uri', 'form-action']) if (!p[d] && !(d === 'object-src' && (p['default-src'] || []).includes("'none'"))) bad.push(f + ': no ' + d);
+      if (p['object-src'] && !p['object-src'].includes("'none'")) bad.push(f + ': object-src must be \'none\'');
+      for (const [d, l] of Object.entries(p)) for (const v of l)
+        if (v === '*' || v === 'https:' || v === 'http:' || /\*/.test(v) || v === "'unsafe-eval'") bad.push(f + ': ' + d + ' allows ' + v);
+      /* every outside place the page loads from or sends to is on the list */
+      const want = [];
+      for (const r of html.matchAll(/<script[^>]*\bsrc="(https?:\/\/[^"/]+)/g)) want.push(['script-src', r[1]]);
+      for (const r of html.matchAll(/<link rel="stylesheet" href="(https?:\/\/[^"/]+)/g)) want.push(['style-src', r[1]]);
+      for (const r of html.matchAll(/<img[^>]*\bsrc="(https?:\/\/[^"/]+)/g)) want.push(['img-src', r[1]]);
+      for (const r of html.matchAll(/(https:\/\/[a-z0-9]+\.lambda-url\.[a-z0-9-]+\.on\.aws)/g)) want.push(['connect-src', r[1]]);
+      if (/fonts\.googleapis\.com/.test(html)) want.push(['font-src', 'https://fonts.gstatic.com']);
+      if (/challenges\.cloudflare\.com/.test(html)) want.push(['frame-src', 'https://challenges.cloudflare.com']);
+      for (const [d, o] of want) if (!allows(p, d, o)) bad.push(f + ': ' + d + ' does not list ' + o);
+    }
+    /* in the browser: nothing the page does when it opens is refused by its own list */
+    const watch = page => page.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
+    const hq = await open(Object.assign(opts(), { before: watch }));
+    await hq.page.click('.hq nav button[data-hq="helpdesk"]'); await hq.page.waitForTimeout(600);
+    (await hq.page.evaluate(() => window.__csp)).forEach(v => bad.push('index.html refused: ' + v));
+    noErrors(hq.errs); await hq.close();
+    for (const dir of htmlFiles().filter(f => f !== 'index.html' && f !== 'email/index.html').map(f => f.split('/')[0])) {
+      const page = await browser.newPage(); const errs = [];
+      page.on('pageerror', e => errs.push(dir + ': ' + e.message));
+      await watch(page);
+      await page.route('**/*', r => {
+        const u = r.request().url();
+        if (u.startsWith('http://hq.test/mismo-link/' + dir + '/')) return r.fulfill({ body: fs.readFileSync(path.join(ROOT, dir, 'index.html')), contentType: 'text/html' });
+        if (u.startsWith('https://challenges.cloudflare.com/turnstile/v0/api.js')) return r.fulfill({ contentType: 'application/javascript', body: 'window.turnstile={render:function(){return "w";},reset:function(){},getResponse:function(){return "";}};if(window.mlTurnstileReady)mlTurnstileReady();' });
+        if (u.includes('lambda-url')) return r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{}' });
+        return r.abort();
+      });
+      await page.goto('http://hq.test/mismo-link/' + dir + '/'); await page.waitForTimeout(800);
+      (await page.evaluate(() => window.__csp)).forEach(v => bad.push(dir + '/index.html refused: ' + v));
+      bad.push(...errs); await page.close();
+    }
+    expect(!bad.length, bad.join('\n'));
   });
 
   await browser.close();

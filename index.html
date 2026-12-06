@@ -2,6 +2,9 @@
 <html lang="en" data-rs-gate>
 <head>
 <meta charset="UTF-8">
+<!-- Page safety list (CN-239): the only places this page may load code, styles, fonts and pictures from, and send
+     data to. Adding a new place? Add it here too; check 10 in tests/run.js fails if something isn't listed. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://resources.mismo.org; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MISMO Link</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://resources.mismo.org/assets/favicon-48x48.png">
@@ -2329,7 +2332,10 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
       '<li><b>resources.mismo.org/mismo-link/user/</b>: the User SaaS Agreement, signed by each tester.</li></ul>' +
       '<p>Both are open to anyone with the link, because the signers are outside MISMO. They post to the relay\'s public signing route, which only adds signatures, only from resources.mismo.org, and refuses robots and repeat floods. Both show Cloudflare\'s &ldquo;I\'m not a robot&rdquo; check above the Sign and Send button and send its token with the signature (CN-161); the relay checks it once mismo-link has &quot;turnstile&quot;: true (CN-163). The route is relay request 11; the request and its tests are in GitMISMO/mismo-link under _dev/relay-request-11.</p>'],
     ["How It\'s Connected","The beta list and Member 360",
-      '<p>The list started from the Early Beta Partner Tracking Sheet (all 23 columns), with duplicates merged, missing emails filled in from each company\'s team list, and Rate.com added. Each company\'s membership and contacts were taken from Member 360 on October 30, 2026; Aptify is the source of truth for membership terms.</p>']
+      '<p>The list started from the Early Beta Partner Tracking Sheet (all 23 columns), with duplicates merged, missing emails filled in from each company\'s team list, and Rate.com added. Each company\'s membership and contacts were taken from Member 360 on October 30, 2026; Aptify is the source of truth for membership terms.</p>'],
+    ["How It\'s Connected","Page safety list and going live",
+      '<p>Every MISMO Link page carries a safety list (a Content-Security-Policy) naming the only places it may load code, fonts and pictures from and send information to: resources.mismo.org itself, Google Fonts, MISMO&rsquo;s save relay, the MISMO logo and, on the public forms, Cloudflare&rsquo;s &ldquo;I&rsquo;m not a robot&rdquo; check. The browser refuses anything else, so a script slipped into a page can&rsquo;t run from elsewhere or send records anywhere.</p>' +
+      '<p>Every change runs MISMO Link&rsquo;s automatic checks before it is put live, including one that fails if a page is missing its safety list.</p>']
   ];
   var helpAt = 0;
   function renderHelp(){

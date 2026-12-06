@@ -24,6 +24,7 @@ function sample() {
 async function open(opts = {}) {
   const browser = opts.browser || await chromium.launch();
   const page = await browser.newPage({ viewport: { width: opts.w || 1440, height: opts.h || 900 } });
+  if (opts.before) await opts.before(page); /* e.g. a script that runs before the page's own */
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   const puts = [], gets = [];

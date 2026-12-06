@@ -1,6 +1,7 @@
-# MISMO Link HQ checks (tests/run.js) on every upload and pull request. The site itself is
-# published by GitHub Pages from main, so run `npm test` before pushing to main.
-name: MISMO Link Checks
+# Checks every change to MISMO Link (tests/run.js), and publishes it to resources.mismo.org/mismo-link/ only when
+# every check passes (CN-239, Dec 6, 2026; the same way as the Assessor Portal). GitHub Pages' source is GitHub Actions:
+# a change that fails a check is not published, and the live pages stay as they were until a later change passes.
+name: Checks and Publish
 on:
   push:
     branches: [main]
@@ -20,3 +21,57 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm test
+
+  # Publish only after every check above passed, and only from main. Packaging and publishing are two separate jobs,
+  # as in GitHub's own Pages workflow, so a re-run of a failed publish re-runs only the publish.
+  package:
+    needs: checks
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+    outputs:
+      ready: ${{ steps.source.outputs.ready }}
+    steps:
+      # Until Pages' source is switched to GitHub Actions (Settings > Pages > Source; a repository admin's setting),
+      # GitHub publishes main by itself and this job has nothing to do: it says so and stops without failing.
+      - name: Is Pages published by this workflow?
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type || echo unknown)
+          if [ "$t" = "workflow" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; else
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Pages' source is '$t', not GitHub Actions, so GitHub publishes main itself and this workflow does not gate it yet."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.source.outputs.ready == 'yes'
+      - uses: actions/configure-pages@v5
+        if: steps.source.outputs.ready == 'yes'
+      - name: Package the pages exactly as they are in the repository
+        if: steps.source.outputs.ready == 'yes'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+  publish:
+    needs: package
+    if: ${{ needs.package.outputs.ready == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4

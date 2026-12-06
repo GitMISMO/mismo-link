@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- Page safety list (CN-239): this page only forwards to MISMO Link HQ. Check 10 in tests/run.js. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src https://resources.mismo.org; base-uri 'none'; form-action 'none'">
 <title>MISMO Link</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://resources.mismo.org/assets/favicon-48x48.png">
 <meta http-equiv="refresh" content="0; url=../#email">

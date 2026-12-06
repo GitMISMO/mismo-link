@@ -3,9 +3,20 @@
 - `index.html` is MISMO Link HQ (the team's app, behind the shared sign-in). `help/`, `sign/`, `user/` and
   `email/` are public one-screen pages with no left menu.
 - **Checks:** `npm install`, `npx playwright install chromium`, then `npm test` (see `tests/README.md`).
-  They also run on GitHub on every upload (`.github/workflows/checks.yml`).
-- **Going live:** GitHub Pages publishes `main` to resources.mismo.org/mismo-link/. Run the checks first;
-  push to main only when they pass.
+  They also run on GitHub on every upload (`.github/workflows/checks.yml`, "Checks and Publish").
+- **Going live (CN-239):** run `npm test`, then push to main. "Checks and Publish" runs every check first and publishes to
+  resources.mismo.org/mismo-link/ only if all of them pass; a failed check publishes nothing and the live pages stay as
+  they were. **Not switched on yet (Dec 6, 2026):** that needs GitHub Pages' source set to "GitHub Actions" (Settings >
+  Pages > Source), a repository admin's setting the automation key can't change. Until then GitHub still publishes main
+  by itself, the publish jobs say so in a warning and skip, and running `npm test` before pushing is the only gate.
+  Once switched, to publish again without a change: `gh workflow run checks.yml -R GitMISMO/mismo-link`.
+- **Page safety list (CN-239):** every page (`index.html` and each folder's `index.html`) has a
+  `<meta http-equiv="Content-Security-Policy">` as the first thing after `<meta charset>`, naming the only places it may
+  load from and send to: itself, Google Fonts, the save relay, resources.mismo.org, and on the public pages the MISMO logo
+  (higherlogicdownload.s3.amazonaws.com) and Turnstile (challenges.cloudflare.com). Inline scripts and styles are allowed
+  (the pages are built that way); `eval`, wildcards and plugins are not. A new page gets one, and a new outside place
+  (script, font, picture, relay) is added to the list in the same change. Check 10 in `tests/run.js` fails if a page has
+  none, if it is loose, if a place the page names isn't on it, or if the page breaks it when it opens.
 - **Back button (CN-033):** `index.html` loads the shared `/assets/back.js` right after `session.js`
   (never copy it here, never call `history.pushState`). The left menu marks the page showing with
   `aria-current`; the phone menu drawer and the right-hand panel (`#rpane`) are registered with
@@ -52,6 +63,6 @@
   and `CHECK_UNAVAILABLE` answers show in plain words (`TS_SAY`) and the form stays ready to send again; they never
   fall back to email or the downloaded file. The live relay (before relay request 12) doesn't list that header for
   the browser, which refuses such a send before it leaves, so `tsSend` sends once more without it; that retry can
-  stay. The relay checks the token only once mismo-link has `"turnstile": true` in projects.json (CN-163). None of
-  these pages has a Content-Security-Policy today; if one is ever added, it must allow `challenges.cloudflare.com` in
-  `script-src` and `frame-src` (check 9 in `tests/run.js` looks for it, and covers the rest).
+  stay. The relay checks the token only once mismo-link has `"turnstile": true` in projects.json (CN-163). Their
+  Content-Security-Policy (CN-239) must allow `challenges.cloudflare.com` in `script-src` and `frame-src` (check 9 in
+  `tests/run.js` looks for it, and covers the rest).
