@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MISMO Link</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://resources.mismo.org/assets/favicon-48x48.png">
-<meta name="description" content="MISMO Link AI pilot: agreements, testers, help desk tickets and feedback">
+<meta name="description" content="MISMO Link AI pilot: agreements, testers, help desk tickets, feedback and Model Explorer subscriptions">
 <meta name="theme-color" content="#2477b8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1431,7 +1431,26 @@ window.MLRelay = (function(){
         });
       });
     }
-    return attempt().then(done, function(e){ done(); throw e; });
+    return attempt().then(function(res){ weigh(url, opts, res); return done(res); }, function(e){ done(); throw e; });
+  }
+  /* Storage watch (CN-287): every file read or saved through the relay is weighed (as saved, two-space indented) against
+     70% of the relay's 1 MB limit. Over it is a Problem on System Health; the Health report job in mismo-link-data also
+     fails for it, so the Failure Watcher hears. Screenshot and invoice files (hdfile, mefile) are one-off uploads, not weighed. */
+  var LIMIT = 716800;
+  function weigh(url, opts, res){
+    try{
+      var m = String(url).match(/\/data\/([^?#\/]+)/); if(!m || !res || !res.ok) return;
+      var name = decodeURIComponent(m[1]); if(/^(hdfile|mefile)/.test(name)) return;
+      var put = opts && opts.method && opts.method !== "GET";
+      (put ? Promise.resolve(opts.body ? JSON.parse(opts.body).content : null) : res.clone().json().then(function(j){ return j && j.data; }))
+        .then(function(d){
+          if(d == null || !window.MLHealth) return;
+          var bytes = new Blob([JSON.stringify(d, null, 2)]).size, key = "storage-" + name;
+          if(bytes < LIMIT){ MLHealth.clear(key); return; }
+          MLHealth.set(key, {level:"Problem", what:"data/" + name + " in mismo-link-data is " + bytes.toLocaleString("en-US") + " bytes, over 70% of the save relay's 1 MB limit (716,800 bytes). Saves to it stop working at 1 MB.",
+            fix:"Split or roll the file (older parts into their own file, kept, never deleted) and update what reads it."});
+        }).catch(function(){});
+    }catch(e){}
   }
   return {send:send, paused:paused, until:function(){ return until; }, waiting:function(){ return held; }};
 })();
@@ -2319,12 +2338,13 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 ["How It\'s Connected","Where MISMO Link HQ lives",
       '<ul><li>MISMO Link HQ is at <b>resources.mismo.org/mismo-link/</b>, behind the shared resources.mismo.org sign-in. Access is set per person in People &amp; Access against <b>mismo-link</b>.</li>' +
       '<li>The pages are in the public GitHub repository <b>GitMISMO/mismo-link</b>, which holds no records.</li>' +
-      '<li>Every record is in the private repository <b>GitMISMO/mismo-link-data</b>, read and saved through the save relay (project <b>mismo-link</b>): data/partners, data/progress, data/signatures, data/settings, data/emails (the Pilot Email), data/feedback (with its attachments), data/helpdesk (the tickets and Who Handles Tickets), data/hdfile... (help form screenshots) and data/mailin (emails to linksupport@ waiting to be logged). Every save is a commit, so there is a history.</li>' +
+      '<li>Every record is in the private repository <b>GitMISMO/mismo-link-data</b>, read and saved through the save relay (project <b>mismo-link</b>): data/partners, data/progress, data/signatures, data/settings, data/emails (the Pilot Email), data/feedback (with its attachments), data/helpdesk (the tickets and Who Handles Tickets), data/hdfile... (help form screenshots) and data/mailin (emails to linksupport@ waiting to be logged, and this month&rsquo;s; earlier months&rsquo; filed emails are kept in data/mailin-YYYY-MM, one file a month). Every save is a commit, so there is a history.</li>' +
       '<li>Every MISMO tool shares the save relay\'s GitHub account and its 5,000 calls an hour. If that runs out, MISMO Link waits it out: nothing is read for a few minutes, and a change you make is kept on the page and saves on its own when the hour resets, with a quiet line at the foot of the page saying so. Nothing is lost; just leave the tab open until the line goes away.</li>' +
-      '<li><b>System Health:</b> problems in the background (the save relay not answering, the hourly limit, emails to linksupport@ that could not be filed, team emails with no ticket number) never pop up for staff. They show only to Jonna, as one quiet System Health line at the foot of the page listing each Problem or Warning, since when, and what fixes it.</li></ul>'],
+      '<li><b>System Health:</b> problems in the background (the save relay not answering, the hourly limit, emails to linksupport@ that could not be filed, team emails with no ticket number, a data file at or over 70% of the save relay&rsquo;s 1 MB limit) never pop up for staff. They show only to Jonna, as one quiet System Health line at the foot of the page listing each Problem or Warning, since when, and what fixes it.</li>' +
+      '<li><b>Health report:</b> the GitHub workflow <b>Health report</b> in GitMISMO/mismo-link-data writes data/health-report.json for the Failure Watcher every 6 hours and after the mail-in and Model Explorer jobs: emails to linksupport@ not filed after an hour, Model Explorer emails over two hours late, and any data file at or over 716,800 bytes (70% of 1 MB; screenshots and invoices are left out), which also makes that job fail so the Failure Watcher hears. Nothing is emailed from MISMO Link about its own health.</li></ul>'],
 ["How It\'s Connected","How the help desk is connected",
 '<ul><li><b>Email:</b> linksupport@mismo.org is a shared mailbox (linksupport@mba.org). The Power Automate flow <b>MISMO Link - linksupport Mailbox</b>, on Jonna\'s account, saves each new email to data/mailin in GitMISMO/mismo-link-data. It uses its own GitHub key, <b>MISMO Link - linksupport mail-in</b>, which can reach only that repository and expires November 21, 2027; renew it before then and paste the new one into the flow\'s Initialize variable step.</li>' +
-'<li><b>Filing emails:</b> each save starts the GitHub workflow <b>Help desk mail-in</b> in GitMISMO/mismo-link-data (.github/workflows/mailin.yml, script .github/scripts/mailin.mjs), which files waiting emails into data/helpdesk and skips newsletters. Every six hours it also marks filed emails done and clears their HTML. MISMO Link HQ still files anything waiting when it is open, as a backup.</li>' +
+'<li><b>Filing emails:</b> each save starts the GitHub workflow <b>Help desk mail-in</b> in GitMISMO/mismo-link-data (.github/workflows/mailin.yml, script .github/scripts/mailin.mjs), which files waiting emails into data/helpdesk and skips newsletters. Every six hours it also marks filed emails done, clears their HTML, and moves emails filed in an earlier month into that month&rsquo;s file (data/mailin-YYYY-MM), so data/mailin never only grows. MISMO Link HQ still files anything waiting when it is open, as a backup.</li>' +
 '<li><b>Help form:</b> resources.mismo.org/mismo-link/help/ posts to the relay\'s public help desk route, relay request 12 (in GitMISMO/mismo-link under _dev/relay-request-12, with its tests). It only adds tickets and sends no email. The form sends Cloudflare Turnstile\'s token with it (header X-Turnstile-Token, CN-161); the relay checks it only once mismo-link has &quot;turnstile&quot;: true in its projects.json (CN-163), and until then ignores it.</li>' +
 '<li><b>Smartsheet:</b> the old MISMO Link Help Desk sheet\'s 10 tickets were brought in on November 20, 2026 with their own numbers.</li></ul>'],
     ["How It\'s Connected","The signing pages",

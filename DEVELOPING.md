@@ -66,3 +66,19 @@
   stay. The relay checks the token only once mismo-link has `"turnstile": true` in projects.json (CN-163). Their
   Content-Security-Policy (CN-239) must allow `challenges.cloudflare.com` in `script-src` and `frame-src` (check 9 in
   `tests/run.js` looks for it, and covers the rest).
+- **Storage watch (CN-287):** the save relay can't save a file over 1 MB, so every data file is weighed against 70% of it
+  (716,800 bytes). On the page, `MLRelay.send` weighs each file it reads or saves (as saved, two-space indented) and puts
+  one over it on System Health (`storage-<file>`); in mismo-link-data the Health report job weighs every `data/*.json`,
+  writes a `storage` problem into `data/health-report.json` and fails, naming the file and its size, so the Failure
+  Watcher picks it up. Screenshot and invoice files (`hdfile...`, `mefile...`) are one-off uploads capped by their form and
+  aren't weighed. Logs that only grow roll into one file a month: the mail-in's six-hourly tidy moves emails filed in an
+  earlier month (with their `mailin/handled` lines) into `data/mailin-YYYY-MM.json`, kept, never deleted. Check 8b covers
+  the page; `health.test.mjs` and `mailin.test.mjs` cover the data repository.
+- **Date-proof checks (CN-287):** no check may assume today's date, month or year. Build sample dates from the check's own
+  clock or fix the clock inside it. Prove it before going live with a change to dates:
+  `MISMO_TEST_NOW=2027-02-28T23:30:00Z npm test` and `MISMO_TEST_NOW=2026-12-31T23:59:00Z npm test` (the harness runs the
+  page as if it were that moment). The data repository's checks take a clock the same way through a preload that sets
+  `Date` (see its README).
+- **GitHub keys (CN-287):** every job in mismo-link and mismo-link-data uses its repository's own key (GITHUB_TOKEN). The
+  mail-in flow's own key and the relay's key are the only other keys that save there. Keep it so unless a job must touch
+  another repository or start another job with its save.

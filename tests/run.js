@@ -246,6 +246,30 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     }
   });
 
+  /* 8b. Storage watch (CN-287): a file read or saved through the relay at or over 716,800 bytes (70% of 1 MB, as saved
+         with two-space indents) is a Problem on System Health; under it is not; screenshot files are not weighed. */
+  await check('Storage watch: a data file near the 1 MB limit shows on System Health', async () => {
+    const big = { docs: { fb1: { id: 'fb1', company: 'Alpha Lending', name: 'Pat Tester', text: 'x'.repeat(716800), status: 'New', at: '2026-11-20T15:00:00Z' } } };
+    const s = await open(opts({ email: 'jcritchley@mismo.org', relay: (m, name) => {
+      if (m === 'GET' && name === 'feedback') return { body: { data: big, sha: 's0' } };
+      if (m === 'GET' && name === 'hdfile00099') return { body: { data: big, sha: 's0' } };
+    } }));
+    const R = 'https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws/mismo-link/data/';
+    await s.page.evaluate(R => Promise.all([MLRelay.send(R + 'feedback', { method: 'GET' }), MLRelay.send(R + 'hdfile00099', { method: 'GET' }),
+      MLRelay.send(R + 'partners', { method: 'GET' })]), R);
+    await s.page.waitForTimeout(400);
+    let items = await s.page.evaluate(() => MLHealth.list().map(x => x.level + ' ' + x.key + ' ' + x.what));
+    const tag = JSON.stringify(items);
+    expect(items.some(x => /^Problem storage-feedback data\/feedback .* is 7\d\d,\d{3} bytes/.test(x)), 'a big file is not on System Health: ' + tag);
+    expect(!items.some(x => /storage-(hdfile|partners)/.test(x)), 'a screenshot or a small file was flagged: ' + tag);
+    /* saving it smaller clears it */
+    await s.page.evaluate(R => MLRelay.send(R + 'feedback', { method: 'PUT', body: JSON.stringify({ content: { docs: {} }, sha: 's0' }) }), R);
+    await s.page.waitForTimeout(400);
+    items = await s.page.evaluate(() => MLHealth.list().map(x => x.key));
+    expect(!items.includes('storage-feedback'), 'saving the file smaller did not clear it: ' + JSON.stringify(items));
+    noErrors(s.errs); await s.close();
+  });
+
   /* 9. The "I'm not a robot" check on the public forms (CN-161, Dec 3): help/, sign/ and user/ load Turnstile with
         MISMO's site key and send its token in X-Turnstile-Token. Today's relay doesn't accept that header (the browser
         refuses the send), so the form sends again without it and still goes through. CHECK_NEEDED, CHECK_FAILED and

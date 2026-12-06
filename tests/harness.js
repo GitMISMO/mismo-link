@@ -25,6 +25,14 @@ async function open(opts = {}) {
   const browser = opts.browser || await chromium.launch();
   const page = await browser.newPage({ viewport: { width: opts.w || 1440, height: opts.h || 900 } });
   if (opts.before) await opts.before(page); /* e.g. a script that runs before the page's own */
+  /* MISMO_TEST_NOW (CN-287): run every check as if it were that moment, e.g. MISMO_TEST_NOW=2026-12-31T23:59:00Z npm test,
+     to prove no check depends on today's date. The page's clock runs on from there. */
+  const fakeNow = process.env.MISMO_TEST_NOW ? Date.parse(process.env.MISMO_TEST_NOW) : NaN;
+  if (!isNaN(fakeNow) && !opts.clock) await page.addInitScript(at => {
+    const R = Date, off = at - R.now();
+    class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }
+    window.Date = D;
+  }, fakeNow);
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   const puts = [], gets = [];
@@ -50,7 +58,7 @@ async function open(opts = {}) {
     if (u.startsWith('http://hq.test')) return r.fulfill({ status: 404, body: '' });
     return r.abort();
   });
-  if (opts.clock) await page.clock.install(); /* lets a check jump ahead in time with page.clock.fastForward */
+  if (opts.clock) await page.clock.install(isNaN(fakeNow) ? undefined : { time: fakeNow }); /* lets a check jump ahead in time with page.clock.fastForward */
   await page.goto('http://hq.test/mismo-link/' + (opts.query || ''));
   await page.waitForTimeout(opts.settle || 2500);
   return { browser, page, errs, puts, gets, store, close: () => opts.browser ? page.close() : browser.close() };
