@@ -745,6 +745,23 @@ board with cards you drag between statuses; the ticket panel timeline.
 .me-lw{flex:0 0 150px;color:var(--ink-3);font-size:12px}
 @media(max-width:600px){.me-le{flex-direction:column;gap:0}.me-lw{flex:none}}
 .kv dd code{font-family:var(--mono);font-size:12px}
+/* ---------- Sign for MISMO ---------- */
+.ms-n{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:5px;background:var(--surface-3);color:var(--ink-2);font-size:12px;font-weight:700;text-align:center;vertical-align:2px}
+.ms-lede{margin:0;padding:10px 16px 12px;font-size:13.5px;color:var(--ink-2);border-bottom:1px solid var(--rule)}
+.ms-badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:4px;background:var(--sky);color:#06202f;font-style:normal;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.ms-prev{border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:8px;padding:10px 14px;margin:0 0 14px;background:var(--warn-soft);font-size:13.5px}
+.ms-decide{border:1px solid var(--border);border-left:3px solid var(--sky);border-radius:8px;padding:14px;margin:0 0 16px;background:var(--surface-2)}
+.ms-decide>.btn{min-width:180px;justify-content:center}
+.ms-hold{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:14px 0 0}
+.ms-hold label{flex:1 0 100%;font-size:12px;font-weight:600;color:var(--ink-2)}
+.ms-hold input{flex:1 1 220px;min-width:0;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink)}
+.ms-fine{margin:12px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.ms-doc{max-height:60vh;overflow:auto;border:1px solid var(--border);border-radius:7px;padding:16px 18px;background:var(--surface);font-size:13px;line-height:1.55;color:var(--ink)}
+.ms-doc h1{font-size:17px;margin:0 0 10px}.ms-doc h2{font-size:14.5px;margin:16px 0 6px}.ms-doc h4{font-size:14px}.ms-doc p{margin:0 0 8px}.ms-doc .doc-title{text-align:center}
+.ms-sigs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0 4px;padding:14px 0 0;border-top:1px solid var(--rule)}
+.ms-sigs div{display:flex;flex-direction:column;gap:2px;font-size:12.5px}.ms-sigs b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.ms-typed{font-family:'Segoe Script','Brush Script MT','Lucida Handwriting',cursive;font-size:19px;color:var(--navy-mid);border-bottom:1px solid var(--border-strong);padding:2px 0 4px;margin:0 0 4px}
+@media(max-width:600px){.ms-sigs{grid-template-columns:1fr}}
 :root{--hd-new:var(--c4);--hd-work:var(--c1);--hd-wait:#7a6fb0;--hd-chris:var(--c2);--hd-done:var(--c3)}
 :root[data-theme="dark"]{--hd-wait:#a99be0}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--hd-wait:#a99be0}}
@@ -963,6 +980,9 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 <button type="button" data-hq="modelexplorer" title="Model Explorer">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20.5 7.5v9L12 21.2 3.5 16.5v-9z"/><path d="M3.5 7.5 12 12.2l8.5-4.7M12 12.2v9"/></svg>
 <span>Model Explorer</span></button>
+<button type="button" data-hq="mismosign" title="Sign for MISMO">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M14.5 4.5l5 5L9 20H4v-5z"/></svg>
+<span>Sign for MISMO</span></button>
 <button type="button" data-hq="feedback" title="Feedback">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
 <span>Feedback</span></button>
@@ -1043,6 +1063,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
   <section class="pane" id="app-helpdesk"></section>
 
 <section class="pane" id="app-modelexplorer"></section>
+<section class="pane" id="app-mismosign"></section>
 
 <section class="pane" id="app-feedback"></section>
 
@@ -1997,29 +2018,34 @@ return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Fe
     return back + rmv + sect("Person", who) + (groups || '<p class="muted">Nothing more on file from the application or the questionnaire.</p>');
   }
 
-  /* MISMO's countersignature: the Countersign job (mismo-link-data) sends each signed Subscriber Agreement to Brian by DocuSign
-   with a heads-up email, follows the envelope and keeps the signed copy in data/csfile<number> (Jonna, Dec 7, 2026). */
-function csOf(s){ return (F.cs || {})[s.id] || null; }
+  /* MISMO's signature: Brian signs each signed Subscriber Agreement in Sign for MISMO (Jonna, Dec 7, 2026). The Countersign job
+   (mismo-link-data) gets it ready for him and emails him; the fully signed copy is kept in data/csfile<number>. */
+function csOf(s){ return (window.__mlCountersign && window.__mlCountersign(s.id)) || (F.cs || {})[s.id] || null; }
 function csChip(s){
   if(isUser(s)) return "";
-  var r = csOf(s);
-  if(!r) return chip("Countersign Due", "wait");
-  if(r.status === "completed") return chip("Countersigned", "ok");
-  if(r.status === "declined" || r.status === "voided") return chip(r.status === "declined" ? "Countersign Declined" : "Countersign Voided", "changes");
-  if(r.envelopeId) return chip("With Brian", "review");
-  return chip("Countersign Held", "changes");
+  var r = csOf(s), st = r && r.status;
+  if(st === "countersigned") return chip("Fully Signed", "ok");
+  if(st === "signed") return chip("Signed by Brian", "in");
+  if(st === "held") return chip("Held by Brian", "changes");
+  if(st === "ready") return chip("With Brian", "review");
+  return chip("For MISMO's Signature", "wait");
 }
 function csSect(s){
   if(isUser(s)) return "";
-  var r = csOf(s), h;
-  if(!r) h = '<p class="muted" style="margin:0">Goes to Brian Vieaux by DocuSign to countersign for MISMO, with a heads-up email to him when it does.</p>';
-  else if(r.status === "completed") h = kv([["Countersigned", shortDay(r.completedAt)], ["By", "Brian Vieaux, for MISMO (DocuSign)"], ["Envelope", r.envelopeId]]) +
-    (r.file ? '<div class="pt-inline"><button class="btn sm" type="button" data-csdl="' + esc(r.file) + '" data-csname="' + esc(r.fileName || "Signed agreement.pdf") + '">Download the Signed Agreement</button></div>' : '<p class="muted" style="margin:8px 0 0">The signed copy is on its way from DocuSign.</p>');
-  else if(r.envelopeId) h = kv([["Sent to Brian", shortDay(r.sentAt)], ["Heads-up email", r.headsUpAt ? shortDay(r.headsUpAt) : "Not sent"],
-    ["DocuSign", r.status === "delivered" ? "Opened, not signed yet" : r.status === "sent" ? "Sent, not signed yet" : r.status === "declined" ? "Declined" : r.status === "voided" ? "Voided" : r.status], ["Envelope", r.envelopeId]]);
-  else h = '<p class="muted" style="margin:0">Not sent to Brian yet: ' + esc(r.error || "waiting") + (r.tries >= 3 ? " It has stopped trying, so it needs a person to look at it." : "") + '</p>';
-  return sect("MISMO's Countersignature", h);
+  var r = csOf(s), st = r && r.status, h;
+  var open = '<div class="pt-inline"><button class="btn sm ghost" type="button" data-csgo="' + esc(s.id) + '">Open in Sign for MISMO</button>' +
+    (r && r.file ? '<button class="btn sm" type="button" data-csdl="' + esc(r.file) + '" data-csname="' + esc(r.fileName || "Signed agreement.pdf") + '">Download the Fully Signed Agreement</button>' : "") + '</div>';
+  if(st === "countersigned" || st === "signed") h = kv([["Signed for MISMO", (r.mismo ? r.mismo.name + ", " + (r.mismo.title || "") + ", " : "") + shortDay(r.mismo && r.mismo.at)],
+    ["Company emailed its copy", r.sentAt ? shortDay(r.sentAt) : "Within a few minutes"]]);
+  else if(st === "held") h = '<p style="margin:0">Held by Brian: ' + esc((r.hold && r.hold.reason) || "") + '</p>';
+  else if(st === "ready") h = '<p style="margin:0">Waiting for Brian Vieaux to sign for MISMO' + (r.notifiedAt ? " (emailed " + esc(shortDay(r.notifiedAt)) + ")" : "") + '.</p>';
+  else h = '<p class="muted" style="margin:0">' + (r && r.error ? "Not ready for Brian yet: " + esc(r.error) : "Goes to Brian Vieaux to sign for MISMO in MISMO Link HQ within the hour; he is emailed when it is waiting on him.") + '</p>';
+  return sect("MISMO's Signature", h + open);
 }
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-csgo]"); if(!b || !window.__mlSignForMismo) return;
+  closePanel(); window.__mlSignForMismo(b.getAttribute("data-csgo"));
+});
 document.addEventListener("click", function(e){
   var b = e.target.closest("[data-csdl]"); if(!b) return;
   call("GET", b.getAttribute("data-csdl")).then(function(j){
@@ -2290,10 +2316,12 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
       '<p>The signer gets a copy by email with a reference number and the next step: a member of the team will be in touch within 3 business days to schedule a kick-off call.</p>' +
       '<p>Everyone on <b>Who Is Told</b> gets an email naming the company and the signer, with the date it is due by. The company moves to <b>Signed · Schedule Kick-off</b>, and the step appears on the Overview under Waiting on the Team.</p>' +
       '<p>Once the call is booked, open the company, type the date and time, and press <b>Mark Scheduled</b>. The company moves to <b>Kick-off Scheduled</b>, with the date and time under its name. If the call moves, type the new date and time and press <b>Reschedule</b>. Nothing moves on its own when the date passes: once the call has actually been held, press <b>Mark Kick-off Complete</b>.</p>'],
-    ["Agreements","MISMO's countersignature (Brian, by DocuSign)",
-'<p>Once a company signs the Subscriber Agreement, MISMO countersigns it. Within the hour, a PDF of the agreement exactly as the company saw it (checked against the fingerprint taken when they signed), with their signature filled in and a page recording their electronic signature, goes by DocuSign to <b>Brian Vieaux</b> to sign for MISMO. At the same moment Brian gets a heads-up email from link@mismo.org, with Jonna and Kellie copied, so he knows the DocuSign is genuine.</p>' +
-'<p>When Brian signs, DocuSign sends the finished agreement to him and to the company&rsquo;s signer, and MISMO Link HQ keeps a copy: open the signature in <b>Who Has Signed</b> and press <b>Download the Signed Agreement</b>. Each Subscriber Agreement there shows where it stands: <b>Countersign Due</b>, <b>With Brian</b> or <b>Countersigned</b>.</p>' +
-'<p>The Model Explorer Subscription Agreement works the same way once its final text is in; its countersignature shows on the application. Both are done by the GitHub workflow <b>Countersign</b> in GitMISMO/mismo-link-data and the Power Automate flow <b>MISMO Link - Countersign</b> (the Mortgage Bankers Association DocuSign account).</p>'],
+    ["Agreements","Sign for MISMO (Brian signs here)",
+'<p>Every agreement a company signs in MISMO Link is signed for MISMO by <b>Brian Vieaux</b>, here in MISMO Link HQ, the same way he approves service orders in Contractor HQ. No DocuSign.</p>' +
+'<p><b>1. Ready.</b> Within the hour of a company signing the Subscriber Agreement, it is checked against the text the company saw (the fingerprint taken when they signed) and appears under <b>Sign for MISMO</b>. Brian is emailed from link@mismo.org, with Jonna and Kellie copied, only when something is waiting on him; the email has a <b>Sign in MISMO Link HQ</b> button.</p>' +
+'<p><b>2. Brian signs.</b> He opens each one, reads it in full and presses <b>Sign for MISMO</b> (or <b>Sign All</b>). His MISMO sign-in is his signature, so there is no name to type. Only Brian sees those buttons. If something is not right he presses <b>Hold This One</b> with a reason, and Jonna is emailed; once it is sorted out, open it and press <b>Put Back for Brian</b> and he is emailed again.</p>' +
+'<p><b>3. Fully signed.</b> Within a few minutes the fully signed PDF (both signatures and a page recording them) is made and emailed to the company&rsquo;s signer as an attachment, with Jonna and Kellie copied. Download it from Sign for MISMO, or from the signature in <b>Who Has Signed</b>, which shows <b>For MISMO&rsquo;s Signature</b>, <b>With Brian</b>, <b>Held by Brian</b> or <b>Fully Signed</b>.</p>' +
+'<p>Anyone else can press <b>See What Brian Sees</b> to look at his screen; the buttons do nothing for them. The Model Explorer Subscription Agreement works the same way once its final text is in. It is all done by the GitHub workflow <b>Countersign</b> in GitMISMO/mismo-link-data, with the emails sent by the Power Automate flow <b>MISMO Link - Send Emails</b>. (For one hour on Dec 7, 2026 the first two went by DocuSign; those envelopes were voided.)</p>'],
 ["Agreements","The User Agreement and testers",
       '<p>After the company signs, open it and press <b>Email the User Agreement Link</b>. A draft opens to the person who signed, asking them to share the link with everyone at the company taking part. <b>Copy the Link</b> copies it for anywhere else.</p>' +
       '<p>Each tester signs for themselves. They get a copy saying they will hear from the team within 3 business days with instructions and credentials, and Who Is Told gets an email to set them up.</p>' +
@@ -3029,7 +3057,7 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){
   /* another section's record opening in the shared panel ends this one */
-  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-meo]")) openId = undefined;
+  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-meo],[data-cso]")) openId = undefined;
 }, true);
 var rx = $("rp-x"); if(rx) rx.addEventListener("click", closePanel);
 document.addEventListener("keydown", function(e){
@@ -3804,7 +3832,7 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){
   /* another section opening its own record in the shared panel ends this one */
-  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew],[data-meo]")) openId = undefined;
+  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew],[data-meo],[data-cso]")) openId = undefined;
 }, true);
 var rx = $("rp-x"); if(rx) rx.addEventListener("click", closePanel);
 document.addEventListener("keydown", function(e){
@@ -4181,7 +4209,9 @@ function drawPanel(){
   var agreement = sg ? kv([["Signed by", esc(sg.name) + (sg.title ? ", " + esc(sg.title) : "")], ["Email", esc(sg.email || "")], ["Typed signature", esc(sg.signature || "")], ["When", esc(when(sg.at))],
       ["Agreement", esc((sg.agreement || "") + (sg.version ? ", version " + sg.version : ""))], ["Signed from", esc(sg.ip || "")], ["Text fingerprint", sg.fingerprint ? '<code>' + esc(sg.fingerprint.slice(0, 16)) + '&hellip;</code>' : ""]])
     : '<p class="muted">Not signed yet. They sign in their portal; it shows here straight away.</p>';
-  if(sg){ var cr = csDocs[a.id]; agreement += '<p class="' + (cr && cr.status === "completed" ? "" : "muted") + '" style="margin:10px 0 0">' + (cr ? (cr.status === "completed" ? "Countersigned for MISMO by Brian Vieaux " + esc(day(cr.completedAt)) + " (DocuSign)." : cr.envelopeId ? "With Brian Vieaux to countersign by DocuSign (sent " + esc(day(cr.sentAt)) + ")." : "Not sent to Brian yet: " + esc(cr.error || "waiting") + ".") : "Goes to Brian Vieaux by DocuSign to countersign for MISMO.") + '</p>'; }
+  if(sg){ var cr = (window.__mlCountersign && window.__mlCountersign(a.id)) || csDocs[a.id], cst = cr && cr.status;
+    agreement += '<p class="' + (cst === "countersigned" ? "" : "muted") + '" style="margin:10px 0 0">' + (cst === "countersigned" || cst === "signed" ? "Signed for MISMO by " + esc((cr.mismo && cr.mismo.name) || "Brian Vieaux") + " " + esc(day(cr.mismo && cr.mismo.at)) + "." :
+      cst === "held" ? "Held by Brian Vieaux: " + esc((cr.hold && cr.hold.reason) || "") : cst === "ready" ? "Waiting for Brian Vieaux to sign for MISMO (Sign for MISMO)." : "Goes to Brian Vieaux to sign for MISMO in MISMO Link HQ.") + '</p>'; }
 
   var pd = a.paid, payment;
   if(pd) payment = kv([["Paid", esc(day(pd.on))], ["Amount", pd.amount != null ? esc(money(pd.amount)) : ""], ["Aptify order", esc(pd.orderId || "")],
@@ -4336,7 +4366,7 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("click", function(e){
   /* another section opening its own record in the shared panel ends this one */
-  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew],[data-hdo],[data-hdnew]")) openId = undefined;
+  if(openId !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew],[data-hdo],[data-hdnew],[data-cso]")) openId = undefined;
 }, true);
 var rx = $("rp-x"); if(rx) rx.addEventListener("click", closePanel);
 document.addEventListener("keydown", function(e){
@@ -4378,6 +4408,311 @@ function refresh(){
 setInterval(refresh, 30000);
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) refresh(); });
 function fromHash(){ if(/^#modelexplorer/.test(location.hash) && window.__show) window.__show("modelexplorer"); }
+fromHash(); window.addEventListener("hashchange", fromHash);
+render();
+var g = window.__mismoLinkGate;
+(g && typeof g.then === "function" ? g : Promise.resolve(true)).then(function(ok){
+  if(ok === false || started) return; started = true; load();
+}, function(){ failed = 1; render(); });
+})();
+</script>
+<script>
+/* ===================================================================
+   Sign for MISMO (Jonna, Dec 7, 2026): Brian Vieaux signs, here, every agreement a company signs in MISMO Link,
+   the way he approves service orders in Contractor HQ. No DocuSign.
+   - The Countersign workflow in mismo-link-data checks each signed agreement against the text the company saw,
+     keeps that text and a PDF of it (data/csfile<number>), and emails Brian from link@mismo.org (Jonna and Kellie
+     copied) when one is waiting on him.
+   - Here Brian reads it and presses Sign for MISMO (his MISMO sign-in is his signature; there is no name to type),
+     or Hold This One with a reason, which goes back to Jonna. Only MISMO's signer (settings.mismoSigner in
+     data/countersign, Brian by default) sees those buttons.
+   - Once he signs, the workflow makes the fully signed PDF and emails it to the company's signer.
+   Everyone else sees where each one stands, the held ones (Put Back for Brian), and the signed copies.
+   Records: data/countersign (docs keyed by the signature's reference, SIG-0001 or MLME-00001).
+   =================================================================== */
+(function(){
+"use strict";
+var RELAY = "https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws";
+var PROJECT = "mismo-link", DOC = "countersign", TAB = "mismosign";
+var DEFAULT_SIGNER = {name: "Brian Vieaux", email: "bvieaux@mismo.org", title: "President"};
+var ST = {
+  ready: {label: "Waiting for Brian", c: "review"}, held: {label: "Held", c: "changes"}, signed: {label: "Signed · Copy Being Made", c: "in"},
+  countersigned: {label: "Fully Signed", c: "ok"}, prep: {label: "Getting Ready", c: "wait"}
+};
+var cs = {docs: {}, sha: null}, sigs = {}, apps = {}, loaded = false, failed = null, started = false, canEdit = false;
+var openRef, busy = false, preview = false, texts = {}, lastRead = 0, landed = false;
+
+function $(id){ return document.getElementById(id); }
+function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function lc(s){ return String(s || "").trim().toLowerCase(); }
+function nowIso(){ return new Date().toISOString(); }
+function day(x){ var d = new Date(x); return isNaN(d) ? String(x || "") : d.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); }
+function when(x){ var d = new Date(x); return isNaN(d) ? day(x) : d.toLocaleString("en-US", {month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit"}); }
+var tmr = null;
+function toast(msg, bad){ var t = $("pt-toast"); if(!t) return; t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.add("on"); if(tmr) clearTimeout(tmr); tmr = setTimeout(function(){ t.classList.remove("on"); }, 3800); }
+function sess(){ try{ var s = window.ResourcesSession && ResourcesSession.current(); return {name: (s && s.name) || "", email: lc(s && s.email)}; }catch(e){ return {name:"", email:""}; } }
+
+/* ---------- the relay ---------- */
+function token(){ var rs = window.ResourcesSession; return rs && typeof rs.token === "function" ? rs.token() : null; }
+function call(method, id, body, o){
+  var t = token();
+  var go = t ? Promise.resolve(t) : (window.ResourcesSession && ResourcesSession.signIn
+    ? ResourcesSession.signIn({reason:"expired"}).then(function(){ return token(); }) : Promise.resolve(null));
+  return go.then(function(tk){
+    if(!tk){ var e0 = new Error("SIGNED_OUT"); e0.status = 401; throw e0; }
+    var h = {Authorization:"Bearer " + tk}; if(body) h["Content-Type"] = "application/json";
+    return MLRelay.send(RELAY + "/" + PROJECT + "/data/" + id, {method:method, headers:h, cache:"no-store", body: body ? JSON.stringify(body) : undefined}, o);
+  }).then(function(res){
+    return res.json().catch(function(){ return {}; }).then(function(j){
+      if(res.ok) return j;
+      var e = new Error((j && (j.error || j.code)) || ("HTTP_" + res.status)); e.status = res.status; throw e;
+    });
+  });
+}
+function readDocs(id){
+  return call("GET", id).then(function(j){ var d = j && j.data; return {docs:(d && d.docs) || {}, sha:(j && j.sha) || null}; },
+    function(e){ if(e.status === 404) return {docs:{}, sha:null}; throw e; });
+}
+/* One change re-applied to what was read; a 409 (the workflow saved first) re-reads and tries again. */
+function saveCs(change, tries){
+  tries = tries || 0;
+  var next = JSON.parse(JSON.stringify(cs.docs));
+  if(change(next) === false) return Promise.resolve(false);
+  return call("PUT", DOC, {content:{docs:next}, sha:cs.sha}, {save:true, onHold:function(){ cs.docs = next; render(); drawPanel(); }}).then(function(j){
+    cs.docs = next; cs.sha = (j && j.sha) || cs.sha; render(); drawPanel(); return true;
+  }, function(e){
+    if(e.status === 409 && tries < 3) return readDocs(DOC).then(function(f){ cs = f; return saveCs(change, tries + 1); });
+    throw e;
+  });
+}
+function failedSave(e){
+  busy = false; render(); drawPanel();
+  toast(e && e.status === 403 ? "Your account can view MISMO Link but not change it." : "That did not save just now. Nothing was signed. Try again in a minute.", true);
+}
+
+/* ---------- who signs ---------- */
+function signer(){ var s = (cs.docs.settings || {}).mismoSigner; return s && s.email ? {name: s.name || DEFAULT_SIGNER.name, email: lc(s.email), title: s.title || DEFAULT_SIGNER.title} : DEFAULT_SIGNER; }
+/* Brian may be signed in with his mismo.org or mba.org address. */
+function sameP(a, b){ var x = lc(a).split("@"), y = lc(b).split("@"), ok = {"mismo.org":1, "mba.org":1}; return !!x[0] && x[0] === y[0] && (x[1] === y[1] || (ok[x[1]] && ok[y[1]])); }
+function isSigner(){ return sameP(sess().email, signer().email); }
+function first(n){ return String(n || "").trim().split(/\s+/)[0] || "Brian"; }
+
+/* ---------- records ---------- */
+function recs(){
+  var out = Object.keys(cs.docs).filter(function(k){ return k !== "settings" && cs.docs[k] && cs.docs[k].ref; }).map(function(k){ return cs.docs[k]; });
+  /* signed, but the workflow has not got it ready yet */
+  Object.keys(sigs).forEach(function(k){
+    var s = sigs[k]; if(!s || s.archived || s.removed) return;
+    var sub = s.kind === "subscriber" || /Subscriber Agreement/i.test(String(s.agreementTitle || s.form || "")); if(!sub || !s.typedSignature) return;
+    var id = s.id || k.replace(/^signatures\//, ""); if(cs.docs[id]) return;
+    out.push({ref:id, company:s.organization, agreement:s.agreementTitle || "MISMO Link AI SaaS Subscriber Agreement", signer:s.signerName, companySignedAt:s.submittedAt, _new:true});
+  });
+  Object.keys(apps).forEach(function(k){
+    var a = apps[k]; if(k.indexOf("apps/") !== 0 || !a || a.archived || !a.signed || !a.signed.version || /^Draft/i.test(a.signed.version) || cs.docs[a.id]) return;
+    out.push({ref:a.id, company:a.company, agreement:a.signed.agreement || "MISMO Link Model Explorer Subscription Agreement", signer:a.signed.name, companySignedAt:a.signed.at, _new:true});
+  });
+  return out.sort(function(a, b){ return String(a.companySignedAt || "").localeCompare(String(b.companySignedAt || "")); });
+}
+function stOf(r){ return r.status === "ready" || r.status === "held" || r.status === "signed" || r.status === "countersigned" ? r.status : "prep"; }
+function chipOf(r){ var s = ST[stOf(r)], mine = isSigner() || preview; return '<span class="chip ' + s.c + '">' + esc(stOf(r) === "ready" ? (mine ? "Your Signature" : "Waiting for " + first(signer().name)) : stOf(r) === "held" ? (mine ? "You Held It" : "Held by " + first(signer().name)) : s.label) + '</span>'; }
+/* the kept agreement text, with any unclosed tag closed so nothing spills into the page around it */
+function balanced(h){ var d = document.createElement("div"); d.innerHTML = String(h || "").replace(/<script[\s\S]*?<\/script>/gi, ""); d.querySelectorAll("script,iframe,object,embed").forEach(function(n){ n.remove(); });
+  d.querySelectorAll("*").forEach(function(n){ Array.prototype.slice.call(n.attributes).forEach(function(a){ if(/^on/i.test(a.name)) n.removeAttribute(a.name); }); }); return d.innerHTML; }
+window.__mlCountersign = function(ref){ return cs.docs[ref] || null; }; /* for Who Has Signed and Model Explorer */
+
+/* ---------- the page ---------- */
+function row(r){
+  return '<button type="button" class="row" data-cso="' + esc(r.ref) + '"><span class="rw"><b>' + esc(r.company || "Company not given") + '</b><span>' + esc(r.agreement) +
+    ' &middot; signed by ' + esc(r.signer || "") + ' ' + esc(day(r.companySignedAt)) + '</span></span><span class="rf">' + chipOf(r) + '</span><span class="rd">' + esc(r.ref) + '</span></button>';
+}
+function listCard(title, list, empty, lede, extra){
+  return '<div class="card"><div class="ch"><h2>' + esc(title) + ' <span class="ms-n">' + list.length + '</span></h2>' + (extra || "") + '</div>' + (lede && list.length ? '<p class="ms-lede">' + lede + '</p>' : "") +
+    '<div class="rows">' + (list.length ? list.map(row).join("") : '<div class="empty">' + empty + '</div>') + '</div></div>';
+}
+function render(){
+  var el = $("app-" + TAB); if(!el) return;
+  var sg = signer(), me = isSigner(), asSigner = me || preview;
+  var head = '<div class="phead"><div><div class="eyebrow">MISMO&rsquo;s Signature</div><h1>Sign for MISMO</h1>' +
+    '<div class="sub">Every agreement a company signs in MISMO Link comes here for ' + esc(sg.name) + ' to sign for MISMO. He is emailed when one is waiting on him. Once he signs, the company is emailed the fully signed copy.</div></div>' +
+    (!me && loaded ? '<div class="tools"><button class="btn ghost" type="button" data-cspreview>' + (preview ? "Back to My View" : "See What " + esc(first(sg.name)) + " Sees") + '</button></div>' : "") + '</div>';
+  if(!loaded){
+    el.innerHTML = head + '<div class="card"><div class="empty">' + (failed ? (failed === 401 ? "<b>Sign in to see the agreements.</b>" : "<b>The agreements could not be read just now.</b> Reload in a minute; nothing has been lost.") : "Loading the agreements&hellip;") + '</div></div>';
+    nav(); return;
+  }
+  var all = recs(), by = function(s){ return all.filter(function(r){ return stOf(r) === s; }); };
+  var ready = by("ready"), held = by("held"), prep = by("prep"), done = by("signed").concat(by("countersigned")).reverse();
+  var html = head;
+  if(preview) html += '<div class="ms-prev"><b>You are seeing ' + esc(sg.name) + '&rsquo;s screen.</b> The buttons are here so you can see them; they do nothing for you.</div>';
+  if(asSigner){
+    var bar = ready.length > 1 ? '<button class="btn" type="button" data-csall' + (busy || preview ? " disabled" : "") + '>Sign All ' + ready.length + ' for MISMO</button>' : "";
+    html += listCard("Awaiting Your Signature", ready, "Nothing is waiting for your signature. An agreement comes here once the company has signed it.",
+      "<b>Choose any one to read it in full</b>; it opens on the right with what you can do with it. Signing is MISMO&rsquo;s signature: your sign-in is the signature, so there is no name to type.", bar);
+    if(held.length) html += listCard("You Held", held, "", "Back with Jonna. She puts each one back for you once it is sorted out.");
+  } else {
+    html += listCard("Waiting for " + sg.name, ready, "Nothing is waiting for " + esc(sg.name) + ".", esc(sg.name) + " has been emailed about each of these.");
+    if(held.length) html += listCard("Held", held, "", "Held by " + esc(sg.name) + ", with his reason. Open one to put it back for him.");
+    if(prep.length) html += listCard("Getting Ready", prep, "", "Just signed by the company: within the hour each is checked against the text they signed and goes to " + esc(sg.name) + ".");
+  }
+  if(done.length) html += listCard(asSigner ? "Already Signed" : "Signed", done, "", "Both signatures. Open one to download the fully signed copy.");
+  html += '<p class="foot">Records: mismo-link-data, data/countersign (copies in data/csfile). Emails: the &ldquo;Countersign&rdquo; workflow in mismo-link-data, from link@mismo.org. Nothing is emailed from this page.</p>';
+  el.innerHTML = html;
+  nav();
+}
+/* how many are waiting, beside Sign for MISMO in the left menu (only for the signer) */
+function nav(){
+  var b = document.querySelector('.hq nav button[data-hq="' + TAB + '"] span'); if(!b) return;
+  var n = loaded && isSigner() ? recs().filter(function(r){ return stOf(r) === "ready"; }).length : 0;
+  b.innerHTML = "Sign for MISMO" + (n ? ' <i class="ms-badge">' + n + '</i>' : "");
+}
+
+/* ---------- the panel ---------- */
+function sect(title, html){ return '<section class="psec"><h3>' + esc(title) + '</h3>' + html + '</section>'; }
+function kv(list){ return '<dl class="kv">' + list.filter(function(r){ return r[1] !== "" && r[1] != null; }).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>'; }).join("") + '</dl>'; }
+function find(ref){ return recs().filter(function(r){ return r.ref === ref; })[0]; }
+function openPanel(ref){ openRef = ref; drawPanel(); $("rpane").classList.add("open"); $("rpane").setAttribute("aria-hidden", "false"); readText(ref); }
+function closePanel(){ if(openRef === undefined) return; openRef = undefined; $("rpane").classList.remove("open"); $("rpane").setAttribute("aria-hidden", "true"); }
+function readText(ref){
+  var r = cs.docs[ref], id = r && r.review && r.review.file; if(!id || texts[id]) return;
+  texts[id] = {loading:true};
+  call("GET", id).then(function(j){ var f = j && j.data; texts[id] = {html:(f && f.html) || "", data:(f && f.data) || "", name:(f && f.name) || ""}; drawPanel(); },
+    function(){ texts[id] = {failed:true}; drawPanel(); });
+}
+function drawPanel(){
+  if(openRef === undefined) return;
+  var r = find(openRef); if(!r){ closePanel(); return; }
+  var s = stOf(r), sg = signer(), me = isSigner(), asSigner = me || preview, off = busy || preview ? " disabled" : "";
+  $("rp-eye").textContent = r.ref + " · " + (s === "ready" ? "Waiting for " + first(sg.name) : ST[s].label);
+  $("rp-title").textContent = r.company || "Company not given";
+  var foot = $("rp-foot"); if(foot){ foot.hidden = true; foot.innerHTML = ""; }
+  var acts = "";
+  if(s === "ready" && asSigner){
+    acts = '<div class="ms-decide"><button class="btn" type="button" data-cssign="' + esc(r.ref) + '"' + off + '>Sign for MISMO</button>' +
+      '<div class="ms-hold"><label for="cs-why">Is something not right?</label><input id="cs-why" type="text" autocomplete="off" placeholder="Say why; it goes back to Jonna with the agreement">' +
+      '<button class="btn ghost" type="button" data-cshold="' + esc(r.ref) + '"' + off + '>Hold This One</button></div>' +
+      '<p class="ms-fine"><b>Signing is MISMO&rsquo;s signature</b>, so the agreement is fully signed at that moment and ' + esc(r.signer || "the company") + ' is emailed the signed copy. Your sign-in is the signature: you are signed in as <b>' + esc(preview ? sg.name : (sess().name || sess().email)) + '</b>. Holding returns it to Jonna with your reason, and <b>a reason is required</b>.</p></div>';
+  } else if(s === "held"){
+    var h = r.hold || {};
+    acts = '<div class="hd-esc"><b>Held by ' + esc(h.by || sg.name) + ' ' + esc(when(h.at)) + ':</b> ' + esc(h.reason || "") + (h.notifiedAt ? '<br><span class="muted">Jonna was emailed ' + esc(when(h.notifiedAt)) + '.</span>' : "") + '</div>' +
+      (canEdit && !asSigner ? '<div class="hd-acts"><button class="btn" type="button" data-csback="' + esc(r.ref) + '"' + (busy ? " disabled" : "") + '>Put Back for ' + esc(first(sg.name)) + '</button><span class="muted">He is emailed again.</span></div>' : "");
+  } else if(s === "ready"){
+    acts = '<div class="hd-esc">Waiting for ' + esc(sg.name) + ' to sign. ' + (r.notifiedAt ? "He was emailed " + esc(when(r.notifiedAt)) + "." : "He is emailed within a few minutes.") + '</div>';
+  } else if(s === "prep"){
+    acts = '<div class="hd-esc">' + (r.error ? "<b>Not ready yet:</b> " + esc(r.error) + ((r.tries || 0) >= 3 ? " It has stopped trying, so it needs a person to look at it." : " It is tried again within the hour.") : "Being checked against the text the company signed. It goes to " + esc(sg.name) + " within the hour.") + '</div>';
+  }
+  var m = r.mismo;
+  var mismo = m ? kv([["Signed for MISMO by", esc(m.name) + (m.title ? ", " + esc(m.title) : "")], ["Signed", esc(when(m.at))], ["How", "In MISMO Link HQ, with his own sign-in (" + esc(m.email) + ")"],
+      ["Company emailed", r.sentAt ? esc(when(r.sentAt)) + " to " + esc(r.sentTo || "") : (r.fileError ? '<span class="muted">Not yet: ' + esc(r.fileError) + '</span>' : '<span class="muted">Within a few minutes, with the fully signed copy attached.</span>')]]) +
+    (r.file ? '<div class="pt-inline"><button class="btn sm" type="button" data-csdl="' + esc(r.file) + '" data-csname="' + esc(r.fileName || "Signed agreement.pdf") + '">Download the Fully Signed Agreement</button></div>' : "")
+    : "";
+  var info = kv([["Agreement", esc(r.agreement) + (r.version ? ", Version " + esc(r.version) : "")], ["Company", esc(r.company)],
+    ["Signed for the company", esc(r.signer || "") + (r.signerEmail ? " &middot; " + esc(r.signerEmail) : "") + (r.companySignedAt ? " &middot; " + esc(when(r.companySignedAt)) : "")],
+    ["Reference", esc(r.ref)], ["Checked", r.review ? "Matches the text the company signed (" + esc(when(r.review.at)) + ")" : ""],
+    ["Earlier DocuSign", r.docusign ? "Sent Dec 7, 2026 and voided the same day; MISMO signs here instead." : ""]]);
+  var id = r.review && r.review.file, t = id ? texts[id] : null;
+  var read = !id ? '<p class="muted">The agreement shows here once it has been checked.</p>'
+    : !t || t.loading ? '<p class="muted">Opening the agreement&hellip;</p>'
+    : t.failed || !t.html ? '<p class="muted">The agreement could not be opened just now. Close this and open it again.</p>'
+    : '<div class="ms-doc"><div>' + balanced(t.html) + '</div><div class="ms-sigs"><div><b>MISMO</b>' + (m ? '<span class="ms-typed">' + esc(m.name) + '</span><span>' + esc(m.name) + ', ' + esc(m.title || "") + '</span><span>' + esc(day(m.at)) + '</span>' : '<span class="muted">Your signature goes here</span>') +
+      '</div><div><b>' + esc(r.company) + '</b><span class="ms-typed">' + esc(r.signer) + '</span><span>' + esc(r.signer) + '</span><span>' + esc(day(r.companySignedAt)) + '</span></div></div></div>' +
+      '<div class="pt-inline"><button class="btn sm ghost" type="button" data-csdl="' + esc(id) + '" data-csname="' + esc(r.review.fileName || "Agreement.pdf") + '">Download as a PDF</button></div>';
+  var log = (r.log || []).slice().reverse();
+  var history = log.length ? '<div class="me-log">' + log.map(function(l){ return '<div class="me-le"><span class="me-lw">' + esc(when(l.at)) + '</span><span><b>' + esc(l.by || "") + '</b> ' + esc(l.text || "") + '</span></div>'; }).join("") + '</div>' : "";
+  var why = $("cs-why"), keep = why ? why.value : "";
+  $("rp-body").innerHTML = acts + sect("The Agreement", info) + (m ? sect("MISMO's Signature", mismo) : "") + sect("Read It in Full", read) + (history ? sect("History", history) : "");
+  why = $("cs-why"); if(why && keep) why.value = keep;
+}
+
+/* ---------- signing, holding, putting back ---------- */
+function signRefs(refs){
+  var me = sess(), sg = signer(), at = nowIso();
+  busy = true; render(); drawPanel();
+  return saveCs(function(d){
+    var n = 0;
+    refs.forEach(function(ref){
+      var r = d[ref]; if(!r || r.status !== "ready") return;
+      r.status = "signed";
+      r.mismo = {name: me.name || sg.name, title: sg.title, email: me.email, at: at, via: "MISMO Link HQ sign-in"};
+      r.log = (r.log || []).concat([{at: at, by: me.name || me.email, text: "Signed for MISMO in MISMO Link HQ."}]);
+      n++;
+    });
+    return n ? undefined : false;
+  }).then(function(saved){
+    busy = false; render(); drawPanel();
+    toast(saved === false ? "Already signed." : refs.length === 1 ? "Signed for MISMO. The company is emailed its fully signed copy within a few minutes." : refs.length + " signed for MISMO. Each company is emailed its fully signed copy within a few minutes.");
+  }, failedSave);
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-cso],[data-cssign],[data-cshold],[data-csback],[data-csall],[data-cspreview]"); if(!b) return;
+  if(b.hasAttribute("data-cspreview")){ preview = !preview; render(); drawPanel(); return; }
+  if(b.hasAttribute("data-cso")){ openPanel(b.getAttribute("data-cso")); return; }
+  if(busy || preview) return;
+  var me = sess();
+  if(b.hasAttribute("data-csall")){
+    if(!isSigner()) return;
+    signRefs(recs().filter(function(r){ return stOf(r) === "ready"; }).map(function(r){ return r.ref; }));
+    return;
+  }
+  if(b.hasAttribute("data-cssign")){ if(isSigner()) signRefs([b.getAttribute("data-cssign")]); return; }
+  if(b.hasAttribute("data-cshold")){
+    if(!isSigner()) return;
+    var why = $("cs-why"), reason = why ? why.value.trim() : "";
+    /* A hold with no reason lands on Jonna's desk saying nothing. */
+    if(reason.length < 2){ if(why) why.focus(); toast("Say why it is not right first."); return; }
+    var ref = b.getAttribute("data-cshold"), at = nowIso();
+    busy = true; drawPanel();
+    saveCs(function(d){ var r = d[ref]; if(!r || r.status !== "ready") return false;
+      r.status = "held"; r.hold = {reason: reason, at: at, by: me.name || me.email, email: me.email};
+      r.log = (r.log || []).concat([{at: at, by: me.name || me.email, text: "Held: " + reason}]);
+    }).then(function(){ busy = false; render(); drawPanel(); toast("Held. It goes back to Jonna with your reason."); }, failedSave);
+    return;
+  }
+  if(b.hasAttribute("data-csback")){
+    var rf = b.getAttribute("data-csback"), at2 = nowIso();
+    busy = true; drawPanel();
+    saveCs(function(d){ var r = d[rf]; if(!r || r.status !== "held") return false;
+      r.holds = (r.holds || []).concat([r.hold]); delete r.hold; delete r.notifiedAt; r.status = "ready";
+      r.log = (r.log || []).concat([{at: at2, by: me.name || me.email, text: "Put back for " + signer().name + "."}]);
+    }).then(function(){ busy = false; render(); drawPanel(); toast("Put back. " + first(signer().name) + " is emailed again within a few minutes."); }, failedSave);
+  }
+});
+document.addEventListener("click", function(e){
+  /* another section opening its own record in the shared panel ends this one */
+  if(openRef !== undefined && e.target.closest("[data-co],[data-person],[data-sig],[data-addto],[data-rm],[data-fbo],[data-fbnew],[data-hdo],[data-hdnew],[data-meo]")) openRef = undefined;
+}, true);
+var rx = $("rp-x"); if(rx) rx.addEventListener("click", closePanel);
+document.addEventListener("keydown", function(e){
+  var t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
+  if(e.key === "Escape" && openRef !== undefined && !typing) closePanel();
+});
+
+/* the menu's search box */
+var before = window.__mlSearch;
+window.__mlSearch = function(t){
+  var out = []; try{ out = before ? before(t) : []; }catch(e){ out = []; }
+  if(!loaded) return out;
+  recs().forEach(function(r){
+    if(lc([r.ref, r.company, r.signer].join(" ")).indexOf(t) >= 0) out.push({group:"Signatures", name:r.company || r.ref, where:"Sign for MISMO · " + r.ref, go:function(){ window.__mlSignForMismo(r.ref); }});
+  });
+  return out;
+};
+window.__mlSignForMismo = function(ref){ if(window.__show) window.__show(TAB); if(ref) openPanel(ref); };
+
+/* Read when the page opens, and again whenever someone opens this section (CN-117: nothing on a timer). */
+function load(){
+  try{ canEdit = !!(window.ResourcesSession && ResourcesSession.canEdit && ResourcesSession.canEdit("mismo-link")); }catch(e){ canEdit = false; }
+  lastRead = Date.now();
+  return Promise.all([readDocs(DOC), call("GET", "signatures").catch(function(){ return null; }), call("GET", "model-explorer").catch(function(){ return null; })]).then(function(x){
+    cs = x[0]; sigs = (x[1] && x[1].data && x[1].data.docs) || {}; apps = (x[2] && x[2].data && x[2].data.docs) || {};
+    loaded = true; failed = null; render(); drawPanel();
+    /* Brian lands here when something is waiting on him */
+    if(!landed){ landed = true; if(isSigner() && !location.hash && recs().some(function(r){ return stOf(r) === "ready"; }) && window.__show) window.__show(TAB); }
+  }, function(e){ failed = (e && (e.status === 401 || e.status === 403)) ? 401 : 1; render(); });
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest('.hq nav button[data-hq="' + TAB + '"]');
+  if(b && started && !busy && Date.now() - lastRead > 30000) load();
+});
+function fromHash(){ if(new RegExp("^#" + TAB).test(location.hash) && window.__show) window.__show(TAB); }
 fromHash(); window.addEventListener("hashchange", fromHash);
 render();
 var g = window.__mismoLinkGate;
