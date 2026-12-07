@@ -433,7 +433,7 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     await b.page.click('.hq nav button[data-hq="mismosign"]'); await b.page.waitForTimeout(400);
     const pane = await b.page.textContent('#app-mismosign');
     expect(/Awaiting Your Signature/.test(pane) && /Alpha Lending/.test(pane) && /Already Signed/.test(pane) && /Beta Bank/.test(pane), 'Brian sees what is waiting and what is signed');
-    expect(/1/.test(await b.page.textContent('.hq nav button[data-hq="mismosign"] .ms-badge')), 'the left menu shows how many are waiting');
+    expect(/1/.test(await b.page.textContent('.hq nav button[data-hq="mismosign"] .navn')), 'the left menu shows how many are waiting');
     await b.page.click('#app-mismosign [data-cso="SIG-0001"]'); await b.page.waitForTimeout(400);
     expect(/The agreed words/.test(await b.page.textContent('#rp-body')), 'the agreement shows in full');
     await b.page.click('[data-cshold="SIG-0001"]'); await b.page.waitForTimeout(300);
