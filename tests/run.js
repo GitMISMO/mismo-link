@@ -413,6 +413,50 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     expect(!bad.length, bad.join('\n'));
   });
 
+  /* Sign for MISMO (Dec 7, 2026): only MISMO's signer (Brian) can sign or hold; his sign-in is the signature; everyone
+     else sees where each stands and can look at his screen with buttons that do nothing. */
+  await check('Sign for MISMO', async () => {
+    const store = () => {
+      const now = Date.now(), iso = d => new Date(now - d * 86400000).toISOString();
+      return Object.assign({
+        feedback: { docs: {} }, partners: { docs: {} }, progress: { docs: {} }, settings: { docs: {} }, helpdesk: { docs: {} }, mailin: { docs: {} },
+        signatures: { docs: { 'signatures/SIG-0001': { id: 'SIG-0001', kind: 'subscriber', agreementTitle: 'MISMO Link AI SaaS Subscriber Agreement', organization: 'Alpha Lending', signerName: 'Pat Tester', signerEmail: 'pat@alpha.example', typedSignature: 'Pat Tester', submittedAt: iso(2) } } },
+        countersign: { docs: {
+          'SIG-0001': { ref: 'SIG-0001', kind: 'subscriber', company: 'Alpha Lending', agreement: 'MISMO Link AI SaaS Subscriber Agreement', signer: 'Pat Tester', signerEmail: 'pat@alpha.example', companySignedAt: iso(2), status: 'ready', readyAt: iso(1), notifiedAt: iso(1), review: { file: 'csfile00001', fileName: 'a.pdf', at: iso(1) } },
+          'SIG-0009': { ref: 'SIG-0009', kind: 'subscriber', company: 'Beta Bank', agreement: 'MISMO Link AI SaaS Subscriber Agreement', signer: 'Lee Tester', companySignedAt: iso(9), status: 'countersigned', mismo: { name: 'Brian Vieaux', title: 'President', email: 'bvieaux@mismo.org', at: iso(8) }, file: 'csfile00002', fileName: 'b.pdf', sentAt: iso(8), sentTo: 'lee@beta.example', review: { file: 'csfile00003' } } } },
+        csfile00001: { name: 'a.pdf', data: 'data:application/pdf;base64,JVBERg==', html: '<h2>1. Terms</h2><p>The agreed words.</p>' }
+      }, {});
+    };
+    /* Brian */
+    const b = await open(opts({ email: 'bvieaux@mismo.org', store: store() }));
+    const bodies = []; b.page.on('request', r => { if (r.method() === 'PUT' && r.url().includes('/data/countersign')) bodies.push(JSON.parse(r.postData() || '{}')); });
+    await b.page.click('.hq nav button[data-hq="mismosign"]'); await b.page.waitForTimeout(400);
+    const pane = await b.page.textContent('#app-mismosign');
+    expect(/Awaiting Your Signature/.test(pane) && /Alpha Lending/.test(pane) && /Already Signed/.test(pane) && /Beta Bank/.test(pane), 'Brian sees what is waiting and what is signed');
+    expect(/1/.test(await b.page.textContent('.hq nav button[data-hq="mismosign"] .ms-badge')), 'the left menu shows how many are waiting');
+    await b.page.click('#app-mismosign [data-cso="SIG-0001"]'); await b.page.waitForTimeout(400);
+    expect(/The agreed words/.test(await b.page.textContent('#rp-body')), 'the agreement shows in full');
+    await b.page.click('[data-cshold="SIG-0001"]'); await b.page.waitForTimeout(300);
+    expect(!bodies.length, 'a hold with no reason is not saved');
+    await b.page.click('[data-cssign="SIG-0001"]'); await b.page.waitForTimeout(500);
+    const d = bodies[0] && bodies[0].content && bodies[0].content.docs['SIG-0001'];
+    expect(d && d.status === 'signed' && d.mismo && d.mismo.email === 'bvieaux@mismo.org' && d.mismo.title === 'President' && bodies[0].content.docs['SIG-0009'].status === 'countersigned', 'signing saves his signature and leaves the others alone');
+    noErrors(b.errs); await b.close();
+    /* anyone else */
+    const j = await open(opts({ email: 'jcritchley@mismo.org', store: store() }));
+    const puts = []; j.page.on('request', r => { if (r.method() === 'PUT') puts.push(r.url()); });
+    await j.page.click('.hq nav button[data-hq="mismosign"]'); await j.page.waitForTimeout(400);
+    expect(/Waiting for Brian Vieaux/.test(await j.page.textContent('#app-mismosign')), 'others see it waiting for Brian');
+    await j.page.click('#app-mismosign [data-cso="SIG-0001"]'); await j.page.waitForTimeout(400);
+    expect(!(await j.page.$('[data-cssign]')), 'only Brian has Sign for MISMO');
+    await j.page.click('#rp-x'); await j.page.waitForTimeout(200);
+    await j.page.click('[data-cspreview]'); await j.page.waitForTimeout(300);
+    await j.page.click('#app-mismosign [data-cso="SIG-0001"]'); await j.page.waitForTimeout(300);
+    expect(await j.page.$eval('[data-cssign]', e => e.disabled), 'See What Brian Sees: the button shows but does nothing');
+    expect(!puts.length, 'nothing saved for anyone else');
+    noErrors(j.errs); await j.close();
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');
