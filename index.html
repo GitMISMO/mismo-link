@@ -1828,7 +1828,7 @@ return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Fe
       box.innerHTML = list.length ? list.map(function(s){
         return '<button type="button" class="row" data-sig="' + esc(s.id || sigs.indexOf(s)) + '"><span class="rw"><b>' + esc(s.signerName || "Unnamed signer") + '</b><span>' +
           esc([s.organization, s.signerEmail].filter(Boolean).join(" · ")) + '</span></span><span class="rf">' +
-          chip(isUser(s) ? "User Agreement" : "Subscriber Agreement", isUser(s) ? "in" : "ok") + '<span class="rd">' + esc(shortDay(s.submittedAt)) + '</span></span></button>';
+          chip(isUser(s) ? "User Agreement" : "Subscriber Agreement", isUser(s) ? "in" : "ok") + csChip(s) + '<span class="rd">' + esc(shortDay(s.submittedAt)) + '</span></span></button>';
       }).join("") : '<div class="empty">' + (sigs.length ? "Nothing matches that." : "Nobody has signed yet. Each signature appears here as soon as it comes in.") + '</div>';
       return;
     }
@@ -1997,7 +1997,40 @@ return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Fe
     return back + rmv + sect("Person", who) + (groups || '<p class="muted">Nothing more on file from the application or the questionnaire.</p>');
   }
 
-  function sigBody(s){
+  /* MISMO's countersignature: the Countersign job (mismo-link-data) sends each signed Subscriber Agreement to Brian by DocuSign
+   with a heads-up email, follows the envelope and keeps the signed copy in data/csfile<number> (Jonna, Dec 7, 2026). */
+function csOf(s){ return (F.cs || {})[s.id] || null; }
+function csChip(s){
+  if(isUser(s)) return "";
+  var r = csOf(s);
+  if(!r) return chip("Countersign Due", "wait");
+  if(r.status === "completed") return chip("Countersigned", "ok");
+  if(r.status === "declined" || r.status === "voided") return chip(r.status === "declined" ? "Countersign Declined" : "Countersign Voided", "changes");
+  if(r.envelopeId) return chip("With Brian", "review");
+  return chip("Countersign Held", "changes");
+}
+function csSect(s){
+  if(isUser(s)) return "";
+  var r = csOf(s), h;
+  if(!r) h = '<p class="muted" style="margin:0">Goes to Brian Vieaux by DocuSign to countersign for MISMO, with a heads-up email to him when it does.</p>';
+  else if(r.status === "completed") h = kv([["Countersigned", shortDay(r.completedAt)], ["By", "Brian Vieaux, for MISMO (DocuSign)"], ["Envelope", r.envelopeId]]) +
+    (r.file ? '<div class="pt-inline"><button class="btn sm" type="button" data-csdl="' + esc(r.file) + '" data-csname="' + esc(r.fileName || "Signed agreement.pdf") + '">Download the Signed Agreement</button></div>' : '<p class="muted" style="margin:8px 0 0">The signed copy is on its way from DocuSign.</p>');
+  else if(r.envelopeId) h = kv([["Sent to Brian", shortDay(r.sentAt)], ["Heads-up email", r.headsUpAt ? shortDay(r.headsUpAt) : "Not sent"],
+    ["DocuSign", r.status === "delivered" ? "Opened, not signed yet" : r.status === "sent" ? "Sent, not signed yet" : r.status === "declined" ? "Declined" : r.status === "voided" ? "Voided" : r.status], ["Envelope", r.envelopeId]]);
+  else h = '<p class="muted" style="margin:0">Not sent to Brian yet: ' + esc(r.error || "waiting") + (r.tries >= 3 ? " It has stopped trying, so it needs a person to look at it." : "") + '</p>';
+  return sect("MISMO's Countersignature", h);
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-csdl]"); if(!b) return;
+  call("GET", b.getAttribute("data-csdl")).then(function(j){
+    var f = j && j.data, m = String((f && f.data) || "").match(/^data:([^;,]+);base64,(.*)$/); if(!m) throw new Error("NO_FILE");
+    var bin = atob(m[2]), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([u], {type:m[1]})), l = document.createElement("a");
+    l.href = url; l.download = b.getAttribute("data-csname") || "Signed agreement.pdf"; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }).catch(function(){ toast("The signed agreement could not be opened just now. Try again in a minute.", true); });
+});
+function sigBody(s){
     var c = companies().filter(function(x){ return x.sub === s || x.users.indexOf(s) >= 0; })[0];
     var back = c ? '<div class="pt-inline" style="margin:0 0 14px"><button class="btn sm ghost" type="button" data-co="' + esc(c.key) + '">&larr;&nbsp;Back to ' + esc(c.name) + '</button></div>' : "";
     return back + sect("Signature", kv([["Signed By", s.signerName], ["Job Title", s.signerTitle], ["Company", s.organization],
@@ -2005,7 +2038,7 @@ return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Fe
       ["Agreement", (s.agreementTitle || "") + (s.agreementVersion ? ", Version " + s.agreementVersion : "")],
       ["Signed On", s.signedOnLocal || shortDay(s.submittedAt)], ["Reference", s.id], ["Read to the End", s.readToEnd ? "Yes" : "Not recorded"],
       ["Signed From", s.ip], ["Agreement Fingerprint", s.documentHash]])) +
-      (s.acceptanceStatement ? sect("What They Agreed To", '<p class="stmt">' + esc(s.acceptanceStatement) + '</p>') : "");
+      (s.acceptanceStatement ? sect("What They Agreed To", '<p class="stmt">' + esc(s.acceptanceStatement) + '</p>') : "") + csSect(s);
   }
 
   function addBody(){
@@ -2257,7 +2290,11 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
       '<p>The signer gets a copy by email with a reference number and the next step: a member of the team will be in touch within 3 business days to schedule a kick-off call.</p>' +
       '<p>Everyone on <b>Who Is Told</b> gets an email naming the company and the signer, with the date it is due by. The company moves to <b>Signed · Schedule Kick-off</b>, and the step appears on the Overview under Waiting on the Team.</p>' +
       '<p>Once the call is booked, open the company, type the date and time, and press <b>Mark Scheduled</b>. The company moves to <b>Kick-off Scheduled</b>, with the date and time under its name. If the call moves, type the new date and time and press <b>Reschedule</b>. Nothing moves on its own when the date passes: once the call has actually been held, press <b>Mark Kick-off Complete</b>.</p>'],
-    ["Agreements","The User Agreement and testers",
+    ["Agreements","MISMO's countersignature (Brian, by DocuSign)",
+'<p>Once a company signs the Subscriber Agreement, MISMO countersigns it. Within the hour, a PDF of the agreement exactly as the company saw it (checked against the fingerprint taken when they signed), with their signature filled in and a page recording their electronic signature, goes by DocuSign to <b>Brian Vieaux</b> to sign for MISMO. At the same moment Brian gets a heads-up email from link@mismo.org, with Jonna and Kellie copied, so he knows the DocuSign is genuine.</p>' +
+'<p>When Brian signs, DocuSign sends the finished agreement to him and to the company&rsquo;s signer, and MISMO Link HQ keeps a copy: open the signature in <b>Who Has Signed</b> and press <b>Download the Signed Agreement</b>. Each Subscriber Agreement there shows where it stands: <b>Countersign Due</b>, <b>With Brian</b> or <b>Countersigned</b>.</p>' +
+'<p>The Model Explorer Subscription Agreement works the same way once its final text is in; its countersignature shows on the application. Both are done by the GitHub workflow <b>Countersign</b> in GitMISMO/mismo-link-data and the Power Automate flow <b>MISMO Link - Countersign</b> (the Mortgage Bankers Association DocuSign account).</p>'],
+["Agreements","The User Agreement and testers",
       '<p>After the company signs, open it and press <b>Email the User Agreement Link</b>. A draft opens to the person who signed, asking them to share the link with everyone at the company taking part. <b>Copy the Link</b> copies it for anywhere else.</p>' +
       '<p>Each tester signs for themselves. They get a copy saying they will hear from the team within 3 business days with instructions and credentials, and Who Is Told gets an email to set them up.</p>' +
       '<p>Testers are matched to their company by email domain, so they appear on the right company even if they type its name differently. When a tester is set up, press <b>Mark Access Given</b> beside them; the company then shows an <b>Access Given</b> tag.</p>'],
@@ -2405,9 +2442,10 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
   }
   function load(){
     try{ canEdit = !!(window.ResourcesSession && ResourcesSession.canEdit && ResourcesSession.canEdit("mismo-link")); }catch(e){ canEdit = false; }
-    Promise.all([readDocs("partners"), readDocs("progress"), call("GET","signatures").catch(function(){ return {data:null}; }), call("GET","settings").catch(function(){ return {data:null}; })])
+    Promise.all([readDocs("partners"), readDocs("progress"), call("GET","signatures").catch(function(){ return {data:null}; }), call("GET","settings").catch(function(){ return {data:null}; }), call("GET","countersign").catch(function(){ return {data:null}; })])
       .then(function(x){
         F.partners = x[0]; F.progress = x[1]; sigs = harvestSigs(x[2] && x[2].data);
+        F.cs = (x[4] && x[4].data && x[4].data.docs) || {}; /* MISMO's countersignatures, from the Countersign job (data/countersign) */
         F.settings = {data:(x[3] && x[3].data) || {}, sha:(x[3] && x[3].sha) || null};
         loaded = true; failedLoad = null; render();
       }, function(e){ failedLoad = (e && (e.status === 401 || e.status === 403)) ? 401 : 1; render(); });
@@ -3857,6 +3895,7 @@ var ORDER = ["invoice", "send", "waiting", "setup", "active"];
 
 var me = {docs: {}, sha: null}, loaded = false, failed = null, canEdit = false, started = false;
 var filter = "all", q = "", openId, tmr = null, busy = false, form = "";
+var csDocs = {}; /* MISMO's countersignatures (data/countersign), from the Countersign job */
 
 /* ---------- small helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -4142,6 +4181,7 @@ function drawPanel(){
   var agreement = sg ? kv([["Signed by", esc(sg.name) + (sg.title ? ", " + esc(sg.title) : "")], ["Email", esc(sg.email || "")], ["Typed signature", esc(sg.signature || "")], ["When", esc(when(sg.at))],
       ["Agreement", esc((sg.agreement || "") + (sg.version ? ", version " + sg.version : ""))], ["Signed from", esc(sg.ip || "")], ["Text fingerprint", sg.fingerprint ? '<code>' + esc(sg.fingerprint.slice(0, 16)) + '&hellip;</code>' : ""]])
     : '<p class="muted">Not signed yet. They sign in their portal; it shows here straight away.</p>';
+  if(sg){ var cr = csDocs[a.id]; agreement += '<p class="' + (cr && cr.status === "completed" ? "" : "muted") + '" style="margin:10px 0 0">' + (cr ? (cr.status === "completed" ? "Countersigned for MISMO by Brian Vieaux " + esc(day(cr.completedAt)) + " (DocuSign)." : cr.envelopeId ? "With Brian Vieaux to countersign by DocuSign (sent " + esc(day(cr.sentAt)) + ")." : "Not sent to Brian yet: " + esc(cr.error || "waiting") + ".") : "Goes to Brian Vieaux by DocuSign to countersign for MISMO.") + '</p>'; }
 
   var pd = a.paid, payment;
   if(pd) payment = kv([["Paid", esc(day(pd.on))], ["Amount", pd.amount != null ? esc(money(pd.amount)) : ""], ["Aptify order", esc(pd.orderId || "")],
@@ -4319,7 +4359,7 @@ window.__mlSearch = function(t){
 
 function load(){
   try{ canEdit = !!(window.ResourcesSession && ResourcesSession.canEdit && ResourcesSession.canEdit("mismo-link")); }catch(e){ canEdit = false; }
-  return readDocs(DOC).then(function(f){ me = f; loaded = true; failed = null; lastRead = Date.now(); render(); if(openId) drawPanel(); },
+  return Promise.all([readDocs(DOC), call("GET", "countersign").catch(function(){ return null; })]).then(function(x){ var f = x[0]; csDocs = (x[1] && x[1].data && x[1].data.docs) || {}; me = f; loaded = true; failed = null; lastRead = Date.now(); render(); if(openId) drawPanel(); },
     function(e){ failed = (e && (e.status === 401 || e.status === 403)) ? 401 : 1; render(); });
 }
 /* Kept current while open, gently (CN-117): re-read every 2 minutes while this page of HQ is showing, every 15
