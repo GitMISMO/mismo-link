@@ -1039,9 +1039,9 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
   /* ---------- the "I'm not a robot" check (Cloudflare Turnstile, CN-161) ----------
      The site key is public; IT limited it to resources.mismo.org, so the box only works there. The token goes to the
      relay in an X-Turnstile-Token header. It works once and lasts 5 minutes, so the box is reset after any send that
-     doesn't go through. The relay checks it only once its project says "turnstile": true (CN-163). Until relay
-     request 12 is live, the relay's address doesn't accept that header and the browser stops the send before it
-     leaves, so a send that can't leave with the token goes once more without it, exactly as before. */
+     doesn't go through. The relay checks it since Dec 7, 2026 (mismo-link has "turnstile": true, CN-163; relay
+     request 14, be81a3fd). Before then the relay's address didn't accept that header and the browser stopped the send
+     before it left, so a send that can't leave with the token still goes once more without it (harmless now). */
   var TS_KEY = "0x4AAAAAAGZ04dm-MXsV7nnC", tsId = null;
   var TS_SAY = {
     CHECK_NEEDED: "Please finish the quick check (the \u201cI\u2019m not a robot\u201d box) just above, then send again.",
