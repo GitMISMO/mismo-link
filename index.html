@@ -1012,6 +1012,17 @@ button.tile:hover,.me-tile:hover{transform:translateY(-1px)}
 @media(max-width:1180px){.ov-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.ov-board{grid-template-columns:1fr}}
 
+.ov-stage{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--sc);border-radius:10px;padding:12px 14px 14px;box-shadow:var(--shadow);margin-bottom:14px}
+.ov-stage .ov-ch{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:0 2px 10px}
+.ov-stage .ov-ch i{width:10px;height:10px;border-radius:50%;background:var(--sc)}
+.ov-stage .ov-ch b{font-size:14.5px}
+.ov-stage .ov-ch .cnt{margin-left:0}
+.ov-stage .ov-cn{padding:0;font-size:12px}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px}
+.ov-grid .kcard{border-radius:8px;padding:10px 11px;box-shadow:0 1px 2px rgba(13,49,76,.06);height:100%}
+.ov-grid .kcard:hover{box-shadow:var(--shadow-h);border-color:var(--sky)}
+.ov-grid .kh{display:flex;align-items:center;gap:9px}
+.ov-grid .kh .mono{width:28px;height:28px;font-size:10.5px;border-radius:7px}
 /* step trackers on rows */
 .trk{display:inline-flex;gap:3px;align-items:center;margin-right:6px}
 .trk i{width:16px;height:6px;border-radius:2px;background:var(--surface-3);border:1px solid var(--border)}
@@ -1947,12 +1958,13 @@ var people = all.reduce(function(n, c){ return n + c.people.length; }, 0);
         '<span class="kt">' + (m && !m.isMember ? chip("Not a Member","changes") : "") +
         (c.users.length ? chip(plural(c.users.length, "tester") + " signed","in") : "") + (c.toSetUp ? chip(c.toSetUp + " to set up","review") : "") + '</span></button>';
     }
-    var cols = STEPS.filter(function(st){ return st[0] !== "removed" || removedN; });
-    var board = '<div class="ov-board" style="--cols:' + cols.length + '">' + cols.map(function(st){
+    /* only the steps with companies at them (the road above shows the empty ones), each a grid running across the page */
+    var cols = STEPS.filter(function(st){ return all.some(function(c){ return c.stage === st[0]; }); });
+    var board = cols.length ? cols.map(function(st){
       var list = all.filter(function(c){ return c.stage === st[0]; });
-      return '<div class="ov-col" style="--sc:' + st[2] + '"><div class="ov-ch"><b>' + esc(st[1]) + '</b><span class="cnt">' + list.length + '</span></div>' +
-        '<div class="ov-cn">' + esc(st[3]) + '</div>' + (list.length ? list.map(kc).join("") : '<div class="ov-empty">None right now.</div>') + '</div>';
-    }).join("") + '</div>';
+      return '<div class="ov-stage" style="--sc:' + st[2] + '"><div class="ov-ch"><i></i><b>' + esc(st[1]) + '</b><span class="cnt">' + list.length + '</span><span class="ov-cn">' + esc(st[3]) + '</span></div>' +
+        '<div class="ov-grid">' + list.map(kc).join("") + '</div></div>';
+    }).join("") : '<div class="card"><div class="empty">No companies on the list yet.</div></div>';
     var active = all.filter(function(c){ return c.stage !== "removed"; });
     var doneN = active.filter(function(c){ return c.stage === "kickedoff"; }).length;
     var pct = active.length ? Math.round(doneN / active.length * 100) : 0, CIRC = 2 * Math.PI * 52;
@@ -2003,7 +2015,7 @@ var sub = c.tickets == null ? "help desk" : [c.newTickets ? c.newTickets + " new
 return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Feedback", c.feedback == null ? "pilot feedback" : "not resolved or closed");
 })() +
       '</div></div>' +
-      '<h2 class="sechead">Where Each Company Stands</h2>' + board +
+      '<h2 class="sechead">Where Each Company Stands</h2>' + board + '<div style="height:8px"></div>' +
       '<div class="grid2">' + dueCard + feed + '</div>' +
       '<p class="foot">Membership as checked in Member 360' + (checked ? " on " + esc(shortDay(checked)) : "") +
       '. A company counts as signed when someone from it signs the Subscriber Agreement; testers are matched to their company by email domain.</p>';
