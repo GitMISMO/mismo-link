@@ -61,9 +61,11 @@
   send to the relay goes through `tsSend`, which puts the token in the `X-Turnstile-Token` header. A token works once
   and lasts 5 minutes: any send that doesn't go through calls `tsReset`. The relay's `CHECK_NEEDED`, `CHECK_FAILED`
   and `CHECK_UNAVAILABLE` answers show in plain words (`TS_SAY`) and the form stays ready to send again; they never
-  fall back to email or the downloaded file. The live relay (before relay request 12) doesn't list that header for
-  the browser, which refuses such a send before it leaves, so `tsSend` sends once more without it; that retry can
-  stay. The relay checks the token only once mismo-link has `"turnstile": true` in projects.json (CN-163). Their
+  fall back to email or the downloaded file. The relay before relay request 14 (live Dec 7, 2026, be81a3fd) didn't
+  list that header for the browser, which refused such a send before it left, so `tsSend` sends once more without it;
+  that retry can stay. The relay checks the token since Dec 7, 2026 (mismo-link has `"turnstile": true` in
+  projects.json, CN-163), so a send without one gets `CHECK_NEEDED`. Since then the help form and the Model Explorer
+  application save through the relay and open the person's own email only if a send fails (CN-348). Their
   Content-Security-Policy (CN-239) must allow `challenges.cloudflare.com` in `script-src` and `frame-src` (check 9 in
   `tests/run.js` looks for it, and covers the rest).
 - **Storage watch (CN-287):** the save relay can't save a file over 1 MB, so every data file is weighed against 70% of it
