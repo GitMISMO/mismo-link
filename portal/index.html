@@ -283,7 +283,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
 <div style="flex: 1 1 440px; min-width: 0; max-width: 620px; margin-right: auto;">
 <p style="margin: 0 0 14px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: #74bfeb; font-family: inherit; line-height: 1.5;">MISMO Link Model Explorer</p>
 <h1 style="margin: 0 0 18px; font-family: inherit; font-size: clamp(33px,5.3vw,53px); font-weight: bold; line-height: 1.04; letter-spacing: -.027em; color: #ffffff; text-shadow: 0 2px 18px rgba(7,29,46,.6);">Your Subscription<span style="display: block; color: #74bfeb;">Portal</span></h1>
-<p style="margin: 0 0 12px; font-family: inherit; font-size: clamp(16.5px,1.8vw,19px); font-weight: 500; line-height: 1.5; color: #ffffff; max-width: 42ch;">Everything for your MISMO Link Model Explorer subscription, in one place.</p>
+<p style="margin: 0 0 12px; font-family: inherit; font-size: clamp(16.5px,1.8vw,19px); font-weight: 500; line-height: 1.5; color: #ffffff; max-width: 42ch;">Everything for your company-wide MISMO Link Model Explorer subscription, in one place. Monthly Office Hours, Help Desk support and training videos are included.</p>
 <ol style="margin: 8px 0 0; padding-left: 22px; font-family: inherit; font-size: 15px; line-height: 1.6; color: #a9d8f3; max-width: 52ch;">
 <li style="margin: 0 0 4px; padding-left: 4px;">Download your annual fee invoice.</li>
 <li style="margin: 0 0 4px; padding-left: 4px;">Read and sign your user agreement.</li>
@@ -432,7 +432,7 @@ function draw(){
   /* who will have access */
   var us = P.users || [];
   $("users-body").innerHTML = '<ul class="ulist">' + us.map(function(u){ return '<li><b>' + esc(u.name) + '</b><span>' + esc(u.email) + '</span></li>'; }).join("") + '</ul>' +
-    '<p style="margin:12px 0 0;color:var(--mm-text);font-size:14.5px">Need to change this list? Email <a href="mailto:' + LINK + '?subject=' + encodeURIComponent(P.reference + " access list") + '">' + LINK + '</a>.</p>';
+    '<p style="margin:12px 0 0;color:var(--mm-text);font-size:14.5px">Access covers everyone at ' + esc(P.company) + '. Need to add someone or change this list? Email <a href="mailto:' + LINK + '?subject=' + encodeURIComponent(P.reference + " access list") + '">' + LINK + '</a>.</p>';
 }
 
 /* ---------- Download Invoice ---------- */
