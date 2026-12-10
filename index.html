@@ -1649,12 +1649,12 @@ window.MLRelay = (function(){
   }
   /* Storage watch (CN-287): every file read or saved through the relay is weighed (as saved, two-space indented) against
      70% of the relay's 1 MB limit. Over it is a Problem on System Health; the Health report job in mismo-link-data also
-     fails for it, so the Failure Watcher hears. Screenshot and invoice files (hdfile, mefile) are one-off uploads, not weighed. */
+     fails for it, so the Failure Watcher hears. Screenshot, invoice, signed-PDF and agreement files (hdfile, mefile, sgfile, csfile) are one-off files, not weighed. */
   var LIMIT = 716800;
   function weigh(url, opts, res){
     try{
       var m = String(url).match(/\/data\/([^?#\/]+)/); if(!m || !res || !res.ok) return;
-      var name = decodeURIComponent(m[1]); if(/^(hdfile|mefile)/.test(name)) return;
+      var name = decodeURIComponent(m[1]); if(/^(hdfile|mefile|csfile|sgfile)/.test(name)) return;
       var put = opts && opts.method && opts.method !== "GET";
       (put ? Promise.resolve(opts.body ? JSON.parse(opts.body).content : null) : res.clone().json().then(function(j){ return j && j.data; }))
         .then(function(d){
@@ -2065,7 +2065,7 @@ return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Fe
       box.innerHTML = list.length ? list.map(function(s){
         return '<button type="button" class="row" data-sig="' + esc(s.id || sigs.indexOf(s)) + '"><span class="rw"><b>' + esc(s.signerName || "Unnamed signer") + '</b><span>' +
           esc([s.organization, s.signerEmail].filter(Boolean).join(" · ")) + '</span></span><span class="rf">' +
-          chip(isUser(s) ? "User Agreement" : "Subscriber Agreement", isUser(s) ? "in" : "ok") + csChip(s) + '<span class="rd">' + esc(shortDay(s.submittedAt)) + '</span></span></button>';
+          chip(isUser(s) ? "User Agreement" : "Subscriber Agreement", isUser(s) ? "in" : "ok") + (s.via === "pdf" ? chip("Signed PDF", "wait") : "") + csChip(s) + '<span class="rd">' + esc(shortDay(s.submittedAt)) + '</span></span></button>';
       }).join("") : '<div class="empty">' + (sigs.length ? "Nothing matches that." : "Nobody has signed yet. Each signature appears here as soon as it comes in.") + '</div>';
       return;
     }
@@ -2216,7 +2216,7 @@ return tile(tk, "Open Tickets", sub, {hot:c.newTickets > 0}) + tile(fb, "Open Fe
           '</div></div>';
       }).join("") + '</div>') : "";
 
-    return st + sect("Beta People", people) + gone + users + contacts;
+    return st + recordSect(c) + sect("Beta People", people) + gone + users + contacts;
   }
 
   function personBody(id, r){
@@ -2274,6 +2274,73 @@ document.addEventListener("click", function(e){
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   }).catch(function(){ toast("The signed agreement could not be opened just now. Try again in a minute.", true); });
 });
+  /* Signed outside the signing page (Kellie, Dec 10, 2026): a company or tester signs the agreement as a PDF and emails it
+     back. Recording it saves their PDF (data/sgfile<number>) and a signature (via "pdf") in data/signatures, so the company
+     counts as signed everywhere and, for the Subscriber Agreement, it goes to Brian in Sign for MISMO like any other. */
+  var SUB_TITLE = "MISMO Link AI SaaS Subscriber Agreement", USER_TITLE = "MISMO Link AI User SaaS Agreement", AG_VERSION = "1.0 (updated 07/01/2026)", MAXSIG = 500 * 1024;
+  var recOpen = "";
+  function recordSect(c){
+    if(!canEdit) return "";
+    if(recOpen !== c.key) return sect("Signed on a PDF?", '<p class="muted" style="margin:0 0 8px">If ' + esc(c.name) + ' signed ' + (c.sub ? "a User Agreement" : "the Subscriber Agreement") +
+      ' as a PDF and emailed it back instead of signing online, record it here so it counts as signed' + (c.sub ? "." : " and goes to Brian Vieaux to countersign.") + '</p>' +
+      '<div class="pt-inline"><button class="btn sm" type="button" data-recopen="' + esc(c.key) + '">Record a Signed Agreement</button></div>');
+    var opts = c.people.map(function(p){ return '<option value="' + esc(get(p.r,"name")) + '">'; }).join(""), mails = c.people.map(function(p){ return '<option value="' + esc(get(p.r,"email")) + '">'; }).join("");
+    var today = new Date(), iso = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+    return sect("Record a Signed Agreement", '<div class="rec-form"><div class="fgrid">' +
+      '<div><label for="rec-kind">Agreement</label><select id="rec-kind">' + (c.sub ? "" : '<option value="subscriber">Subscriber Agreement (the company)</option>') + '<option value="user">User Agreement (one tester)</option></select></div>' +
+      '<div><label for="rec-on">Date Signed</label><input id="rec-on" type="date" value="' + iso + '"></div>' +
+      '<div><label for="rec-name">Signed By</label><input id="rec-name" list="rec-names" autocomplete="off"><datalist id="rec-names">' + opts + '</datalist></div>' +
+      '<div><label for="rec-title">Job Title</label><input id="rec-title" autocomplete="off"></div>' +
+      '<div><label for="rec-email">Work Email</label><input id="rec-email" type="email" list="rec-mails" autocomplete="off"><datalist id="rec-mails">' + mails + '</datalist></div>' +
+      '<div><label for="rec-file">Their Signed PDF (up to 500 KB)</label><input id="rec-file" type="file" accept="application/pdf"></div></div>' +
+      '<div class="msg rec-msg" id="rec-msg" hidden></div>' +
+      '<div class="pt-inline"><button class="btn" type="button" data-recgo="' + esc(c.key) + '">Record It</button><button class="btn ghost" type="button" data-recx>Cancel</button></div>' +
+      '<p class="muted" style="margin:8px 0 0">Their PDF is kept exactly as they sent it. ' + (c.sub ? "" : "A Subscriber Agreement then goes to Brian Vieaux in Sign for MISMO; once he signs, they are emailed the fully signed copy (MISMO&rsquo;s cover, their signed PDF, MISMO&rsquo;s signature and the certificate).") + '</p></div>');
+  }
+  function recordSigned(key){
+    var c = companyByKey(key); if(!c) return;
+    var m = $("rec-msg"), say = function(t){ m.textContent = t; m.hidden = !t; };
+    var kind = $("rec-kind").value, on = $("rec-on").value, name = $("rec-name").value.trim(), title = $("rec-title").value.trim(), email = lc($("rec-email").value), f = $("rec-file").files[0];
+    if(kind === "subscriber" && c.sub) return say(c.name + " has already signed the Subscriber Agreement.");
+    if(!name) return say("Who signed it?");
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email)) return say("Their work email, please: the fully signed copy goes there.");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(on)) return say("The date they signed, please.");
+    if(!f) return say("Choose their signed PDF.");
+    if(f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return say("It needs to be the PDF they signed.");
+    if(f.size > MAXSIG) return say("That PDF is over 500 KB. Print it to PDF again (or save it smaller) and try again.");
+    say(""); var go = document.querySelector("[data-recgo]"); if(go){ go.disabled = true; go.textContent = "Recording..."; }
+    var at = nowIso(), by = me();
+    var nextFile = function(){ return 1 + sigs.map(function(s){ var x = String((s && s.file) || "").match(/^sgfile(\d+)$/); return x ? +x[1] : 0; }).reduce(function(a, b){ return Math.max(a, b); }, 0); };
+    new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result)); }; r.onerror = rej; r.readAsDataURL(f); }).then(function(data){
+      data = data.replace(/^data:[^;,]*;base64,/, "data:application/pdf;base64,");
+      var put = function(n, tries){
+        var file = "sgfile" + String(n).padStart(5, "0");
+        return call("PUT", file, {content:{name:f.name, type:"application/pdf", size:f.size, data:data, company:c.name, at:at, by:by}, sha:null}, {save:true}).then(function(){ return file; }, function(e){
+          if(e.status === 409 && tries < 4) return put(n + 1, tries + 1); throw e; });
+      };
+      return put(nextFile(), 0);
+    }).then(function(file){
+      var id = null;
+      var save = function(tries){
+        return call("GET", "signatures").then(function(j){
+          var d = (j && j.data) || {docs:{}}; d.docs = d.docs || {};
+          var n = Object.keys(d.docs).map(function(k){ return Number((k.match(/^signatures\/SIG-(\d+)$/) || [])[1]) || 0; }).reduce(function(a, b){ return Math.max(a, b); }, 0) + 1;
+          id = "SIG-" + String(n).padStart(4, "0");
+          var sub = kind === "subscriber", signedAt = new Date(on + "T12:00:00").toISOString();
+          d.docs["signatures/" + id] = {id:id, kind:kind, via:"pdf", file:file, fileName:f.name, organization:c.name, agreementTitle:sub ? SUB_TITLE : USER_TITLE, agreementVersion:AG_VERSION,
+            signerName:name, signerTitle:title, signerEmail:email, submittedAt:signedAt, signedOnLocal:new Date(on + "T12:00:00").toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"}) + " (the date on their signed PDF)",
+            acceptanceStatement:"Signed the agreement as a PDF and returned it by email; recorded in MISMO Link HQ by " + (by || "the team") + ".", recordedBy:by, recordedAt:at};
+          return call("PUT", "signatures", {content:d, sha:(j && j.sha) || null}, {save:true}).then(function(){ return d; });
+        }).catch(function(e){ if(e.status === 409 && tries < 3) return save(tries + 1); throw e; });
+      };
+      return save(0).then(function(d){ sigs = harvestSigs(d); return id; });
+    }).then(function(id){
+      recOpen = ""; render(); toast(id + " recorded: " + c.name + (kind === "subscriber" ? " has signed. It goes to Brian Vieaux within the hour." : ": " + name + " has signed."));
+    }, function(e){
+      if(go){ go.disabled = false; go.textContent = "Record It"; }
+      say(e && e.status === 413 ? "That PDF is too large to save. Save it smaller and try again." : e && e.status === 403 ? "Your account can view MISMO Link but not change it." : "It did not save just now. Nothing was recorded. Try again in a minute.");
+    });
+  }
 function sigBody(s){
     var c = companies().filter(function(x){ return x.sub === s || x.users.indexOf(s) >= 0; })[0];
     var back = c ? '<div class="pt-inline" style="margin:0 0 14px"><button class="btn sm ghost" type="button" data-co="' + esc(c.key) + '">&larr;&nbsp;Back to ' + esc(c.name) + '</button></div>' : "";
@@ -2281,7 +2348,9 @@ function sigBody(s){
       ["Work Email", s.signerEmail], ["Phone", s.signerPhone], ["Typed Signature", s.typedSignature],
       ["Agreement", (s.agreementTitle || "") + (s.agreementVersion ? ", Version " + s.agreementVersion : "")],
       ["Signed On", s.signedOnLocal || shortDay(s.submittedAt)], ["Reference", s.id], ["Read to the End", s.readToEnd ? "Yes" : "Not recorded"],
-      ["Signed From", s.ip], ["Agreement Fingerprint", s.documentHash]])) +
+      ["Signed From", s.ip], ["Agreement Fingerprint", s.documentHash],
+      ["How", s.via === "pdf" ? "Signed as a PDF and returned by email; recorded by " + (s.recordedBy || "the team") + " " + shortDay(s.recordedAt) : ""]])) +
+      (s.via === "pdf" && s.file ? '<div class="pt-inline" style="margin:-4px 0 10px"><button class="btn sm" type="button" data-csdl="' + esc(s.file) + '" data-csname="' + esc(s.fileName || "Signed agreement.pdf") + '">Download Their Signed PDF</button></div>' : "") +
       (s.acceptanceStatement ? sect("What They Agreed To", '<p class="stmt">' + esc(s.acceptanceStatement) + '</p>') : "") + csSect(s);
   }
 
@@ -2422,10 +2491,13 @@ function sigBody(s){
     return saveDocs("progress", function(d){ d[key] = {at:nowIso(), on:shortDay(nowIso()), by:me(), to:get(r,"email"), company:get(r,"company")}; });
   }
   document.addEventListener("click", function(e){
-    var b = e.target.closest("[data-co],[data-person],[data-sig],[data-mail],[data-sent],[data-unsend],[data-rm],[data-restore],[data-addto],[data-kick],[data-kickundo],[data-held],[data-heldundo],[data-setup],[data-setundo],[data-uinvite],[data-copy],[data-tab],[data-f],[data-close]");
+    var b = e.target.closest("[data-recopen],[data-recgo],[data-recx],[data-co],[data-person],[data-sig],[data-mail],[data-sent],[data-unsend],[data-rm],[data-restore],[data-addto],[data-kick],[data-kickundo],[data-held],[data-heldundo],[data-setup],[data-setundo],[data-uinvite],[data-copy],[data-tab],[data-f],[data-close]");
     if(!b || !b.closest("#app-overview,#app-access,#rpane")) return;
     var a = function(n){ return b.getAttribute(n); };
     if(a("data-close") != null){ closePanel(); return; }
+    if(a("data-recopen") != null){ recOpen = a("data-recopen"); drawPanel(); var rk = $("rec-name"); if(rk) rk.focus(); return; }
+    if(a("data-recx") != null){ recOpen = ""; drawPanel(); return; }
+    if(a("data-recgo") != null){ recordSigned(a("data-recgo")); return; }
     if(a("data-tab") != null){ tab = a("data-tab"); qv = ""; renderAccess(); return; }
     if(a("data-f") != null){ filter = a("data-f"); renderAccess(); return; }
     if(a("data-co") != null){ openPanel({kind:"company", key:a("data-co")}); return; }
@@ -2540,6 +2612,9 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<p><b>2. Brian signs.</b> He opens each one, reads it in full and presses <b>Sign for MISMO</b> (or <b>Sign All</b>). His MISMO sign-in is his signature, so there is no name to type. Only Brian sees those buttons. If something is not right he presses <b>Hold This One</b> with a reason, and Jonna is emailed; once it is sorted out, open it and press <b>Put Back for Brian</b> and he is emailed again.</p>' +
 '<p><b>3. Fully signed.</b> Within a few minutes the fully signed PDF (both signatures and a page recording them) is made and emailed to the company&rsquo;s signer as an attachment, with Jonna and Kellie copied. Download it from Sign for MISMO, or from the signature in <b>Who Has Signed</b>, which shows <b>For MISMO&rsquo;s Signature</b>, <b>With Brian</b>, <b>Held by Brian</b> or <b>Fully Signed</b>.</p>' +
 '<p>Anyone else can press <b>See What Brian Sees</b> to look at his screen; the buttons do nothing for them. The Model Explorer Subscription Agreement works the same way once its final text is in. It is all done by the GitHub workflow <b>Countersign</b> in GitMISMO/mismo-link-data, with the emails sent by the Power Automate flow <b>MISMO Link - Send Emails</b>. (For one hour on Dec 7, 2026 the first two went by DocuSign; those envelopes were voided.)</p>'],
+["Agreements","Signed on a PDF instead of online",
+'<p>Sometimes a company signs the Subscriber Agreement (or a tester the User Agreement) as a PDF and emails it back instead of signing on the signing page. Open the company in <b>Testers and Access</b>, press <b>Record a Signed Agreement</b>, choose the agreement, fill in who signed, their title, work email and the date, attach their signed PDF (up to 500 KB) and press <b>Record It</b>.</p>' +
+'<p>The company then counts as signed everywhere (the kick-off call is due 3 business days later), and Who Has Signed shows it with a <b>Signed PDF</b> tag and their PDF to download. A Subscriber Agreement goes to Brian Vieaux in <b>Sign for MISMO</b> within the hour, like any other; he opens their PDF to read it. Once he signs, the company is emailed the fully signed copy: MISMO&rsquo;s cover page, their signed PDF exactly as they sent it, MISMO&rsquo;s signature and the Certificate of Execution, with the PDF&rsquo;s fingerprint.</p>'],
 ["Agreements","The User Agreement and testers",
       '<p>After the company signs, open it and press <b>Email the User Agreement Link</b>. A draft opens to the person who signed, asking them to share the link with everyone at the company taking part. <b>Copy the Link</b> copies it for anywhere else.</p>' +
       '<p>Each tester signs for themselves. They get a copy saying they will hear from the team within 3 business days with instructions and credentials, and Who Is Told gets an email to set them up.</p>' +
@@ -4815,7 +4890,7 @@ function find(ref){ return recs().filter(function(r){ return r.ref === ref; })[0
 function openPanel(ref){ openRef = ref; drawPanel(); $("rpane").classList.add("open"); $("rpane").setAttribute("aria-hidden", "false"); readText(ref); }
 function closePanel(){ if(openRef === undefined) return; openRef = undefined; $("rpane").classList.remove("open"); $("rpane").setAttribute("aria-hidden", "true"); }
 function readText(ref){
-  var r = cs.docs[ref], id = r && r.review && r.review.file; if(!id || texts[id]) return;
+  var r = cs.docs[ref], id = r && r.review && r.review.file; if(!id || texts[id] || r.review.pdf) return;
   texts[id] = {loading:true};
   call("GET", id).then(function(j){ var f = j && j.data; texts[id] = {html:(f && f.html) || "", data:(f && f.data) || "", name:(f && f.name) || ""}; drawPanel(); },
     function(){ texts[id] = {failed:true}; drawPanel(); });
@@ -4849,10 +4924,12 @@ function drawPanel(){
     : "";
   var info = kv([["Agreement", esc(r.agreement) + (r.version ? ", Version " + esc(r.version) : "")], ["Company", esc(r.company)],
     ["Signed for the company", esc(r.signer || "") + (r.signerEmail ? " &middot; " + esc(r.signerEmail) : "") + (r.companySignedAt ? " &middot; " + esc(when(r.companySignedAt)) : "")],
-    ["Reference", esc(r.ref)], ["Checked", r.review ? "Matches the text the company signed (" + esc(when(r.review.at)) + ")" : ""],
+    ["Reference", esc(r.ref)], ["Checked", r.review ? (r.review.pdf ? "Signed on a PDF and returned by email; recorded " + esc(when(r.review.at)) + ". There is no online text to check, so read their PDF." : "Matches the text the company signed (" + esc(when(r.review.at)) + ")") : ""],
     ["Earlier DocuSign", r.docusign ? "Sent Dec 7, 2026 and voided the same day; MISMO signs here instead." : ""]]);
   var id = r.review && r.review.file, t = id ? texts[id] : null;
-  var read = !id ? '<p class="muted">The agreement shows here once it has been checked.</p>'
+  var read = id && r.review.pdf ? '<p style="margin:0 0 10px">' + esc(r.company) + ' signed the agreement on a PDF. Open it to read it exactly as they signed it.</p><div class="pt-inline"><button class="btn sm" type="button" data-csopen="' + esc(id) + '">Open Their Signed PDF</button>' +
+      '<button class="btn sm ghost" type="button" data-csdl="' + esc(id) + '" data-csname="' + esc(r.review.fileName || "Signed agreement.pdf") + '">Download It</button></div>'
+    : !id ? '<p class="muted">The agreement shows here once it has been checked.</p>'
     : !t || t.loading ? '<p class="muted">Opening the agreement&hellip;</p>'
     : t.failed || !t.html ? '<p class="muted">The agreement could not be opened just now. Close this and open it again.</p>'
     : '<div class="ms-doc"><div>' + balanced(t.html) + '</div><div class="ms-sigs"><div><b>MISMO</b>' + (m ? '<span class="ms-typed">' + esc(m.name) + '</span><span>' + esc(m.name) + ', ' + esc(m.title || "") + '</span><span>' + esc(day(m.at)) + '</span>' : '<span class="muted">Your signature goes here</span>') +
@@ -4884,6 +4961,17 @@ function signRefs(refs){
     toast(saved === false ? "Already signed." : refs.length === 1 ? "Signed for MISMO. The company is emailed its fully signed copy within a few minutes." : refs.length + " signed for MISMO. Each company is emailed its fully signed copy within a few minutes.");
   }, failedSave);
 }
+/* their signed PDF, opened in a new tab (the tab opens on the click, so the browser lets it) */
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-csopen]"); if(!b) return;
+  var w = window.open("", "_blank");
+  call("GET", b.getAttribute("data-csopen")).then(function(j){
+    var f = j && j.data, m = String((f && f.data) || "").match(/^data:([^;,]+);base64,(.*)$/); if(!m) throw new Error("NO_FILE");
+    var bin = atob(m[2]), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([u], {type:"application/pdf"}));
+    if(w) w.location.href = url; else { var l = document.createElement("a"); l.href = url; l.download = (f && f.name) || "Signed agreement.pdf"; document.body.appendChild(l); l.click(); l.remove(); }
+  }).catch(function(){ if(w) w.close(); toast("Their signed PDF could not be opened just now. Try again in a minute.", true); });
+});
 document.addEventListener("click", function(e){
   var b = e.target.closest("[data-cso],[data-cssign],[data-cshold],[data-csback],[data-csall],[data-cspreview]"); if(!b) return;
   if(b.hasAttribute("data-cspreview")){ preview = !preview; render(); drawPanel(); return; }
