@@ -457,6 +457,34 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     noErrors(j.errs); await j.close();
   });
 
+  /* Signed on a PDF (Dec 10, 2026): recording it saves their PDF and a signature, and Brian reads their PDF in Sign for MISMO. */
+  await check('Record a signed PDF', async () => {
+    const now = Date.now(), iso = d => new Date(now - d * 86400000).toISOString();
+    const store = { feedback: { docs: {} }, progress: { docs: {} }, settings: { docs: {} }, helpdesk: { docs: {} }, mailin: { docs: {} },
+      partners: { docs: { 'partners/anza-pat': { company: 'Anza Mortgage Insurance', name: 'Pat Anza', title: 'CTO', email: 'pat@anza.example' } } },
+      signatures: { docs: { 'signatures/SIG-0009': { id: 'SIG-0009', kind: 'user', agreementTitle: 'MISMO Link AI User SaaS Agreement', organization: 'Other Co', signerName: 'X', signerEmail: 'x@other.example', typedSignature: 'X', submittedAt: iso(3) } } },
+      countersign: { docs: { 'SIG-0010': { ref: 'SIG-0010', company: 'Zeta Co', agreement: 'MISMO Link AI SaaS Subscriber Agreement', signer: 'Zed', companySignedAt: iso(2), status: 'ready', source: 'pdf', review: { file: 'sgfile00001', fileName: 'z.pdf', pdf: true, at: iso(1) } } } } };
+    const o = await open(opts({ email: 'jcritchley@mismo.org', store }));
+    const puts = []; o.page.on('request', r => { if (r.method() === 'PUT') puts.push({ url: r.url(), body: JSON.parse(r.postData() || '{}') }); });
+    await o.page.evaluate(() => window.__show('access')); await o.page.waitForTimeout(300);
+    await o.page.evaluate(() => document.querySelector('#app-access [data-co]').click()); await o.page.waitForTimeout(400);
+    await o.page.click('[data-recopen]'); await o.page.waitForTimeout(300);
+    await o.page.click('[data-recgo]'); await o.page.waitForTimeout(200);
+    expect(/Who signed it/.test(await o.page.textContent('#rec-msg')) && !puts.length, 'nothing saves until it is filled in');
+    await o.page.fill('#rec-name', 'Pat Anza'); await o.page.fill('#rec-title', 'CTO'); await o.page.fill('#rec-email', 'pat@anza.example');
+    await o.page.setInputFiles('#rec-file', { name: 'Anza signed.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 signed') });
+    await o.page.click('[data-recgo]'); await o.page.waitForTimeout(900);
+    const f = puts.find(p => /\/data\/sgfile00001/.test(p.url)), s = puts.find(p => /\/data\/signatures/.test(p.url));
+    expect(f && /^data:application\/pdf;base64,/.test(f.body.content.data), 'their PDF is saved as sgfile00001');
+    const d = s && s.body.content.docs['signatures/SIG-0010'];
+    expect(d && d.kind === 'subscriber' && d.via === 'pdf' && d.file === 'sgfile00001' && d.organization === 'Anza Mortgage Insurance' && d.signerEmail === 'pat@anza.example' && s.body.content.docs['signatures/SIG-0009'], 'the signature is added as the next number, the others kept');
+    /* Sign for MISMO: their PDF to open, no text */
+    await o.page.evaluate(() => window.__show('mismosign')); await o.page.waitForTimeout(300);
+    await o.page.evaluate(() => document.querySelector('#app-mismosign [data-cso="SIG-0010"]').click()); await o.page.waitForTimeout(400);
+    expect(await o.page.$('[data-csopen="sgfile00001"]') && /Signed on a PDF/.test(await o.page.textContent('#rp-body')), 'Brian opens their signed PDF');
+    noErrors(o.errs); await o.close();
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');
