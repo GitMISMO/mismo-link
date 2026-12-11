@@ -534,6 +534,27 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     noErrors(perr); await pg.close();
   });
 
+  /* Model Explorer (Dec 11, 2026): a non-member is on hold, not invoiced, until Jonathan decides; only he can */
+  await check('Model Explorer: non-members on hold until Jonathan decides', async () => {
+    const at = new Date().toISOString(), A = String.fromCharCode(64);
+    const app = (id, co, member) => ({ id, at, key: 'K'.repeat(32), company: co, name: 'Pat', email: 'pat' + A + 'example.com', member, users: [], log: [] });
+    const store = { feedback: { docs: {} }, progress: { docs: {} }, settings: { docs: {} }, helpdesk: { docs: {} }, mailin: { docs: {} }, partners: { docs: {} }, signatures: { docs: {} }, countersign: { docs: {} },
+      'model-explorer': { docs: { 'apps/MLME-00001': app('MLME-00001', 'Member Bank', 'Yes'), 'apps/MLME-00002': app('MLME-00002', 'Outside Co', 'No'), 'apps/MLME-00003': app('MLME-00003', 'Unsure Co', 'Not sure') } } };
+    for (const who of ['vrios' + A + 'mismo.org', 'jkearns' + A + 'mismo.org']) {
+      const o = await open(opts({ email: who, store }));
+      const puts = []; o.page.on('request', r => { if (r.method() === 'PUT') puts.push(JSON.parse(r.postData() || '{}')); });
+      await o.page.evaluate(() => window.__show('modelexplorer')); await o.page.waitForTimeout(300);
+      expect(/2\s*On Hold: Non-Members/.test(await o.page.textContent('#app-modelexplorer .tiles')), 'two non-members on hold (' + who + ')');
+      await o.page.evaluate(() => document.querySelector('[data-meo="MLME-00002"]').click()); await o.page.waitForTimeout(300);
+      expect(/On hold: not a MISMO member/.test(await o.page.textContent('#rp-body')) && !(await o.page.$('#me-io')), 'held: no invoice form (' + who + ')');
+      const boss = /^jkearns/.test(who), go = await o.page.$('[data-mego]');
+      expect(boss ? !!go : !go, boss ? 'Jonathan can decide' : 'only Jonathan can decide');
+      if (boss) { await go.click(); await o.page.waitForTimeout(500); const d = puts.length && puts[puts.length - 1].content.docs['apps/MLME-00002'].decision;
+        expect(d && d.go && d.email === 'jkearns' + A + 'mismo.org' && await o.page.$('#me-io'), 'Go Ahead and Invoice: saved, and it can be invoiced'); }
+      noErrors(o.errs); await o.close();
+    }
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');
