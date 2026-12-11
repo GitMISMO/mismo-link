@@ -498,6 +498,16 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
       expect(/A test announcement/.test(await o.page.textContent('#app-modelexplorer .me-ann')), 'the announcement box shows (' + who + ')');
       await o.page.evaluate(() => document.querySelector('[data-meo="MLME-00001"]').click()); await o.page.waitForTimeout(300);
       expect(await o.page.inputValue('#me-ol') === 'Example Lending Co.' && await o.page.$('#me-oa') && await o.page.$('#me-acn'), 'Order Form fields and access notes on the application');
+      /* the invoice drop box: a PDF is taken, anything else is turned away, and a .pdf that is not a PDF is never attached */
+      const drop = (txt, name, type) => o.page.evaluate(([t, nm, ty]) => { const dt = new DataTransfer(); dt.items.add(new File([t], nm, { type: ty }));
+        document.getElementById('me-drop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }, [txt, name, type]);
+      await drop('hello', 'notes.txt', 'text/plain');
+      expect(/isn't a PDF/.test(await o.page.textContent('#me-imsg')), 'the invoice box turns away a file that is not a PDF');
+      await drop('not a pdf', 'fake.pdf', 'application/pdf');
+      expect(/Ready to attach: fake\.pdf/.test(await o.page.textContent('#me-dn')), 'a dropped PDF shows ready to attach');
+      await o.page.fill('#me-io', '6290001'); await o.page.fill('#me-is', '2027-01-01'); await o.page.fill('#me-ie', '2027-12-31'); await o.page.fill('#me-oa', '1 Main St, Austin, TX');
+      await o.page.evaluate(() => document.querySelector('[data-meinvgo]').click()); await o.page.waitForTimeout(400);
+      expect(/isn't a readable PDF/.test(await o.page.textContent('#me-imsg')) && !puts.some(p => /mefile/.test(p.url)), 'a file named .pdf that is not a PDF is never attached');
       await o.page.evaluate(() => document.querySelector('[data-meann]').click()); await o.page.waitForTimeout(300);
       const boss = /^jcritchley/.test(who), ask = await o.page.$('[data-meannask]');
       expect(boss ? !!ask : !ask, boss ? 'Jonna can approve sending' : 'only Jonna can approve sending');
