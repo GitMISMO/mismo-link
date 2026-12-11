@@ -2690,6 +2690,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<p>Each company has its own portal at <b>resources.mismo.org/mismo-link/portal/</b>, opened with the private link in their email. It shows their reference, the invoice details with <b>Download Invoice</b>, who will have access, where they are in the steps, and MISMO&rsquo;s <b>MISMO Link Master Subscription Agreement</b> followed by the <b>Order Form</b>, signed together.</p>' +
 '<p>The Order Form is filled in for them: the legal name, address, billing contact, account administrator and MISMO account ID from the Order Form part of <b>Attach the Invoice</b>, Model Explorer ticked, the annual fee from the invoice, and New subscription. They can sign once the invoice is attached. Once they have signed, the Order Form stays as they signed it.</p>' +
 '<p>To sign, they read the agreement and Order Form to the end, then give their name, title and work email, type their name as their signature, and tick that they agree and can sign for the company. What is recorded: who signed, their title and email, the typed signature, the date and time, the agreement and its version, a fingerprint of the text they saw, and the address they signed from. A second signature never replaces the first.</p>' +
+'<p><b>Preview the Portal</b>, at the top of the Model Explorer page, opens the portal as a company sees it, with made-up details; nothing in the preview is saved or sent, and downloading and signing are switched off.</p>' +
 '<p><b>Copy Portal Link</b> copies the link for anywhere else; share it only with that company. <b>Send the Portal Link Again</b> emails it again. Archiving an application closes its portal.</p>' +
 '<p>The agreement text is MISMO&rsquo;s final Master Subscription Agreement (Version 1.0, updated 12/10/2026) and Order Form, in since Dec 10, 2026. Brian signs for MISMO in <b>Sign for MISMO</b>, and the company is emailed the fully signed PDF, with both filled in and both parties&rsquo; signatures.</p>'],
 ["Model Explorer","Sending an announcement",
@@ -4390,6 +4391,7 @@ function render(){
   var el = $("app-modelexplorer"); if(!el) return;
   var s = settings();
   var tools = '<a class="btn ghost" href="model-explorer/" target="_blank" rel="noopener">Open the Application Form</a>' +
+    '<a class="btn ghost" href="portal/#preview" target="_blank" rel="noopener">Preview the Portal</a>' +
     '<button class="btn ghost" type="button" data-mecopyform>Copy the Form Link</button>';
   var head = '<div class="phead"><div><div class="eyebrow">MISMO Link Model Explorer</div><h1>Model Explorer Subscriptions</h1>' +
     '<div class="sub">Everyone who uses Model Explorer today applies to keep their access: ' + esc(money0(s.price)) + ' a month, billed annually (' + esc(money0(s.price * 12)) + '). Attach each company&rsquo;s Aptify invoice, send their portal link, and set up access once they have signed and paid.</div></div>' +
