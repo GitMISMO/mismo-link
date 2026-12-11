@@ -745,6 +745,20 @@ board with cards you drag between statuses; the ticket panel timeline.
 .me-lw{flex:0 0 150px;color:var(--ink-3);font-size:12px}
 @media(max-width:600px){.me-le{flex-direction:column;gap:0}.me-lw{flex:none}}
 .kv dd code{font-family:var(--mono);font-size:12px}
+.me-ann{margin:0 0 16px;border-left:3px solid var(--sky)}
+.me-ann-in{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding:14px 18px}
+.me-ann-w{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.me-ann-w b{font-size:15px;color:var(--ink)}
+.me-ann-w span{font-size:13px;color:var(--ink-2)}
+.me-ann-b{display:flex;gap:8px;flex-wrap:wrap}
+.me-fs{border:1px solid var(--border);border-radius:7px;padding:12px 14px 14px;margin:12px 0 0;background:var(--surface-2)}
+.me-fs>.me-tk{margin-bottom:8px}
+.me-ta{width:100%;min-height:96px;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink);resize:vertical;box-sizing:border-box}
+.me-pp{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--rule);font-size:13px}
+.me-pp:last-child{border-bottom:0}
+.me-pp .w{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.me-pp .w span{color:var(--ink-2)}
+.me-pps{border:1px solid var(--border);border-radius:7px;max-height:420px;overflow:auto}
 /* ---------- Sign for MISMO ---------- */
 .ms-n{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:5px;background:var(--surface-3);color:var(--ink-2);font-size:12px;font-weight:700;text-align:center;vertical-align:2px}
 .ms-lede{margin:0;padding:10px 16px 12px;font-size:13.5px;color:var(--ink-2);border-bottom:1px solid var(--rule)}
@@ -2611,7 +2625,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<p><b>1. Ready.</b> Within the hour of a company signing the Subscriber Agreement, it is checked against the text the company saw (the fingerprint taken when they signed) and appears under <b>Sign for MISMO</b>. Brian is emailed from link@mismo.org, with Jonna and Kellie copied, only when something is waiting on him; the email has a <b>Sign in MISMO Link HQ</b> button.</p>' +
 '<p><b>2. Brian signs.</b> He opens each one, reads it in full and presses <b>Sign for MISMO</b> (or <b>Sign All</b>). His MISMO sign-in is his signature, so there is no name to type. Only Brian sees those buttons. If something is not right he presses <b>Hold This One</b> with a reason, and Jonna is emailed; once it is sorted out, open it and press <b>Put Back for Brian</b> and he is emailed again.</p>' +
 '<p><b>3. Fully signed.</b> Within a few minutes the fully signed PDF (both signatures and a page recording them) is made and emailed to the company&rsquo;s signer as an attachment, with Jonna and Kellie copied. Download it from Sign for MISMO, or from the signature in <b>Who Has Signed</b>, which shows <b>For MISMO&rsquo;s Signature</b>, <b>With Brian</b>, <b>Held by Brian</b> or <b>Fully Signed</b>.</p>' +
-'<p>Anyone else can press <b>See What Brian Sees</b> to look at his screen; the buttons do nothing for them. The Model Explorer Subscription Agreement works the same way once its final text is in. It is all done by the GitHub workflow <b>Countersign</b> in GitMISMO/mismo-link-data, with the emails sent by the Power Automate flow <b>MISMO Link - Send Emails</b>. (For one hour on Dec 7, 2026 the first two went by DocuSign; those envelopes were voided.)</p>'],
+'<p>Anyone else can press <b>See What Brian Sees</b> to look at his screen; the buttons do nothing for them. The Model Explorer Master Subscription Agreement and Order Form, signed in a company&rsquo;s portal, works the same way. It is all done by the GitHub workflow <b>Countersign</b> in GitMISMO/mismo-link-data, with the emails sent by the Power Automate flow <b>MISMO Link - Send Emails</b>. (For one hour on Dec 7, 2026 the first two went by DocuSign; those envelopes were voided.)</p>'],
 ["Agreements","Signed on a PDF instead of online",
 '<p>Sometimes a company signs the Subscriber Agreement (or a tester the User Agreement) as a PDF and emails it back instead of signing on the signing page. Open the company in <b>Testers and Access</b>, press <b>Record a Signed Agreement</b>, choose the agreement, fill in who signed, their title, work email and the date, attach their signed PDF (up to 500 KB) and press <b>Record It</b>.</p>' +
 '<p>The company then counts as signed everywhere (the kick-off call is due 3 business days later), and Who Has Signed shows it with a <b>Signed PDF</b> tag and their PDF to download. A Subscriber Agreement goes to Brian Vieaux in <b>Sign for MISMO</b> within the hour, like any other; he opens their PDF to read it. Once he signs, the company is emailed the fully signed copy: MISMO&rsquo;s cover page, their signed PDF exactly as they sent it, MISMO&rsquo;s signature and the Certificate of Execution, with the PDF&rsquo;s fingerprint.</p>'],
@@ -2660,26 +2674,36 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 ["Model Explorer","Model Explorer subscriptions, step by step",
 '<p class="lead">MISMO Link Model Explorer is becoming a paid subscription: $400 a month, billed annually, with deals possible. Everyone who uses it today (members, for free) applies to keep their access.</p>' +
 '<ol><li><b>They apply</b> on the public form, <b>resources.mismo.org/mismo-link/model-explorer/</b>: company, name, email, whether they are a MISMO member, whether they used or beta tested Model Explorer before, who from the company needs access, and that they understand they will be sent a portal with their annual fee invoice and user agreement. They get a reference number (MLME-00001 and so on) on screen.</li>' +
-'<li><b>The invoicing team is emailed</b> (Vanessa, with Jonna and Kellie copied) and the application appears under <b>To Invoice</b>.</li>' +
-'<li><b>Create the invoice in Aptify</b>, then open the application and attach it.</li>' +
+'<li><b>The invoicing team is emailed</b> (Vanessa, with Kellie, Jonathan and Amy copied) and the application appears under <b>To Invoice</b>.</li>' +
+'<li><b>Create the invoice in Aptify</b>, then open the application and attach it, confirming the Order Form details (the address and account ID from Aptify).</li>' +
 '<li><b>Press Send Portal Link.</b> The applicant gets an email from link@mismo.org with a link to their own portal.</li>' +
-'<li><b>In the portal they download the invoice and sign the agreement.</b> The signature shows here straight away.</li>' +
+'<li><b>In the portal they download the invoice and sign the Master Subscription Agreement and Order Form.</b> The signature shows here straight away.</li>' +
 '<li><b>They pay the invoice.</b> When MISMO Money sees the Aptify order paid, it shows here on its own.</li>' +
 '<li><b>Signed and paid:</b> Kellie is emailed to set up their access to the paid Model Explorer, and presses <b>Mark Access Set Up</b> when done. The company moves to <b>Active</b>.</li></ol>' +
 '<p>The figure boxes at the top count each step and show only those applications when pressed. Open an application to see every step across the top, with a tick on the ones done.</p>'],
 ["Model Explorer","Attaching the invoice",
 '<p>Open the application and fill in the <b>Invoice</b> section: the Aptify order number, the invoice number if it differs, the amount, the term and the date it was issued, then choose the invoice PDF (up to 700 KB) and press <b>Attach the Invoice</b>.</p>' +
+'<p>Below it, confirm the <b>Order Form</b> the company signs: the organization&rsquo;s legal name, its address and MISMO account ID (both from Aptify), and the billing contact and account administrator (the applicant to start with). The company sees these filled in on the Order Form in its portal.</p>' +
 '<p>The amount starts at 12 months of the price under Who Is Told ($4,800 at $400 a month). For a deal, change the amount and say what the deal is; the application shows a <b>Deal</b> tag. Choosing the start of the term fills in the end, a year later.</p>' +
 '<p>The order number matters: it is how the payment is matched in MISMO Money. <b>Replace the Invoice</b> attaches a new one; the old one is kept on the record, never deleted.</p>'],
 ["Model Explorer","The portal and the agreement",
-'<p>Each company has its own portal at <b>resources.mismo.org/mismo-link/portal/</b>, opened with the private link in their email. It shows their reference, the invoice details with <b>Download Invoice</b>, who will have access, where they are in the steps, and the subscription agreement to sign.</p>' +
-'<p>To sign, they read the agreement to the end, then give their name, title and work email, type their name as their signature, and tick that they agree and can sign for the company. What is recorded: who signed, their title and email, the typed signature, the date and time, the agreement and its version, a fingerprint of the text they saw, and the address they signed from. A second signature never replaces the first.</p>' +
+'<p>Each company has its own portal at <b>resources.mismo.org/mismo-link/portal/</b>, opened with the private link in their email. It shows their reference, the invoice details with <b>Download Invoice</b>, who will have access, where they are in the steps, and MISMO&rsquo;s <b>MISMO Link Master Subscription Agreement</b> followed by the <b>Order Form</b>, signed together.</p>' +
+'<p>The Order Form is filled in for them: the legal name, address, billing contact, account administrator and MISMO account ID from the Order Form part of <b>Attach the Invoice</b>, Model Explorer ticked, the annual fee from the invoice, and New subscription. They can sign once the invoice is attached. Once they have signed, the Order Form stays as they signed it.</p>' +
+'<p>To sign, they read the agreement and Order Form to the end, then give their name, title and work email, type their name as their signature, and tick that they agree and can sign for the company. What is recorded: who signed, their title and email, the typed signature, the date and time, the agreement and its version, a fingerprint of the text they saw, and the address they signed from. A second signature never replaces the first.</p>' +
 '<p><b>Copy Portal Link</b> copies the link for anywhere else; share it only with that company. <b>Send the Portal Link Again</b> emails it again. Archiving an application closes its portal.</p>' +
-'<p>The agreement in the portal is a placeholder until MISMO&rsquo;s final agreement is ready, and the portal says so; signing opens once the final text is in.</p>'],
+'<p>The agreement text is MISMO&rsquo;s final Master Subscription Agreement (Version 1.0, updated 12/10/2026) and Order Form, in since Dec 10, 2026. Brian signs for MISMO in <b>Sign for MISMO</b>, and the company is emailed the fully signed PDF, with both filled in and both parties&rsquo; signatures.</p>'],
+["Model Explorer","Sending an announcement",
+'<p class="lead">An announcement goes from link@mismo.org to a list of people, one email each, only once Jonna approves it.</p>' +
+'<ol><li>On the Model Explorer page, the <b>Announcement</b> box at the top shows the email and where it stands. <b>Preview the Email</b> opens exactly what is sent.</li>' +
+'<li><b>Open the Announcement</b>, paste the list into <b>Add People</b> (straight from Excel or Outlook: one person a line, with their email, and their name and company if you have them) and press <b>Add to the List</b>.</li>' +
+'<li><b>Send Me a Test</b> sends it to you, marked [Test], within a minute or two.</li>' +
+'<li>Jonna presses <b>Approve and Send</b>, then <b>Yes</b>. Everyone on the list is emailed separately, a few seconds apart, so nobody sees anyone else&rsquo;s address. Each person shows Sent with the time as it goes.</li>' +
+'<li><b>Pause Sending</b> stops it between emails; Jonna can <b>Resume</b>. Anyone added after the approval waits for Jonna to approve them too. Anyone whose email did not go shows Did Not Send, with <b>Try Again</b>.</li></ol>' +
+'<p>It is sent by the GitHub workflow <b>Announcements</b> in GitMISMO/mismo-link-data (.github/scripts/announce.mjs), through the Power Automate flow <b>MISMO Link - Send Emails</b>. The list and what was sent are kept in data/announce.</p>'],
 ["Model Explorer","Payment and setting up access",
 '<p>Payment comes from MISMO Money: when the Aptify order on the invoice is paid in full, the application shows <b>Paid</b> with the date, on its own, within a few minutes of MISMO Money&rsquo;s next update. A deal counts as paid once the deal amount is in. A credit memo does not count as paid: only money received does, so an invoice settled by a credit memo needs <b>Mark Paid by Hand</b> if it should count.</p>' +
 '<p>For a payment MISMO Money cannot see, press <b>Mark Paid by Hand</b>, give the date and a note, and press <b>Mark Paid</b>. <b>Not Paid</b> takes a hand mark off.</p>' +
-'<p>Once an application is both signed and paid, it moves to <b>Ready to Set Up</b> and Kellie is emailed with everyone to set up. Press <b>Mark Access Set Up</b> when they have access; the company moves to <b>Active</b>.</p>'],
+'<p>Once an application is both signed and paid, it moves to <b>Ready to Set Up</b> and Kellie is emailed with everyone to set up. Under <b>Access</b>, Kellie keeps her notes on setting up access (Save Access Notes) and presses <b>Mark Access Set Up</b> when they have access; the company moves to <b>Active</b>. The notes show on the application&rsquo;s line in the list.</p>'],
 ["Model Explorer","Who is told, and the emails",
 '<p>Three emails go out on their own, from link@mismo.org, each one once:</p>' +
 '<ul><li><b>A new application</b>: to the invoicing team, with everything they applied for.</li>' +
@@ -4226,7 +4250,7 @@ var PORTAL = "https://resources.mismo.org/mismo-link/portal/#k=";
 var MAXPDF = 700 * 1024, DAY = 86400000;
 var DEFAULTS = {
   price: 400,
-  newApps: {to: [{name: "Vanessa Rios", email: "vrios@mismo.org"}], cc: [{name: "Jonna Critchley", email: "jcritchley@mismo.org"}, {name: "Kellie Stoll", email: "kstoll@mismo.org"}]},
+  newApps: {to: [{name: "Vanessa Rios", email: "vrios@mismo.org"}], cc: [{name: "Kellie Stoll", email: "kstoll@mismo.org"}, {name: "Jonathan Kearns", email: "jkearns@mismo.org"}, {name: "Amy Moses", email: "amoses@mismo.org"}]},
   ready: {to: [{name: "Kellie Stoll", email: "kstoll@mismo.org"}], cc: []}
 };
 var STAGE = {
@@ -4401,7 +4425,7 @@ function render(){
     '<div class="pt-seg" role="group" aria-label="Show">' + segs.map(function(g){
       return '<button type="button" data-mef="' + g[0] + '" aria-pressed="' + (filter === g[0]) + '">' + esc(g[1]) + ' (' + n[g[0]] + ')</button>';
     }).join("") + '</div></div>';
-  el.innerHTML = head + band + bar + '<div class="card"><div class="rows" id="me-rows"></div></div>' +
+  el.innerHTML = head + annCard() + band + bar + '<div class="card"><div class="rows" id="me-rows"></div></div>' +
     '<div class="grid2">' + toldCard(s) + howCard() + '</div>' +
     '<p class="foot">Records: mismo-link-data, data/model-explorer (invoice PDFs in data/mefile). Payments: MISMO Money, data/mismo-money-paid. Emails: the &ldquo;Model Explorer subscriptions&rdquo; workflow in mismo-link-data, sent from ' + LINK + '. Nothing is sent from this page.</p>';
   var qi = $("me-q"); qi.value = q;
@@ -4423,7 +4447,8 @@ function paint(){
   }
   box.innerHTML = list.map(function(a){
     var s = stage(a), us = (a.users || []).length;
-    var sub = esc(a.name || "") + (a.email ? " &middot; " + esc(a.email) : "") + " &middot; " + persons(us);
+    var sub = esc(a.name || "") + (a.email ? " &middot; " + esc(a.email) : "") + " &middot; " + persons(us) +
+      (a.access && a.access.notes ? " &middot; Access: " + esc(a.access.notes.length > 70 ? a.access.notes.slice(0, 70) + "…" : a.access.notes) : "");
     var marks = s === "waiting" ? '<span class="chip ' + (a.signed ? "ok" : "wait") + '">' + (a.signed ? "Signed" : "Not Signed") + '</span><span class="chip ' + (a.paid ? "ok" : "wait") + '">' + (a.paid ? "Paid" : "Not Paid") + '</span>' : "";
     return '<button type="button" class="row" data-meo="' + esc(a.id) + '"><span class="rw"><b>' + esc(a.company || "Company not given") + '</b><span>' + sub + '</span></span>' +
       '<span class="rf">' + (s !== "archived" ? '<span class="trk" style="--tc:' + STAGE[s].c + '">' + ORDER.map(function(x, k){ return '<i' + (k <= ORDER.indexOf(s) ? ' class="on"' : "") + '></i>'; }).join("") + '</span>' : "") + memberChip(a) + chip(a) + marks + '</span><span class="rd">' + esc(a.id) + ' &middot; ' + esc(day(a.at)) + '</span></button>';
@@ -4448,10 +4473,159 @@ function howCard(){
   return '<div class="card"><div class="ch"><h2>Step by Step</h2></div><div class="cb"><ol class="me-steps">' +
     '<li><b>An application comes in</b> from the form. The invoicing team is emailed.</li>' +
     '<li><b>Create the invoice in Aptify</b>, then open the application and attach it: the Aptify order number, the amount (any deal), the term and the PDF.</li>' +
-    '<li><b>Press Send Portal Link.</b> The applicant is emailed their own portal, with the invoice and the agreement.</li>' +
+    '<li><b>Press Send Portal Link.</b> The applicant is emailed their own portal, with the invoice, and the Master Subscription Agreement and Order Form to sign.</li>' +
     '<li><b>They sign in the portal and pay the invoice.</b> The signature shows here at once; the payment when MISMO Money sees the order paid.</li>' +
-    '<li><b>Signed and paid:</b> Kellie is emailed to set up access, then presses <b>Mark Access Set Up</b>.</li></ol></div></div>';
+    '<li><b>Signed and paid:</b> Kellie is emailed to set up access, keeps her notes under Access, then presses <b>Mark Access Set Up</b>.</li></ol></div></div>';
 }
+
+
+/* ---------- Announcements (data/announce): one email to each person on a list, from link@mismo.org ----------
+   The email itself is kept on the record (html), so Preview shows exactly what goes out. The "Announcements"
+   workflow in mismo-link-data (.github/scripts/announce.mjs) sends a test to whoever presses Send Me a Test, and
+   the email to each person Jonna approves, one at a time, a few seconds apart; people added after an approval wait
+   for the next one. Only Jonna can approve (the workflow checks the approver too). Nothing is sent from this page. */
+var ANN = "announce", ANNID = "__announce", APPROVERS = ["jcritchley@mismo.org", "jcritchley@mba.org"];
+var ann = {docs:{}, sha:null};
+function myEmail(){ try{ var s = window.ResourcesSession && ResourcesSession.current(); return lc(s && s.email); }catch(e){ return ""; } }
+function canApprove(){ return APPROVERS.indexOf(myEmail()) >= 0; }
+function campKey(){ return Object.keys(ann.docs).filter(function(k){ return k.indexOf("campaigns/") === 0 && ann.docs[k] && ann.docs[k].html; }).sort()[0]; }
+function approvedList(c){ return ((c.approved && c.approved.list) || []).map(lc); }
+function recState(c, r){
+  var e = lc(r.email);
+  if((c.sent || {})[e]) return {k:"sent", t:"Sent " + when(c.sent[e]), cls:"ok"};
+  if((c.failed || {})[e]) return {k:"failed", t:"Did Not Send", cls:"bad"};
+  if(approvedList(c).indexOf(e) >= 0) return {k:"queued", t:c.paused ? "Paused" : "Sending", cls:"review"};
+  return {k:"waiting", t:"Waiting for Approval", cls:"wait"};
+}
+function annState(c){
+  var n = {all:0, sent:0, failed:0, queued:0, waiting:0};
+  (c.recipients || []).forEach(function(r){ n.all++; n[recState(c, r).k]++; });
+  return n;
+}
+function saveAnn(change, tries){
+  tries = tries || 0;
+  var next = JSON.parse(JSON.stringify(ann.docs)), k = campKey();
+  change(next[k], next);
+  return call("PUT", ANN, {content:{docs:next}, sha:ann.sha}, {save:true}).then(function(j){
+    ann.docs = next; ann.sha = (j && j.sha) || ann.sha; render(); if(openId === ANNID) drawPanel();
+  }, function(e){
+    if(e.status === 409 && tries < 3) return readDocs(ANN).then(function(f){ ann = f; return saveAnn(change, tries + 1); });
+    throw e;
+  });
+}
+function annLog(c, text){ c.log = (c.log || []).concat([{at:nowIso(), by:who(), text:text}]); }
+function annStatus(c){
+  var n = annState(c);
+  if(n.queued) return (c.paused ? "Paused: " : "Sending now: ") + n.sent + " of " + (n.sent + n.queued) + " sent";
+  if(c.doneAt && !n.waiting) return "Sent to " + persons(n.sent) + " " + day(c.doneAt) + (n.failed ? " · " + n.failed + " did not send" : "");
+  if(!n.all) return "Nobody on the list yet: add people, send yourself a test, then Jonna approves";
+  return persons(n.all) + " on the list" + (n.sent ? " · " + n.sent + " sent" : "") + (n.waiting ? " · " + n.waiting + " waiting for Jonna’s approval" : "");
+}
+function annCard(){
+  var k = campKey(); if(!k) return "";
+  var c = ann.docs[k];
+  return '<div class="card me-ann"><div class="me-ann-in"><div class="me-ann-w"><div class="me-tk">Announcement from ' + LINK + '</div><b>' + esc(c.subject) + '</b><span>' + esc(annStatus(c)) + '</span></div>' +
+    '<div class="me-ann-b"><button class="btn ghost" type="button" data-meannprev>Preview the Email</button><button class="btn" type="button" data-meann>Open the Announcement</button></div></div></div>';
+}
+function previewAnn(){
+  var k = campKey(), c = k && ann.docs[k]; if(!c) return;
+  var w = window.open(URL.createObjectURL(new Blob([c.html], {type:"text/html"})), "_blank", "noopener");
+  if(!w) toast("Your browser blocked the preview window. Allow pop-ups for this page and press Preview again.", true);
+}
+function parsePeople(text){
+  var out = [], skipped = 0;
+  String(text || "").split(/\r?\n/).forEach(function(line){
+    if(!line.trim()) return;
+    var m = line.match(/[^\s<>"',;:()\[\]]+@[^\s<>"',;:()\[\]]+\.[A-Za-z]{2,}/); if(!m){ skipped++; return; }
+    var rest = line.replace(m[0], ""), q = rest.match(/"([^"]+)"/); if(q) rest = rest.replace(q[0], ""); /* Outlook: "Last, First" <email> */
+    var cells = rest.replace(/[<>()"\[\]]|mailto:/g, " ").split(/\t|,|;/).map(function(x){ return x.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    out.push({name:q ? q[1].trim() : cells.shift() || "", email:lc(m[0]), company:cells[0] || ""});
+  });
+  return {people:out, skipped:skipped};
+}
+function drawAnnounce(){
+  var k = campKey(), c = k && ann.docs[k]; if(!c){ closePanel(); return; }
+  var n = annState(c), boss = canApprove(), edit = canEdit, mine = myEmail(), rs = c.recipients || [];
+  $("rp-eye").textContent = "Announcement · From " + LINK;
+  $("rp-title").textContent = c.subject;
+  var foot = $("rp-foot"); if(foot){ foot.hidden = true; foot.innerHTML = ""; }
+  var steps = [["People Added", n.all > 0], ["Test Sent", !!(c.test && c.test.sentAt)], ["Approved", approvedList(c).length > 0], ["Sent", n.sent > 0 && !n.queued && !n.waiting]];
+  var track = '<div class="me-track">' + steps.map(function(t){ return '<span class="' + (t[1] ? "on" : "") + '"><i></i>' + esc(t[0]) + '</span>'; }).join("") + '</div>';
+  var acts = '<div class="hd-acts me-acts"><button class="btn ghost" type="button" data-meannprev>Preview the Email</button>' +
+    (edit && mine ? '<button class="btn ghost" type="button" data-meanntest>Send Me a Test</button>' : "") +
+    (edit && boss && n.waiting && !c.paused ? '<button class="btn" type="button" data-meannask>Approve and Send to ' + esc(persons(n.waiting)) + '</button>' : "") +
+    (edit && n.queued && !c.paused ? '<button class="btn ghost" type="button" data-meannpause>Pause Sending</button>' : "") +
+    (edit && boss && c.paused ? '<button class="btn" type="button" data-meannresume>Resume Sending</button>' : "") + '</div>';
+  var ask = form === "annask" && boss ? '<div class="ms-decide"><p style="margin:0 0 10px"><b>Send &ldquo;' + esc(c.subject) + '&rdquo; from ' + LINK + ' to ' + esc(persons(n.waiting)) + '?</b> Each person gets their own email, so nobody sees anyone else&rsquo;s address. Sending starts within a minute, a few seconds apart, and an email can&rsquo;t be taken back once it has gone.</p>' +
+    '<div class="pt-inline"><button class="btn" type="button" data-meanngo>Yes, Send to ' + esc(persons(n.waiting)) + '</button><button class="btn ghost" type="button" data-mex>Not Yet</button></div></div>' : "";
+  var who2 = !boss && n.waiting ? '<p class="muted" style="margin:0 0 12px">Only Jonna can approve sending. Add people and send yourself a test here; Jonna presses Approve and Send.</p>' : "";
+  var t = c.test, tline = !t ? "Not sent yet" : t.error ? "The test did not send (" + t.error + "). Press Send Me a Test again." : t.sentAt && t.sentAt >= t.requestedAt ? "Emailed to " + t.sentTo + " " + when(t.sentAt) : "Sending to " + ((t.to && t.to[0] && t.to[0].email) || "you") + " (asked " + when(t.requestedAt) + "). It arrives within a minute or two.";
+  var about = kv([["Subject", esc(c.subject)], ["From", esc(LINK)], ["How", "One email to each person; nobody sees anyone else&rsquo;s address"], ["Test", esc(tline)],
+    ["Status", esc(annStatus(c))], ["Approved", c.approved ? esc((c.approved.by || "") + " " + when(c.approved.at)) : ""]]);
+  var add = edit ? '<p class="muted" style="margin:0 0 8px">Paste from Excel or Outlook, one person a line: their email, and their name and company if you have them (in that order around the email). A header row and lines without an email are skipped; anyone already on the list is left as is.</p>' +
+    '<textarea class="me-ta" id="me-ap" placeholder="Pat Example	pat@example.com	Example Lending Co."></textarea><div class="msg me-msg" id="me-amsg" hidden></div>' +
+    '<div class="pt-inline"><button class="btn sm" type="button" data-meannadd>Add to the List</button></div>' : '<p class="muted">Sign in with an account that can change MISMO Link to add people.</p>';
+  var people = rs.length ? '<div class="me-pps">' + rs.map(function(r, i){
+      var st = recState(c, r), f = (c.failed || {})[lc(r.email)];
+      return '<div class="me-pp"><span class="w"><b>' + esc(r.name || r.email) + '</b>' + (r.name ? ' <span>' + esc(r.email) + '</span>' : "") + (r.company ? ' <span>&middot; ' + esc(r.company) + '</span>' : "") + '</span>' +
+        '<span class="chip ' + st.cls + '"' + (f ? ' title="' + esc(f.error || "") + '"' : "") + '>' + esc(st.t) + '</span>' +
+        (edit && boss && st.k === "failed" ? '<button class="linkbtn" type="button" data-meannretry="' + i + '">Try Again</button>' : "") +
+        (edit && st.k !== "sent" ? '<button class="linkbtn" type="button" data-meannrm="' + i + '">Remove</button>' : "") + '</div>';
+    }).join("") + '</div><div class="pt-inline"><button class="btn sm ghost" type="button" data-meanncopy>Copy Their Emails</button></div>' : '<p class="muted">Nobody yet.</p>';
+  var log = (c.log || []).slice().reverse();
+  var history = '<div class="me-log">' + (log.length ? log.map(function(l){ return '<div class="me-le"><span class="me-lw">' + esc(when(l.at)) + '</span><span><b>' + esc(l.by || "") + '</b> ' + esc(l.text || "") + '</span></div>'; }).join("") : '<p class="muted" style="margin:8px 12px">Nothing yet.</p>') + '</div>';
+  $("rp-body").innerHTML = track + acts + ask + who2 + sect("The Email", about) + sect("Add People", add) + sect("Who It Goes To (" + rs.length + ")", people) + sect("History", history);
+}
+function annClick(b){
+  var k = campKey(), c = k && ann.docs[k]; if(!c) return;
+  if(b.hasAttribute("data-meannprev")){ previewAnn(); return; }
+  if(b.hasAttribute("data-meann")){ openPanel(ANNID); return; }
+  if(b.hasAttribute("data-meanncopy")){ copy((c.recipients || []).map(function(r){ return r.email; }).join("; "), "Emails copied."); return; }
+  if(b.hasAttribute("data-meanntest")){
+    var mine = myEmail(); if(!okEmail(mine)){ toast("Sign in again so the test knows where to go.", true); return; }
+    saveAnn(function(x){ x.test = {requestedAt:nowIso(), by:who(), to:[{name:who(), email:mine}]}; annLog(x, "Asked for a test to " + mine + "."); })
+      .then(function(){ toast("Test on its way to " + mine + ". It arrives within a minute or two."); }, failedSave); return;
+  }
+  if(b.hasAttribute("data-meannadd")){
+    var m = $("me-amsg"), got = parsePeople($("me-ap").value), have = {};
+    (c.recipients || []).forEach(function(r){ have[lc(r.email)] = 1; });
+    var fresh = got.people.filter(function(p){ if(have[p.email]) return false; have[p.email] = 1; return true; });
+    if(!fresh.length){ m.textContent = got.people.length ? "Everyone pasted is already on the list." : "No email addresses found in what was pasted."; m.hidden = false; return; }
+    var at = nowIso(), by = who();
+    saveAnn(function(x){ x.recipients = (x.recipients || []).concat(fresh.map(function(p){ return {name:p.name, email:p.email, company:p.company, addedAt:at, addedBy:by}; }));
+      annLog(x, "Added " + persons(fresh.length) + " to the list" + (got.skipped ? " (" + got.skipped + " line" + (got.skipped === 1 ? "" : "s") + " without an email skipped)" : "") + "."); })
+      .then(function(){ toast("Added " + persons(fresh.length) + ". Nothing is sent until Jonna approves."); }, failedSave); return;
+  }
+  if(b.hasAttribute("data-meannrm")){
+    var r = (c.recipients || [])[+b.getAttribute("data-meannrm")]; if(!r || (c.sent || {})[lc(r.email)]) return;
+    var e = lc(r.email);
+    saveAnn(function(x){ x.recipients = (x.recipients || []).filter(function(y){ return lc(y.email) !== e; });
+      if(x.approved && x.approved.list) x.approved.list = x.approved.list.filter(function(y){ return lc(y) !== e; });
+      if(x.failed) delete x.failed[e]; annLog(x, "Took " + e + " off the list."); }).catch(failedSave); return;
+  }
+  if(!canApprove()) return;
+  if(b.hasAttribute("data-meannask")){ form = "annask"; drawPanel(); return; }
+  if(b.hasAttribute("data-meanngo")){
+    var n = annState(c).waiting; if(!n) return;
+    saveAnn(function(x){
+      var list = approvedList(x), add = (x.recipients || []).map(function(y){ return lc(y.email); }).filter(function(y){ return list.indexOf(y) < 0 && !(x.sent || {})[y]; });
+      x.approved = {at:nowIso(), by:who(), email:myEmail(), list:list.concat(add)}; delete x.paused; delete x.doneAt;
+      annLog(x, "Approved sending to " + persons(add.length) + ".");
+    }).then(function(){ form = ""; drawPanel(); toast("Approved. Sending starts within a minute, a few seconds apart."); }, failedSave); return;
+  }
+  if(b.hasAttribute("data-meannpause")){ saveAnn(function(x){ x.paused = {at:nowIso(), by:who()}; annLog(x, "Paused sending."); }).then(function(){ toast("Paused. Nobody else is emailed until Resume."); }, failedSave); return; }
+  if(b.hasAttribute("data-meannresume")){ saveAnn(function(x){ delete x.paused; annLog(x, "Resumed sending."); }).then(function(){ toast("Resumed."); }, failedSave); return; }
+  if(b.hasAttribute("data-meannretry")){
+    var rr = (c.recipients || [])[+b.getAttribute("data-meannretry")]; if(!rr) return;
+    saveAnn(function(x){ if(x.failed) delete x.failed[lc(rr.email)]; annLog(x, "Trying " + lc(rr.email) + " again."); }).catch(failedSave); return;
+  }
+}
+/* while the announcement is open, its sending progress is re-read every 15 seconds (not while someone is typing in it) */
+setInterval(function(){
+  if(openId !== ANNID || document.hidden || busy || (window.MLRelay && MLRelay.paused && MLRelay.paused())) return;
+  var a = document.activeElement; if(a && a.id === "me-ap" && a.value) return;
+  readDocs(ANN, {background:true}).then(function(f){ if(f.sha && f.sha !== ann.sha){ ann = f; render(); if(openId === ANNID) drawPanel(); } }).catch(function(){});
+}, 15000);
 
 /* ---------- the panel ---------- */
 function openPanel(id){ openId = id; form = ""; drawPanel(); $("rpane").classList.add("open"); $("rpane").setAttribute("aria-hidden", "false"); }
@@ -4460,6 +4634,7 @@ function sect(title, html){ return '<section class="psec"><h3>' + esc(title) + '
 function kv(list){ return '<dl class="kv">' + list.filter(function(r){ return r[1] !== "" && r[1] != null; }).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>'; }).join("") + '</dl>'; }
 function drawPanel(){
   if(openId === undefined) return;
+  if(openId === ANNID){ drawAnnounce(); return; }
   var a = me.docs["apps/" + openId]; if(!a){ closePanel(); return; }
   var s = stage(a), set = settings(), edit = canEdit && !a.archived, ss = sendState(a), inv = a.invoice && a.invoice.file ? a.invoice : null;
   $("rp-eye").textContent = a.id + " · " + STAGE[s].label;
@@ -4501,6 +4676,7 @@ function drawPanel(){
       ["Amount", esc(money(inv.amount)) + (Number(inv.amount) !== dflt ? ' <span class="chip review">Deal</span>' + (inv.deal ? " " + esc(inv.deal) : "") : "")],
       ["Term", inv.term ? esc(day(inv.term.start) + " to " + day(inv.term.end)) : ""], ["Issued", esc(day(inv.issuedOn))],
       ["PDF", '<button class="linkbtn" type="button" data-medl>' + esc(inv.fileName || "Invoice.pdf") + '</button>'],
+      ["Order Form", orderSummary(a, inv)],
       ["Attached", esc(when(inv.uploadedAt)) + (inv.by ? " by " + esc(inv.by) : "")]
     ]) + (edit ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-meinv>Replace the Invoice</button></div>' : "");
   } else if(edit){
@@ -4514,6 +4690,7 @@ function drawPanel(){
       '<div><label for="me-ie">Term Ends</label><input id="me-ie" type="date" value="' + esc(end) + '"></div>' +
       '<div><label for="me-iu">Issued On</label><input id="me-iu" type="date" value="' + esc(v.issuedOn || iso(new Date())) + '"></div>' +
       '<div><label for="me-if">Invoice PDF (up to 700 KB)</label><input id="me-if" type="file" accept="application/pdf"></div></div>' +
+      orderFields(a, v) +
       '<div class="msg me-msg" id="me-imsg" hidden></div>' +
       '<div class="pt-inline"><button class="btn" type="button" data-meinvgo>' + (inv ? "Replace the Invoice" : "Attach the Invoice") + '</button>' + (inv ? '<button class="btn ghost" type="button" data-mex>Cancel</button>' : "") + '</div>';
   } else invoice = '<p class="muted">No invoice attached yet.</p>';
@@ -4538,6 +4715,12 @@ function drawPanel(){
         '<div class="pt-inline"><button class="btn" type="button" data-mepaidgo>Mark Paid</button><button class="btn ghost" type="button" data-mex>Cancel</button></div>'
         : '<div class="pt-inline"><button class="btn sm ghost" type="button" data-mepaid>Mark Paid by Hand</button></div>') : "");
 
+  var ac = a.access || {};
+  var accessNotes = '<div class="me-fs"><div class="me-tk">Access: ' + (a.setup ? "Set Up" : "Not Set Up Yet") + '</div>' +
+    (canEdit && !a.archived ? '<label for="me-acn" class="muted" style="display:block;margin:0 0 6px">Notes on setting up their access (who has it, logins sent, anything outstanding)</label><textarea class="me-ta" id="me-acn">' + esc(ac.notes || "") + '</textarea>' +
+      '<div class="pt-inline"><button class="btn sm" type="button" data-meacsave>Save Access Notes</button>' + (edit && a.signed && a.paid && !a.setup ? '<button class="btn sm" type="button" data-mesetup>Mark Access Set Up</button>' : "") + '</div>'
+      : (ac.notes ? '<p style="margin:0;white-space:pre-wrap">' + esc(ac.notes) + '</p>' : '<p class="muted" style="margin:0">No notes yet.</p>')) +
+    (ac.at ? '<p class="muted" style="margin:6px 0 0;font-size:12px">Notes saved ' + esc(when(ac.at)) + (ac.by ? " by " + esc(ac.by) : "") + '.</p>' : "") + '</div>';
   var access = a.setup ? '<p style="margin:0">Set up ' + esc(when(a.setup.at)) + (a.setup.by ? " by " + esc(a.setup.by) : "") + '.</p>' + (canEdit && !a.archived ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-meunsetup>Not Set Up</button></div>' : "")
     : a.readyAt ? '<p style="margin:0">' + esc(peopleList(set.ready.to)) + ' emailed to set up access ' + esc(when(a.readyAt)) + '.</p>'
     : '<p class="muted" style="margin:0">Once they have signed and paid, ' + esc(peopleList(set.ready.to)) + ' is emailed to set up access for everyone listed above.</p>';
@@ -4548,8 +4731,46 @@ function drawPanel(){
 
   $("rp-body").innerHTML = track + acts + arch +
     sect("Application", applicant) + sect("Who Needs Access (" + us.length + ")", people) + sect("Invoice", invoice) + sect("Portal", portal) +
-    sect("Agreement", agreement) + sect("Payment", payment) + sect("Access", access) + sect("Notes and History", history);
+    sect("Agreement", agreement) + sect("Payment", payment) + sect("Access", access + accessNotes) + sect("Notes and History", history);
   var st = $("me-is"); if(st) st.addEventListener("change", function(){ var e = $("me-ie"); if(e && !e.value && st.value) e.value = yearOn(st.value); });
+}
+
+/* ---------- the Order Form (signed with the Master Subscription Agreement in the portal, since Dec 10, 2026) ----------
+   Filled in from the application and confirmed here with the invoice (the address and account ID from Aptify). It is
+   kept on the invoice's term (invoice.term.orderForm), the part of the invoice the save relay passes to the company's
+   portal as it is, so the portal can show it with no change to the relay. Once the company has signed, it is kept as
+   they signed it: replacing the invoice keeps it. The portal and the Countersign job fill the same blanks the same way. */
+function orderOf(a, inv){
+  var of = (inv && inv.term && inv.term.orderForm) || {};
+  return {legalName: of.legalName || a.company || "", address: of.address || "", billingName: of.billingName || a.name || "", billingEmail: of.billingEmail || a.email || "",
+    adminName: of.adminName || a.name || "", adminEmail: of.adminEmail || a.email || "", accountId: of.accountId || ""};
+}
+function orderFields(a, v){
+  var o = orderOf(a, v), lock = !!a.signed, dis = lock ? " disabled" : "";
+  var f = function(id, label, val, type, wide){ return '<div' + (wide ? ' style="grid-column:1/-1"' : "") + '><label for="' + id + '">' + label + '</label><input id="' + id + '"' + (type ? ' type="' + type + '"' : "") + ' autocomplete="off" value="' + esc(val) + '"' + dis + '></div>'; };
+  return '<div class="me-fs"><div class="me-tk">Order Form</div><p class="muted" style="margin:0 0 10px">' + (lock ? "Signed: the Order Form stays as " + esc(a.company || "the company") + " signed it."
+      : "The company sees these filled in on the Order Form they sign with the Master Subscription Agreement. Filled in from the application; add the address (and account ID) from Aptify.") + '</p>' +
+    '<div class="fgrid">' + f("me-ol", "Organization Legal Name", o.legalName, "", true) + f("me-oa", "Address", o.address, "", true) +
+    f("me-obn", "Billing Contact Name", o.billingName) + f("me-obe", "Billing Contact Email", o.billingEmail, "email") +
+    f("me-oan", "Account Administrator Name", o.adminName) + f("me-oae", "Account Administrator Email", o.adminEmail, "email") +
+    f("me-oid", "MISMO Account ID (Aptify, if they have one)", o.accountId) + '</div></div>';
+}
+function orderSummary(a, inv){
+  var o = orderOf(a, inv), have = inv && inv.term && inv.term.orderForm;
+  if(!have) return '<span class="muted">Not confirmed: Replace the Invoice to add the address.</span>';
+  return esc(o.legalName) + '<br>' + esc(o.address) + '<br><span class="muted">Billing:</span> ' + esc(o.billingName) + ' &middot; ' + esc(o.billingEmail) +
+    '<br><span class="muted">Administrator:</span> ' + esc(o.adminName) + ' &middot; ' + esc(o.adminEmail) + (o.accountId ? '<br><span class="muted">Account ID:</span> ' + esc(o.accountId) : "");
+}
+function readOrder(a){
+  if(a.signed && a.invoice && a.invoice.term && a.invoice.term.orderForm) return {of:a.invoice.term.orderForm};
+  var g = function(id){ var x = $(id); return x ? x.value.trim() : ""; };
+  var of = {legalName:g("me-ol"), address:g("me-oa"), billingName:g("me-obn"), billingEmail:g("me-obe"), adminName:g("me-oan"), adminEmail:g("me-oae"), accountId:g("me-oid")};
+  if(of.legalName.length < 2) return {say:"Add the organization's legal name for the Order Form."};
+  if(of.address.length < 5) return {say:"Add the company's address for the Order Form (it's on their Aptify record)."};
+  if(of.billingName.length < 2 || !okEmail(of.billingEmail)) return {say:"Add the billing contact's name and email for the Order Form."};
+  if(of.adminName.length < 2 || !okEmail(of.adminEmail)) return {say:"Add the account administrator's name and email for the Order Form."};
+  of.billingEmail = lc(of.billingEmail); of.adminEmail = lc(of.adminEmail);
+  return {of:of};
 }
 
 /* ---------- actions ---------- */
@@ -4563,6 +4784,7 @@ function attachInvoice(id){
   if(!(amount > 0)) return say("Add the amount.");
   if(Math.abs(amount - dflt) > 0.005 && !deal) return say("The amount is not " + money0(dflt) + ": say what the deal is.");
   if(!start || !end || end < start) return say("Add when the term starts and ends.");
+  var ord = readOrder(a); if(ord.say) return say(ord.say);
   if(!f) return say("Choose the invoice PDF.");
   if(f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return say("The invoice needs to be a PDF.");
   if(f.size > MAXPDF) return say("That PDF is over 700 KB. Save it smaller from Aptify (or print it to PDF again) and try again.");
@@ -4588,7 +4810,7 @@ function attachInvoice(id){
       var x = d["apps/" + id]; if(!x) return;
       if(x.invoice && x.invoice.file) x.invoices = (x.invoices || []).concat([x.invoice]); /* the one it replaces is kept */
       x.invoice = {orderId:orderId, number:number || orderId, amount:Math.round(amount * 100) / 100, deal:Math.abs(amount - dflt) > 0.005 ? deal : "",
-        term:{start:start, end:end}, issuedOn:issued, file:file, fileName:f.name, size:f.size, uploadedAt:at, by:by};
+        term:{start:start, end:end, orderForm:ord.of}, issuedOn:issued, file:file, fileName:f.name, size:f.size, uploadedAt:at, by:by};
       x.log = (x.log || []).concat([{kind:"invoice", at:at, by:by, text:(x.invoices ? "Replaced the invoice: " : "Attached the invoice: ") + "Aptify order " + orderId + ", " + money(amount) + "."}]);
     });
   }).then(function(){ busy = false; form = ""; drawPanel(); toast("Invoice attached. Next: Send Portal Link."); }, function(e){
@@ -4630,8 +4852,10 @@ function saveSettings(change){
 
 /* ---------- wiring ---------- */
 document.addEventListener("click", function(e){
-  var b = e.target.closest("[data-mef],[data-meo],[data-mecopyform],[data-mesend],[data-mesetup],[data-meunsetup],[data-mecopy],[data-mearch],[data-mearchgo],[data-meback],[data-mex],[data-mecopyusers],[data-meinv],[data-meinvgo],[data-medl],[data-mepaid],[data-mepaidgo],[data-meunpaid],[data-menote],[data-merm],[data-meadd],[data-meprice]");
+  var b = e.target.closest("[data-mef],[data-meo],[data-mecopyform],[data-mesend],[data-mesetup],[data-meunsetup],[data-mecopy],[data-mearch],[data-mearchgo],[data-meback],[data-mex],[data-mecopyusers],[data-meinv],[data-meinvgo],[data-medl],[data-mepaid],[data-mepaidgo],[data-meunpaid],[data-menote],[data-merm],[data-meadd],[data-meprice],[data-meann],[data-meannprev],[data-meanntest],[data-meannadd],[data-meannrm],[data-meannask],[data-meanngo],[data-meannpause],[data-meannresume],[data-meannretry],[data-meanncopy],[data-meacsave]");
   if(!b || !b.closest("#app-modelexplorer,#rpane")) return;
+  if(/data-meann/.test(Array.prototype.map.call(b.attributes, function(x){ return x.name; }).join(" "))){ annClick(b); return; }
+  if(b.hasAttribute("data-mex") && openId === ANNID){ form = ""; drawPanel(); return; }
   if(b.hasAttribute("data-mef")){ filter = b.getAttribute("data-mef"); render(); return; }
   if(b.hasAttribute("data-meo")){ openPanel(b.getAttribute("data-meo")); return; }
   if(b.hasAttribute("data-mecopyform")){ copy("https://resources.mismo.org/mismo-link/model-explorer/", "Application form link copied."); return; }
@@ -4675,6 +4899,10 @@ document.addEventListener("click", function(e){
     return;
   }
   if(b.hasAttribute("data-meback")){ logTo(id, {kind:"archive", text:"Put back."}, function(x){ delete x.archived; }).catch(failedSave); return; }
+  if(b.hasAttribute("data-meacsave")){
+    var an = $("me-acn").value.trim();
+    logTo(id, {kind:"access", text:"Updated the access notes."}, function(x){ x.access = {notes:an, at:nowIso(), by:who()}; }).then(function(){ toast("Access notes saved."); }, failedSave); return;
+  }
   if(b.hasAttribute("data-menote")){
     var n = $("me-note").value.trim(); if(!n) return;
     logTo(id, {kind:"note", text:n}).then(function(){ toast("Note saved."); }, failedSave);
@@ -4705,7 +4933,7 @@ window.__mlSearch = function(t){
 
 function load(){
   try{ canEdit = !!(window.ResourcesSession && ResourcesSession.canEdit && ResourcesSession.canEdit("mismo-link")); }catch(e){ canEdit = false; }
-  return Promise.all([readDocs(DOC), call("GET", "countersign").catch(function(){ return null; })]).then(function(x){ var f = x[0]; csDocs = (x[1] && x[1].data && x[1].data.docs) || {}; me = f; loaded = true; failed = null; lastRead = Date.now(); render(); if(openId) drawPanel(); },
+  return Promise.all([readDocs(DOC), call("GET", "countersign").catch(function(){ return null; }), readDocs(ANN).catch(function(){ return {docs:{}, sha:null}; })]).then(function(x){ var f = x[0]; csDocs = (x[1] && x[1].data && x[1].data.docs) || {}; ann = x[2] || {docs:{}, sha:null}; me = f; loaded = true; failed = null; lastRead = Date.now(); render(); if(openId) drawPanel(); },
     function(e){ failed = (e && (e.status === 401 || e.status === 403)) ? 401 : 1; render(); });
 }
 /* Kept current while open, gently (CN-117): re-read every 2 minutes while this page of HQ is showing, every 15
@@ -4825,7 +5053,7 @@ function recs(){
   });
   Object.keys(apps).forEach(function(k){
     var a = apps[k]; if(k.indexOf("apps/") !== 0 || !a || a.archived || !a.signed || !a.signed.version || /^Draft/i.test(a.signed.version) || cs.docs[a.id]) return;
-    out.push({ref:a.id, company:a.company, agreement:a.signed.agreement || "MISMO Link Model Explorer Subscription Agreement", signer:a.signed.name, companySignedAt:a.signed.at, _new:true});
+    out.push({ref:a.id, company:a.company, agreement:(!a.signed.agreement || a.signed.agreement === "MISMO Link Model Explorer Subscription Agreement") ? "MISMO Link Master Subscription Agreement and Order Form" : a.signed.agreement, signer:a.signed.name, companySignedAt:a.signed.at, _new:true});
   });
   return out.sort(function(a, b){ return String(a.companySignedAt || "").localeCompare(String(b.companySignedAt || "")); });
 }
