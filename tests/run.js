@@ -505,7 +505,7 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
       expect(/isn't a PDF/.test(await o.page.textContent('#me-imsg')), 'the invoice box turns away a file that is not a PDF');
       await drop('not a pdf', 'fake.pdf', 'application/pdf');
       expect(/Ready to attach: fake\.pdf/.test(await o.page.textContent('#me-dn')), 'a dropped PDF shows ready to attach');
-      await o.page.fill('#me-io', '6290001'); await o.page.fill('#me-is', '2027-01-01'); await o.page.fill('#me-ie', '2027-12-31'); await o.page.fill('#me-oa', '1 Main St, Austin, TX');
+      await o.page.fill('#me-io', '6290001'); await o.page.fill('#me-oa', '1 Main St, Austin, TX');
       await o.page.evaluate(() => document.querySelector('[data-meinvgo]').click()); await o.page.waitForTimeout(400);
       expect(/isn't a readable PDF/.test(await o.page.textContent('#me-imsg')) && !puts.some(p => /mefile/.test(p.url)), 'a file named .pdf that is not a PDF is never attached');
       await o.page.evaluate(() => document.querySelector('[data-meann]').click()); await o.page.waitForTimeout(300);
