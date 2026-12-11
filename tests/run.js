@@ -509,6 +509,19 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
       }
       noErrors(o.errs); await o.close();
     }
+    /* Preview the Portal: made-up details, nothing read or sent */
+    const pg = await browser.newPage({ viewport: { width: 1280, height: 900 } }), perr = [], calls = [];
+    pg.on('pageerror', e => perr.push(e.message));
+    await pg.route('**/*', r => { const u = r.request().url();
+      if (u.startsWith('https://hq.test/mismo-link/portal/')) return r.fulfill({ body: fs.readFileSync(path.join(ROOT, 'portal', 'index.html')), contentType: 'text/html' });
+      if (u.includes('lambda-url')) calls.push(u); return r.abort(); });
+    await pg.goto('https://hq.test/mismo-link/portal/#preview'); await pg.waitForTimeout(500);
+    const of = await pg.evaluate(() => Object.fromEntries([...document.querySelectorAll('#agreement-text .of')].map(x => [x.dataset.of, x.textContent])));
+    expect(/Preview\./.test(await pg.textContent('#pv-note')) && of.legalName === 'Example Lending Company, LLC' && of.fee === '$4,800.00', 'Preview the Portal shows the portal with made-up details and the Order Form filled in');
+    await pg.evaluate(() => { const s = document.getElementById('docscroll'); s.scrollTop = s.scrollHeight; s.dispatchEvent(new Event('scroll')); }); await pg.waitForTimeout(150);
+    await pg.fill('#s-title', 'CTO'); await pg.fill('#s-sig', 'Pat Example'); await pg.check('#s-ok'); await pg.click('#sign-go'); await pg.waitForTimeout(300);
+    expect(!calls.length && /signing is switched off/.test(await pg.textContent('#msg')), 'the preview reads and sends nothing, and cannot sign');
+    noErrors(perr); await pg.close();
   });
 
   await browser.close();
