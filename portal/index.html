@@ -588,10 +588,10 @@ function draw(){
       (inv.term && inv.term.start ? '<dt>Subscription term</dt><dd>' + esc(day(inv.term.start)) + ' to ' + esc(day(inv.term.end)) + '</dd>' : "") +
       (inv.issuedOn ? '<dt>Issued</dt><dd>' + esc(day(inv.issuedOn)) + '</dd>' : "") +
       '<dt>Company</dt><dd>' + esc(P.company) + '</dd></dl>' +
-      '<div class="acts"><button type="button" class="btn" id="dl">Download Invoice&nbsp;&darr;</button><span class="aside" id="dl-say" style="font-size:13.5px;color:var(--mm-text)"></span></div>' +
+      '<div class="acts"><button type="button" class="btn" id="vw">View Invoice</button><button type="button" class="btn" id="dl">Download Invoice&nbsp;&darr;</button><span class="aside" id="dl-say" style="font-size:13.5px;color:var(--mm-text)"></span></div>' +
       (paid ? '<div class="note good"><b>Paid ' + esc(day(paid.on)) + '.</b> Thank you.</div>'
         : '<div class="note">To pay, follow the instructions on your invoice. Questions about your invoice or payment? Email <a href="mailto:' + LINK + '?subject=' + encodeURIComponent(P.reference + " invoice") + '">' + LINK + '</a>.</div>');
-    $("dl").addEventListener("click", download);
+    $("dl").addEventListener("click", download); $("vw").addEventListener("click", viewInvoice);
   } else {
     $("inv-body").innerHTML = '<p class="lead" style="margin-bottom:0">Your invoice is being prepared. We&rsquo;ll email you when it&rsquo;s ready to download here.</p>';
   }
@@ -642,15 +642,37 @@ function fillOrderForm(inv, sg){
   });
 }
 
+/* ---------- View Invoice: opens it in a new tab in the browser's own PDF viewer (the tab is opened at the click so
+   it isn't blocked); only a real PDF is shown ---------- */
+function pdfOf(j){
+  var m = String((j && j.data) || "").match(/^data:application\/pdf;base64,(.+)$/); if(!m) return null;
+  var bin; try{ bin = atob(m[1]); }catch(e){ return null; }
+  var u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u.length > 5 && String.fromCharCode(u[0], u[1], u[2], u[3], u[4]) === "%PDF-" ? u : null;
+}
+function viewInvoice(){
+  var say = $("dl-say");
+  if(PREVIEW){ say.textContent = "Preview: in a real portal this opens the company's invoice in a new tab."; return; }
+  var w = window.open("", "_blank"); say.textContent = "";
+  if(w) try{ w.document.title = "Your invoice"; w.document.body.innerHTML = '<p style="font:15px sans-serif;color:#44607a;padding:24px">Opening your invoice&hellip;</p>'; }catch(e){}
+  post("invoice").then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      var u = r.ok && pdfOf(j); if(!u) throw new Error((j && j.message) || "NOT_READY");
+      var url = URL.createObjectURL(new Blob([u], {type:"application/pdf"}));
+      if(w && !w.closed) w.location.href = url; else { var a = document.createElement("a"); a.href = url; a.download = j.name || "Invoice.pdf"; document.body.appendChild(a); a.click(); a.remove(); }
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+    });
+  }).catch(function(){ if(w && !w.closed) w.close(); say.textContent = "The invoice couldn't be opened just now. Please try again in a minute, or email " + LINK + "."; });
+}
+
 /* ---------- Download Invoice ---------- */
 function download(){
   if(PREVIEW){ $("dl-say").textContent = "Preview: in a real portal this downloads the company's invoice."; return; }
   var b = $("dl"), say = $("dl-say"); b.disabled = true; b.textContent = "Preparing..."; say.textContent = "";
   post("invoice").then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
-      var m = r.ok && j && String(j.data || "").match(/^data:application\/pdf;base64,(.+)$/);
-      if(!m) throw new Error((j && j.message) || "NOT_READY");
-      var bin = atob(m[1]), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      var u = r.ok && pdfOf(j);
+      if(!u) throw new Error((j && j.message) || "NOT_READY");
       var url = URL.createObjectURL(new Blob([u], {type:"application/pdf"})), a = document.createElement("a");
       a.href = url; a.download = j.name || "Invoice.pdf"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
