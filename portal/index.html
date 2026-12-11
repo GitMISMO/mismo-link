@@ -509,6 +509,19 @@ var AGREEMENT = "MISMO Link Model Explorer Subscription Agreement";
 var TITLE = "MISMO Link Master Subscription Agreement and Order Form";
 var VERSION = "1.0 (updated 12/10/2026)", READY = true;
 var key = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{32})/) || [])[1] || "";
+/* Preview (#preview, from MISMO Link HQ > Model Explorer > Preview the Portal, Jonna, Dec 11, 2026): the portal as a
+   company sees it, with made-up details built here. Nothing is read from or sent to the relay, nothing is saved, and
+   Download Invoice and signing are switched off. */
+var PREVIEW = /[#&]preview\b/.test(location.hash) && !key;
+function previewPortal(){
+  var d = new Date(), y = d.getFullYear() + 1, A = String.fromCharCode(64), pad = function(n){ return String(n).padStart(2, "0"); };
+  return {reference:"MLME-00000", company:"Example Lending Co.", name:"Pat Example", email:"pat" + A + "example.com",
+    users:[{name:"Pat Example", email:"pat" + A + "example.com"}, {name:"Lee Sample", email:"lee.sample" + A + "example.com"}],
+    invoice:{number:"0000000", orderId:"0000000", amount:4800, issuedOn:d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), fileName:"Invoice.pdf",
+      term:{start:y + "-01-01", end:y + "-12-31", orderForm:{legalName:"Example Lending Company, LLC", address:"100 Main Street, Suite 200, Anytown, USA",
+        billingName:"Lee Sample", billingEmail:"accounts.payable" + A + "example.com", adminName:"Pat Example", adminEmail:"pat" + A + "example.com", accountId:""}}},
+    agreement:{title:AGREEMENT, signed:null}, paid:null, active:false};
+}
 var P = null, readToEnd = false, fingerprint = "";
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -530,6 +543,13 @@ function stop(title, text){
 
 /* ---------- opening the portal ---------- */
 function load(){
+  if(PREVIEW){
+    P = previewPortal(); draw();
+    if(!$("pv-note")){ var n = document.createElement("div"); n.id = "pv-note"; n.className = "note warn"; n.style.margin = "0 0 18px";
+      n.innerHTML = '<b>Preview.</b> This is what a company sees in its portal, with made-up details. Nothing here is saved or sent: Download Invoice and signing are switched off. Each real company opens its own portal from the link in its email.';
+      $("p-body").insertBefore(n, $("p-body").firstChild); }
+    return;
+  }
   if(!key){ stop("This Portal Link Isn&rsquo;t Complete", 'Please open the link from your email exactly as it was sent. If it still doesn&rsquo;t open, email <a href="mailto:' + LINK + '">' + LINK + '</a>.'); return; }
   post("portal").then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
@@ -625,6 +645,7 @@ function fillOrderForm(inv, sg){
 
 /* ---------- Download Invoice ---------- */
 function download(){
+  if(PREVIEW){ $("dl-say").textContent = "Preview: in a real portal this downloads the company's invoice."; return; }
   var b = $("dl"), say = $("dl-say"); b.disabled = true; b.textContent = "Preparing..."; say.textContent = "";
   post("invoice").then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(j){
@@ -665,6 +686,7 @@ var SIGN_CHECKS = [
   ["w-sa", function(){ return $("s-ok").checked; }]
 ];
 function sign(){
+  if(PREVIEW){ problem("Preview: signing is switched off. In a real portal this signs the Master Subscription Agreement and Order Form for the company."); return; }
   if(!readToEnd) return;
   var first = null;
   SIGN_CHECKS.forEach(function(c){ var ok = c[1](); $(c[0]).classList.toggle("bad", !ok); if(!ok && !first) first = c[0]; });
