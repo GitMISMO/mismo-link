@@ -737,6 +737,13 @@ board with cards you drag between statuses; the ticket panel timeline.
 .me-steps li{margin:0 0 6px}
 .me-steps b{color:var(--ink)}
 .me-msg{margin-top:10px;font-size:13px;color:var(--bad)}
+.me-drop{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1.5px dashed var(--border-strong);border-radius:7px;padding:16px 18px;background:var(--surface);color:var(--ink-2);font-size:13.5px;cursor:pointer}
+.me-drop b{color:var(--ink)}
+.me-drop:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.me-drop.over{border-color:var(--sky);background:var(--surface-3)}
+.me-drop.has{border-style:solid;border-color:var(--good)}
+.me-drop .me-dn{flex:1 1 100%;font-weight:600;color:var(--good)}
+.me-drop .me-dn:empty{display:none}
 .me-msg[hidden]{display:none}
 .me-pending{color:var(--warn);font-weight:600;font-size:13.5px}
 .me-log{border:1px solid var(--border);border-radius:7px}
@@ -2684,7 +2691,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<li><b>Signed and paid:</b> Kellie is emailed to set up their access to the paid Model Explorer, and presses <b>Mark Access Set Up</b> when done. The company moves to <b>Active</b>.</li></ol>' +
 '<p>The figure boxes at the top count each step and show only those applications when pressed. Open an application to see every step across the top, with a tick on the ones done.</p>'],
 ["Model Explorer","Attaching the invoice",
-'<p>Open the application and fill in the <b>Invoice</b> section: the Aptify order number, the invoice number if it differs, the amount, the term and the date it was issued, then choose the invoice PDF (up to 700 KB) and press <b>Attach the Invoice</b>.</p>' +
+'<p>Open the application and fill in the <b>Invoice</b> section: the Aptify order number, the invoice number if it differs, the amount, the term and the date it was issued, then drop the invoice PDF into the box (or click the box to choose it; up to 700 KB) and press <b>Attach the Invoice</b>. It is checked that it really is a PDF, and read back after saving, so a broken file is never attached. <b>View</b> opens the attached invoice in a new tab and <b>Download</b> saves it; the company has the same two buttons in its portal.</p>' +
 '<p>Below it, confirm the <b>Order Form</b> the company signs: the organization&rsquo;s legal name, its address and MISMO account ID (both from Aptify), and the billing contact and account administrator (the applicant to start with). The company sees these filled in on the Order Form in its portal.</p>' +
 '<p>The amount starts at 12 months of the price under Who Is Told ($4,800 at $400 a month). For a deal, change the amount and say what the deal is; the application shows a <b>Deal</b> tag. Choosing the start of the term fills in the end, a year later.</p>' +
 '<p>The order number matters: it is how the payment is matched in MISMO Money. <b>Replace the Invoice</b> attaches a new one; the old one is kept on the record, never deleted.</p>'],
@@ -4632,7 +4639,7 @@ setInterval(function(){
 }, 15000);
 
 /* ---------- the panel ---------- */
-function openPanel(id){ openId = id; form = ""; drawPanel(); $("rpane").classList.add("open"); $("rpane").setAttribute("aria-hidden", "false"); }
+function openPanel(id){ openId = id; form = ""; pickedInv = null; drawPanel(); $("rpane").classList.add("open"); $("rpane").setAttribute("aria-hidden", "false"); }
 function closePanel(){ if(openId === undefined) return; openId = undefined; $("rpane").classList.remove("open"); $("rpane").setAttribute("aria-hidden", "true"); }
 function sect(title, html){ return '<section class="psec"><h3>' + esc(title) + '</h3>' + html + '</section>'; }
 function kv(list){ return '<dl class="kv">' + list.filter(function(r){ return r[1] !== "" && r[1] != null; }).map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd>'; }).join("") + '</dl>'; }
@@ -4679,7 +4686,7 @@ function drawPanel(){
       ["Aptify order", esc(inv.orderId)], ["Invoice number", esc(inv.number && inv.number !== inv.orderId ? inv.number : "")],
       ["Amount", esc(money(inv.amount)) + (Number(inv.amount) !== dflt ? ' <span class="chip review">Deal</span>' + (inv.deal ? " " + esc(inv.deal) : "") : "")],
       ["Term", inv.term ? esc(day(inv.term.start) + " to " + day(inv.term.end)) : ""], ["Issued", esc(day(inv.issuedOn))],
-      ["PDF", '<button class="linkbtn" type="button" data-medl>' + esc(inv.fileName || "Invoice.pdf") + '</button>'],
+      ["PDF", esc(inv.fileName || "Invoice.pdf") + ' <span class="pt-inline" style="display:inline-flex;margin:0 0 0 8px"><button class="btn sm" type="button" data-meview>View</button><button class="btn sm ghost" type="button" data-medl>Download</button></span>'],
       ["Order Form", orderSummary(a, inv)],
       ["Attached", esc(when(inv.uploadedAt)) + (inv.by ? " by " + esc(inv.by) : "")]
     ]) + (edit ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-meinv>Replace the Invoice</button></div>' : "");
@@ -4693,7 +4700,8 @@ function drawPanel(){
       '<div><label for="me-is">Term Starts</label><input id="me-is" type="date" value="' + esc(start) + '"></div>' +
       '<div><label for="me-ie">Term Ends</label><input id="me-ie" type="date" value="' + esc(end) + '"></div>' +
       '<div><label for="me-iu">Issued On</label><input id="me-iu" type="date" value="' + esc(v.issuedOn || iso(new Date())) + '"></div>' +
-      '<div><label for="me-if">Invoice PDF (up to 700 KB)</label><input id="me-if" type="file" accept="application/pdf"></div></div>' +
+      '<div class="me-drop" id="me-drop" tabindex="0" role="button" aria-label="Invoice PDF: drop it here or choose a file"><input id="me-if" type="file" accept="application/pdf,.pdf" hidden>' +
+        '<span><b>Drop the invoice PDF here</b>, or click to choose it (up to 700 KB)</span><span class="me-dn" id="me-dn"></span></div></div>' +
       orderFields(a, v) +
       '<div class="msg me-msg" id="me-imsg" hidden></div>' +
       '<div class="pt-inline"><button class="btn" type="button" data-meinvgo>' + (inv ? "Replace the Invoice" : "Attach the Invoice") + '</button>' + (inv ? '<button class="btn ghost" type="button" data-mex>Cancel</button>' : "") + '</div>';
@@ -4737,6 +4745,7 @@ function drawPanel(){
     sect("Application", applicant) + sect("Who Needs Access (" + us.length + ")", people) + sect("Invoice", invoice) + sect("Portal", portal) +
     sect("Agreement", agreement) + sect("Payment", payment) + sect("Access", access + accessNotes) + sect("Notes and History", history);
   var st = $("me-is"); if(st) st.addEventListener("change", function(){ var e = $("me-ie"); if(e && !e.value && st.value) e.value = yearOn(st.value); });
+  wireDrop();
 }
 
 /* ---------- the Order Form (signed with the Master Subscription Agreement in the portal, since Dec 10, 2026) ----------
@@ -4782,14 +4791,14 @@ function attachInvoice(id){
   var a = me.docs["apps/" + id]; if(!a || busy) return;
   var m = $("me-imsg"), say = function(t){ m.textContent = t; m.hidden = !t; };
   var orderId = $("me-io").value.trim(), number = $("me-in").value.trim(), amount = Number($("me-ia").value), deal = $("me-id").value.trim();
-  var start = $("me-is").value, end = $("me-ie").value, issued = $("me-iu").value, f = $("me-if").files[0];
+  var start = $("me-is").value, end = $("me-ie").value, issued = $("me-iu").value, f = pickedInv || ($("me-if").files && $("me-if").files[0]);
   var dflt = settings().price * 12;
   if(!/^[A-Za-z0-9-]{2,30}$/.test(orderId)) return say("Add the Aptify order number.");
   if(!(amount > 0)) return say("Add the amount.");
   if(Math.abs(amount - dflt) > 0.005 && !deal) return say("The amount is not " + money0(dflt) + ": say what the deal is.");
   if(!start || !end || end < start) return say("Add when the term starts and ends.");
   var ord = readOrder(a); if(ord.say) return say(ord.say);
-  if(!f) return say("Choose the invoice PDF.");
+  if(!f) return say("Drop the invoice PDF into the box (or click it to choose the file).");
   if(f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return say("The invoice needs to be a PDF.");
   if(f.size > MAXPDF) return say("That PDF is over 700 KB. Save it smaller from Aptify (or print it to PDF again) and try again.");
   say(""); busy = true;
@@ -4803,9 +4812,13 @@ function attachInvoice(id){
   var at = nowIso(), by = who();
   new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result)); }; r.onerror = rej; r.readAsDataURL(f); }).then(function(data){
     data = data.replace(/^data:[^;,]*;base64,/, "data:application/pdf;base64,");
+    if(!pdfBytes(data)){ var e0 = new Error("NOT_PDF"); e0.notPdf = true; throw e0; }
     var put = function(n, tries){
       var file = "mefile" + String(n).padStart(5, "0");
-      return call("PUT", file, {content:{name:f.name, type:"application/pdf", size:f.size, data:data, app:id, at:at, by:by}, sha:null}, {save:true}).then(function(){ return file; }, function(e){
+      return call("PUT", file, {content:{name:f.name, type:"application/pdf", size:f.size, data:data, app:id, at:at, by:by}, sha:null}, {save:true}).then(function(){
+        /* read it back: the invoice is only attached once the saved copy is the same PDF */
+        return call("GET", file).then(function(j){ if(!j || !j.data || j.data.data !== data){ var e2 = new Error("CHECK"); e2.check = true; throw e2; } return file; });
+      }, function(e){
         if(e.status === 409 && tries < 4) return put(n + 1, tries + 1); throw e; });
     };
     return put(nextFile(), 0);
@@ -4817,18 +4830,62 @@ function attachInvoice(id){
         term:{start:start, end:end, orderForm:ord.of}, issuedOn:issued, file:file, fileName:f.name, size:f.size, uploadedAt:at, by:by};
       x.log = (x.log || []).concat([{kind:"invoice", at:at, by:by, text:(x.invoices ? "Replaced the invoice: " : "Attached the invoice: ") + "Aptify order " + orderId + ", " + money(amount) + "."}]);
     });
-  }).then(function(){ busy = false; form = ""; drawPanel(); toast("Invoice attached. Next: Send Portal Link."); }, function(e){
+  }).then(function(){ busy = false; form = ""; pickedInv = null; drawPanel(); toast("Invoice attached and checked: it opens as a PDF. Next: Send Portal Link."); }, function(e){
     busy = false; if(go){ go.disabled = false; go.textContent = "Attach the Invoice"; }
-    say(e && e.status === 413 ? "That PDF is too large to save. Save it smaller and try again." : e && e.status === 403 ? "Your account can view MISMO Link but not change it." : "The invoice did not save just now. Try again in a minute.");
+    say(e && e.notPdf ? "That file isn't a readable PDF. Save the invoice from Aptify as a PDF and drop it in again." : e && e.check ? "The invoice saved but didn't read back the same, so it wasn't attached. Try again in a minute." : e && e.status === 413 ? "That PDF is too large to save. Save it smaller and try again." : e && e.status === 403 ? "Your account can view MISMO Link but not change it." : "The invoice did not save just now. Try again in a minute.");
   });
+}
+/* ---------- the invoice PDF: drop it or choose it; it must really be a PDF ---------- */
+var pickedInv = null;
+function showPicked(){
+  var z = $("me-drop"), n = $("me-dn"); if(!z || !n) return;
+  z.classList.toggle("has", !!pickedInv);
+  n.textContent = pickedInv ? "Ready to attach: " + pickedInv.name + " (" + Math.max(1, Math.round(pickedInv.size / 1024)) + " KB)" : "";
+}
+function takeFile(f){
+  var m = $("me-imsg"), say = function(t){ if(m){ m.textContent = t; m.hidden = !t; } };
+  if(!f) return;
+  if(f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)){ say("That isn't a PDF. Drop the invoice PDF from Aptify."); return; }
+  if(f.size > MAXPDF){ say("That PDF is over 700 KB. Save it smaller from Aptify (or print it to PDF again) and try again."); return; }
+  say(""); pickedInv = f; showPicked();
+}
+function wireDrop(){
+  var z = $("me-drop"), inp = $("me-if"); if(!z || !inp) return;
+  showPicked();
+  z.onclick = function(e){ if(e.target !== inp) inp.click(); };
+  z.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); inp.click(); } };
+  inp.onchange = function(){ takeFile(inp.files && inp.files[0]); };
+  z.ondragover = function(e){ e.preventDefault(); z.classList.add("over"); };
+  z.ondragleave = function(){ z.classList.remove("over"); };
+  z.ondrop = function(e){ e.preventDefault(); z.classList.remove("over"); takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); };
+}
+/* a file dropped just beside the box must never open in place of MISMO Link HQ */
+document.addEventListener("dragover", function(e){ if($("me-drop") && e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0) e.preventDefault(); });
+document.addEventListener("drop", function(e){ if($("me-drop") && !e.target.closest("#me-drop") && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
+function pdfBytes(data){
+  var m = String(data || "").match(/^data:[^;,]*;base64,(.*)$/); if(!m) return null;
+  var bin; try{ bin = atob(m[1]); }catch(e){ return null; }
+  var u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u.length > 5 && String.fromCharCode(u[0], u[1], u[2], u[3], u[4]) === "%PDF-" ? u : null;
+}
+/* View opens the PDF in a new tab (the browser's own PDF viewer); the tab is opened at the click so it isn't blocked */
+function viewInvoice(id){
+  var a = me.docs["apps/" + id], inv = a && a.invoice; if(!inv || !inv.file) return;
+  var w = window.open("", "_blank");
+  if(w) try{ w.document.title = "Opening the invoice..."; w.document.body.innerHTML = '<p style="font:15px sans-serif;color:#456179;padding:24px">Opening the invoice&hellip;</p>'; }catch(e){}
+  call("GET", inv.file).then(function(j){
+    var u = pdfBytes(j && j.data && j.data.data); if(!u) throw new Error("NOT_PDF");
+    var url = URL.createObjectURL(new Blob([u], {type:"application/pdf"}));
+    if(w && !w.closed) w.location.href = url; else download(id);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 120000);
+  }).catch(function(e){ if(w && !w.closed) w.close(); toast(e && e.message === "NOT_PDF" ? "The saved invoice isn't a readable PDF. Replace the Invoice with the PDF from Aptify." : "The invoice could not be opened just now. Try again in a minute.", true); });
 }
 function download(id){
   var a = me.docs["apps/" + id], inv = a && a.invoice; if(!inv || !inv.file) return;
   call("GET", inv.file).then(function(j){
     var f = j && j.data, data = String((f && f.data) || "");
-    var m = data.match(/^data:([^;,]+);base64,(.*)$/); if(!m) throw new Error("NO_FILE");
-    var bin = atob(m[2]), u = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    var url = URL.createObjectURL(new Blob([u], {type:m[1]})), l = document.createElement("a");
+    var u = pdfBytes(data); if(!u) throw new Error("NO_FILE");
+    var url = URL.createObjectURL(new Blob([u], {type:"application/pdf"})), l = document.createElement("a");
     l.href = url; l.download = inv.fileName || "Invoice.pdf"; document.body.appendChild(l); l.click(); l.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
   }).catch(function(){ toast("The invoice could not be opened just now. Try again in a minute.", true); });
@@ -4856,7 +4913,7 @@ function saveSettings(change){
 
 /* ---------- wiring ---------- */
 document.addEventListener("click", function(e){
-  var b = e.target.closest("[data-mef],[data-meo],[data-mecopyform],[data-mesend],[data-mesetup],[data-meunsetup],[data-mecopy],[data-mearch],[data-mearchgo],[data-meback],[data-mex],[data-mecopyusers],[data-meinv],[data-meinvgo],[data-medl],[data-mepaid],[data-mepaidgo],[data-meunpaid],[data-menote],[data-merm],[data-meadd],[data-meprice],[data-meann],[data-meannprev],[data-meanntest],[data-meannadd],[data-meannrm],[data-meannask],[data-meanngo],[data-meannpause],[data-meannresume],[data-meannretry],[data-meanncopy],[data-meacsave]");
+  var b = e.target.closest("[data-mef],[data-meo],[data-mecopyform],[data-mesend],[data-mesetup],[data-meunsetup],[data-mecopy],[data-mearch],[data-mearchgo],[data-meback],[data-mex],[data-mecopyusers],[data-meinv],[data-meinvgo],[data-medl],[data-mepaid],[data-mepaidgo],[data-meunpaid],[data-menote],[data-merm],[data-meadd],[data-meprice],[data-meann],[data-meannprev],[data-meanntest],[data-meannadd],[data-meannrm],[data-meannask],[data-meanngo],[data-meannpause],[data-meannresume],[data-meannretry],[data-meanncopy],[data-meacsave],[data-meview]");
   if(!b || !b.closest("#app-modelexplorer,#rpane")) return;
   if(/data-meann/.test(Array.prototype.map.call(b.attributes, function(x){ return x.name; }).join(" "))){ annClick(b); return; }
   if(b.hasAttribute("data-mex") && openId === ANNID){ form = ""; drawPanel(); return; }
@@ -4883,7 +4940,8 @@ document.addEventListener("click", function(e){
   if(b.hasAttribute("data-mecopy")){ copy(PORTAL + a.key, "Portal link copied. Share it only with " + (a.company || "the company") + "."); return; }
   if(b.hasAttribute("data-mecopyusers")){ copy((a.users || []).map(function(u){ return u.email; }).join("; "), "Emails copied."); return; }
   if(b.hasAttribute("data-medl")){ download(id); return; }
-  if(b.hasAttribute("data-meinv")){ form = "invoice"; drawPanel(); return; }
+  if(b.hasAttribute("data-meview")){ viewInvoice(id); return; }
+  if(b.hasAttribute("data-meinv")){ form = "invoice"; pickedInv = null; drawPanel(); return; }
   if(b.hasAttribute("data-meinvgo")){ attachInvoice(id); return; }
   if(b.hasAttribute("data-mesend")){ sendLink(id); return; }
   if(b.hasAttribute("data-mepaid")){ form = "paid"; drawPanel(); return; }
