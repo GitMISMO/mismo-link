@@ -517,7 +517,7 @@ function previewPortal(){
   return {reference:"MLME-00000", company:"Example Lending Co.", name:"Pat Example", email:"pat" + A + "example.com",
     users:[{name:"Pat Example", email:"pat" + A + "example.com"}, {name:"Lee Sample", email:"lee.sample" + A + "example.com"}],
     invoice:{number:"0000000", orderId:"0000000", amount:4800, issuedOn:d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), fileName:"Invoice.pdf",
-      term:{start:y + "-01-01", end:y + "-12-31", orderForm:{legalName:"Example Lending Company, LLC", address:"100 Main Street, Suite 200, Anytown, USA",
+      term:{orderForm:{legalName:"Example Lending Company, LLC", address:"100 Main Street, Suite 200, Anytown, USA",
         billingName:"Lee Sample", billingEmail:"accounts.payable" + A + "example.com", adminName:"Pat Example", adminEmail:"pat" + A + "example.com", accountId:""}}},
     agreement:{title:AGREEMENT, signed:null}, paid:null, active:false};
 }
@@ -585,7 +585,7 @@ function draw(){
     $("inv-body").innerHTML = '<div class="amount">' + esc(money(inv.amount)) + '</div>' +
       '<dl class="kvt"><dt>Invoice</dt><dd>' + esc(inv.number || inv.orderId) + '</dd>' +
       (inv.orderId && inv.orderId !== inv.number ? '<dt>Order</dt><dd>' + esc(inv.orderId) + '</dd>' : "") +
-      (inv.term && inv.term.start ? '<dt>Subscription term</dt><dd>' + esc(day(inv.term.start)) + ' to ' + esc(day(inv.term.end)) + '</dd>' : "") +
+      '<dt>Subscription term</dt><dd>' + (inv.term && inv.term.start ? esc(day(inv.term.start)) + ' to ' + esc(day(inv.term.end)) : "12 months, starting the day we receive your payment") + '</dd>' +
       (inv.issuedOn ? '<dt>Issued</dt><dd>' + esc(day(inv.issuedOn)) + '</dd>' : "") +
       '<dt>Company</dt><dd>' + esc(P.company) + '</dd></dl>' +
       '<div class="acts"><button type="button" class="btn" id="vw">View Invoice</button><button type="button" class="btn" id="dl">Download Invoice&nbsp;&darr;</button><span class="aside" id="dl-say" style="font-size:13.5px;color:var(--mm-text)"></span></div>' +
