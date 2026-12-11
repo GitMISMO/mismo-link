@@ -2695,11 +2695,11 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<ol><li><b>You get an email</b> from link@mismo.org: &ldquo;New Model Explorer application: <i>Company</i> (MLME-#####)&rdquo;, with Kellie, Jonathan and Amy copied.</li>' +
 '<li><b>Create the invoice in Aptify</b>: $400 a month, billed annually, so <b>$4,800</b> for the year (a different amount only if you&rsquo;ve been told about a deal). Save it as a PDF.</li>' +
 '<li><b>Open the application in MISMO Link HQ</b>: Model Explorer, then the company under <b>To Invoice</b>. It shows a <b>Member</b> tag.</li>' +
-'<li><b>Fill in the Invoice section</b>: the <b>Aptify Order Number</b> (this is how the payment is matched, so it has to be right), the <b>Invoice Number</b> only if it differs, the <b>Amount</b> (starts at $4,800; for a deal, change it and say what the deal is), <b>Term Starts</b> and <b>Term Ends</b> (picking the start fills in the end a year later), and <b>Issued On</b>.</li>' +
+'<li><b>Fill in the Invoice section</b>: the <b>Aptify Order Number</b> (this is how the payment is matched, so it has to be right), the <b>Invoice Number</b> only if it differs, the <b>Amount</b> (starts at $4,800; for a deal, change it and say what the deal is) and <b>Issued On</b>. There are no term dates to enter: the subscription runs 12 months from the day they pay, and it is set on its own when the payment comes in.</li>' +
 '<li><b>Check the Order Form details</b> the company signs with its agreement: the legal name, billing contact and account administrator come from the application; add the company&rsquo;s <b>Address</b> and <b>MISMO Account ID</b> from Aptify.</li>' +
 '<li><b>Drop the invoice PDF into the box</b> (or click the box to choose it). When it shows &ldquo;Ready to attach&rdquo;, press <b>Attach the Invoice</b>. &ldquo;Invoice attached and checked&rdquo; means it saved correctly; if anything is wrong it says so and nothing is saved.</li>' +
 '<li><b>Check it and send the portal link</b>: <b>View</b> opens the invoice, <b>Download</b> saves a copy. Then press <b>Send Portal Link</b>; within a few minutes the company is emailed its own portal, where it views or downloads the invoice and signs the agreement.</li>' +
-'<li><b>That&rsquo;s it.</b> MISMO Money marks it <b>Paid</b> each morning once it&rsquo;s paid in Aptify, Brian countersigns, and once it&rsquo;s signed and paid Kellie is emailed to set up access.</li></ol>' +
+'<li><b>That&rsquo;s it.</b> MISMO Money marks it <b>Paid</b> each morning once it&rsquo;s paid in Aptify, which also sets the term (12 months from that day), Brian countersigns, and once it&rsquo;s signed and paid Kellie is emailed to set up access.</li></ol>' +
 '<p><b>Replace the Invoice</b> attaches a new PDF and keeps the old one. A payment MISMO Money can&rsquo;t see: <b>Mark Paid by Hand</b>, with the date and a note.</p>'],
 ["Model Explorer","Members and non-members",
 '<p class="lead">MISMO Link Model Explorer is for MISMO members. A non-member is held, so nobody invoices them by mistake, until Jonathan decides (Dec 11, 2026).</p>' +
@@ -2709,9 +2709,10 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<li><b>Fixing the category:</b> anyone can press <b>They Are a Member</b> (after checking Aptify or Member 360) to take one off hold, or <b>They Are Not a Member</b> to put one on hold, which emails Jonathan. It shows under Application as Category, with who set it and when, and in the history.</li>' +
 '<li>The <b>On Hold: Non-Members</b> box at the top and the <b>On Hold</b> filter show what&rsquo;s waiting for Jonathan; <b>Members</b> and <b>Non-Members</b> above the list show each group.</li></ul>'],
 ["Model Explorer","Attaching the invoice",
-'<p>Open the application and fill in the <b>Invoice</b> section: the Aptify order number, the invoice number if it differs, the amount, the term and the date it was issued, then drop the invoice PDF into the box (or click the box to choose it; up to 700 KB) and press <b>Attach the Invoice</b>. It is checked that it really is a PDF, and read back after saving, so a broken file is never attached. <b>View</b> opens the attached invoice in a new tab and <b>Download</b> saves it; the company has the same two buttons in its portal.</p>' +
+'<p>Open the application and fill in the <b>Invoice</b> section: the Aptify order number, the invoice number if it differs, the amount and the date it was issued, then drop the invoice PDF into the box (or click the box to choose it; up to 700 KB) and press <b>Attach the Invoice</b>. It is checked that it really is a PDF, and read back after saving, so a broken file is never attached. <b>View</b> opens the attached invoice in a new tab and <b>Download</b> saves it; the company has the same two buttons in its portal.</p>' +
 '<p>Below it, confirm the <b>Order Form</b> the company signs: the organization&rsquo;s legal name, its address and MISMO account ID (both from Aptify), and the billing contact and account administrator (the applicant to start with). The company sees these filled in on the Order Form in its portal.</p>' +
-'<p>The amount starts at 12 months of the price under Who Is Told ($4,800 at $400 a month). For a deal, change the amount and say what the deal is; the application shows a <b>Deal</b> tag. Choosing the start of the term fills in the end, a year later.</p>' +
+'<p>The amount starts at 12 months of the price under Who Is Told ($4,800 at $400 a month). For a deal, change the amount and say what the deal is; the application shows a <b>Deal</b> tag.</p>' +
+'<p><b>The term</b> is 12 months from the day MISMO receives their payment, as the Order Form says, so there are no term dates to enter. When the payment is recorded (by MISMO Money, or Mark Paid by Hand) the term is set from that day: paid January 15, 2027 runs to January 14, 2028. It shows on the invoice here and in their portal.</p>' +
 '<p>The order number matters: it is how the payment is matched in MISMO Money. <b>Replace the Invoice</b> attaches a new one; the old one is kept on the record, never deleted.</p>'],
 ["Model Explorer","The portal and the agreement",
 '<p>Each company has its own portal at <b>resources.mismo.org/mismo-link/portal/</b>, opened with the private link in their email. It shows their reference, the invoice details with <b>View Invoice</b> (opens it in a new tab) and <b>Download Invoice</b>, who will have access, where they are in the steps, and MISMO&rsquo;s <b>MISMO Link Master Subscription Agreement</b> followed by the <b>Order Form</b>, signed together.</p>' +
@@ -2730,7 +2731,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<p>It is sent by the GitHub workflow <b>Announcements</b> in GitMISMO/mismo-link-data (.github/scripts/announce.mjs), through the Power Automate flow <b>MISMO Link - Send Emails</b>. The list and what was sent are kept in data/announce.</p>'],
 ["Model Explorer","Payment and setting up access",
 '<p>Payment comes from MISMO Money: when the Aptify order on the invoice is paid in full, the application shows <b>Paid</b> with the date, on its own, within a few minutes of MISMO Money&rsquo;s next update (every morning, about 4:30 a.m. Eastern). A deal counts as paid once the deal amount is in. A credit memo does not count as paid: only money received does, so an invoice settled by a credit memo needs <b>Mark Paid by Hand</b> if it should count.</p>' +
-'<p>For a payment MISMO Money cannot see, press <b>Mark Paid by Hand</b>, give the date and a note, and press <b>Mark Paid</b>. <b>Not Paid</b> takes a hand mark off.</p>' +
+'<p>For a payment MISMO Money cannot see, press <b>Mark Paid by Hand</b>, give the date and a note, and press <b>Mark Paid</b>. <b>Not Paid</b> takes a hand mark off. Either way, the payment date starts the 12-month term.</p>' +
 '<p>Once an application is both signed and paid, it moves to <b>Ready to Set Up</b> and Kellie is emailed with everyone to set up. Under <b>Access</b>, Kellie keeps her notes on setting up access (Save Access Notes) and presses <b>Mark Access Set Up</b> when they have access; the company moves to <b>Active</b>. The notes show on the application&rsquo;s line in the list.</p>'],
 ["Model Explorer","Who is told, and the emails",
 '<p class="lead">These go out on their own, from link@mismo.org, each one once:</p>' +
@@ -4740,7 +4741,7 @@ function drawPanel(){
     invoice = kv([
       ["Aptify order", esc(inv.orderId)], ["Invoice number", esc(inv.number && inv.number !== inv.orderId ? inv.number : "")],
       ["Amount", esc(money(inv.amount)) + (Number(inv.amount) !== dflt ? ' <span class="chip review">Deal</span>' + (inv.deal ? " " + esc(inv.deal) : "") : "")],
-      ["Term", inv.term ? esc(day(inv.term.start) + " to " + day(inv.term.end)) : ""], ["Issued", esc(day(inv.issuedOn))],
+      ["Term", inv.term && inv.term.start ? esc(day(inv.term.start) + " to " + day(inv.term.end)) + ' <span class="muted">(from the day they paid)</span>' : '<span class="muted">12 months from the day they pay: set on its own when the payment comes in</span>'], ["Issued", esc(day(inv.issuedOn))],
       ["PDF", esc(inv.fileName || "Invoice.pdf") + ' <span class="pt-inline" style="display:inline-flex;margin:0 0 0 8px"><button class="btn sm" type="button" data-meview>View</button><button class="btn sm ghost" type="button" data-medl>Download</button></span>'],
       ["Order Form", orderSummary(a, inv)],
       ["Attached", esc(when(inv.uploadedAt)) + (inv.by ? " by " + esc(inv.by) : "")]
@@ -4752,8 +4753,7 @@ function drawPanel(){
       '<div><label for="me-in">Invoice Number (if not the order number)</label><input id="me-in" autocomplete="off" value="' + esc(v.number && v.number !== v.orderId ? v.number : "") + '"></div>' +
       '<div><label for="me-ia">Amount ($)</label><input id="me-ia" type="number" min="0" step="0.01" value="' + esc(v.amount != null ? v.amount : set.price * 12) + '"></div>' +
       '<div><label for="me-id">Deal (if the amount is not ' + esc(money0(set.price * 12)) + ')</label><input id="me-id" autocomplete="off" value="' + esc(v.deal || "") + '"></div>' +
-      '<div><label for="me-is">Term Starts</label><input id="me-is" type="date" value="' + esc(start) + '"></div>' +
-      '<div><label for="me-ie">Term Ends</label><input id="me-ie" type="date" value="' + esc(end) + '"></div>' +
+      '<div style="grid-column:1/-1"><p class="muted" style="margin:0"><b>Term:</b> 12 months from the day MISMO receives their payment (as the Order Form says). Nothing to enter: it is set on its own when the payment comes in.</p></div>' +
       '<div><label for="me-iu">Issued On</label><input id="me-iu" type="date" value="' + esc(v.issuedOn || iso(new Date())) + '"></div>' +
       '<div class="me-drop" id="me-drop" tabindex="0" role="button" aria-label="Invoice PDF: drop it here or choose a file"><input id="me-if" type="file" accept="application/pdf,.pdf" hidden>' +
         '<span><b>Drop the invoice PDF here</b>, or click to choose it (up to 700 KB)</span><span class="me-dn" id="me-dn"></span></div></div>' +
@@ -4846,12 +4846,11 @@ function attachInvoice(id){
   var a = me.docs["apps/" + id]; if(!a || busy) return;
   var m = $("me-imsg"), say = function(t){ m.textContent = t; m.hidden = !t; };
   var orderId = $("me-io").value.trim(), number = $("me-in").value.trim(), amount = Number($("me-ia").value), deal = $("me-id").value.trim();
-  var start = $("me-is").value, end = $("me-ie").value, issued = $("me-iu").value, f = pickedInv || ($("me-if").files && $("me-if").files[0]);
+  var issued = $("me-iu").value, f = pickedInv || ($("me-if").files && $("me-if").files[0]);
   var dflt = settings().price * 12;
   if(!/^[A-Za-z0-9-]{2,30}$/.test(orderId)) return say("Add the Aptify order number.");
   if(!(amount > 0)) return say("Add the amount.");
   if(Math.abs(amount - dflt) > 0.005 && !deal) return say("The amount is not " + money0(dflt) + ": say what the deal is.");
-  if(!start || !end || end < start) return say("Add when the term starts and ends.");
   var ord = readOrder(a); if(ord.say) return say(ord.say);
   if(!f) return say("Drop the invoice PDF into the box (or click it to choose the file).");
   if(f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return say("The invoice needs to be a PDF.");
@@ -4882,7 +4881,7 @@ function attachInvoice(id){
       var x = d["apps/" + id]; if(!x) return;
       if(x.invoice && x.invoice.file) x.invoices = (x.invoices || []).concat([x.invoice]); /* the one it replaces is kept */
       x.invoice = {orderId:orderId, number:number || orderId, amount:Math.round(amount * 100) / 100, deal:Math.abs(amount - dflt) > 0.005 ? deal : "",
-        term:{start:start, end:end, orderForm:ord.of}, issuedOn:issued, file:file, fileName:f.name, size:f.size, uploadedAt:at, by:by};
+        term:Object.assign({}, x.invoice && x.invoice.term && x.invoice.term.from === "payment" ? {start:x.invoice.term.start, end:x.invoice.term.end, from:"payment"} : {}, {orderForm:ord.of}), issuedOn:issued, file:file, fileName:f.name, size:f.size, uploadedAt:at, by:by};
       x.log = (x.log || []).concat([{kind:"invoice", at:at, by:by, text:(x.invoices ? "Replaced the invoice: " : "Attached the invoice: ") + "Aptify order " + orderId + ", " + money(amount) + "."}]);
     });
   }).then(function(){ busy = false; form = ""; pickedInv = null; drawPanel(); toast("Invoice attached and checked: it opens as a PDF. Next: Send Portal Link."); }, function(e){
@@ -5004,10 +5003,12 @@ document.addEventListener("click", function(e){
   if(b.hasAttribute("data-mepaidgo")){
     var on = $("me-po").value, note = $("me-pn").value.trim(); if(!on){ $("me-po").focus(); return; }
     logTo(id, {kind:"paid", text:"Marked paid by hand (" + day(on) + ")" + (note ? ": " + note : "") + "."}, function(x){
-      x.paid = {on:on, amount:x.invoice && x.invoice.amount, orderId:x.invoice && x.invoice.orderId, by:"Marked by " + who(), at:nowIso(), note:note, hand:true}; }).then(function(){ form = ""; drawPanel(); toast("Marked paid."); }, failedSave);
+      x.paid = {on:on, amount:x.invoice && x.invoice.amount, orderId:x.invoice && x.invoice.orderId, by:"Marked by " + who(), at:nowIso(), note:note, hand:true};
+      /* the term: 12 months from the day they paid (Jonna, Dec 11, 2026); the Model Explorer job sets it the same way for MISMO Money */
+      if(x.invoice) x.invoice.term = Object.assign({}, x.invoice.term, {start:on, end:yearOn(on), from:"payment"}); }).then(function(){ form = ""; drawPanel(); toast("Marked paid."); }, failedSave);
     return;
   }
-  if(b.hasAttribute("data-meunpaid")){ logTo(id, {kind:"paid", text:"Took off the paid mark."}, function(x){ delete x.paid; delete x.readyAt; }).catch(failedSave); return; }
+  if(b.hasAttribute("data-meunpaid")){ logTo(id, {kind:"paid", text:"Took off the paid mark."}, function(x){ delete x.paid; delete x.readyAt; if(x.invoice && x.invoice.term && x.invoice.term.from === "payment"){ delete x.invoice.term.start; delete x.invoice.term.end; delete x.invoice.term.from; } }).catch(failedSave); return; }
   if(b.hasAttribute("data-mesetup")){ logTo(id, {kind:"setup", text:"Marked access set up for " + persons((a.users || []).length) + "."}, function(x){ x.setup = {at:nowIso(), by:who()}; }).then(function(){ toast(a.company + " is active."); }, failedSave); return; }
   if(b.hasAttribute("data-meunsetup")){ logTo(id, {kind:"setup", text:"Took off Access Set Up."}, function(x){ delete x.setup; }).catch(failedSave); return; }
   if(b.hasAttribute("data-mearch")){ form = "archive"; drawPanel(); var r = $("me-ar"); if(r) r.focus(); return; }
