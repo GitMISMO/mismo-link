@@ -535,6 +535,46 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
   });
 
   /* Model Explorer (Dec 11, 2026): a non-member is on hold, not invoiced, until Jonathan decides; only he can */
+  await check('Model Explorer: the invoice fills in from the Aptify PDF', async () => {
+    const { aptifyFixture } = require('./aptify-fixture');
+    const at = new Date().toISOString(), A = String.fromCharCode(64);
+    const app = { id: 'MLME-00001', at, key: 'K'.repeat(32), company: 'Example Lending Co.', name: 'Pat Example', email: 'pat' + A + 'example.com', member: 'Yes', users: [], log: [] };
+    const store = { feedback: { docs: {} }, progress: { docs: {} }, settings: { docs: {} }, helpdesk: { docs: {} }, mailin: { docs: {} }, partners: { docs: {} }, signatures: { docs: {} }, countersign: { docs: {} },
+      'model-explorer': { docs: { 'apps/MLME-00001': app } } };
+    const o = await open(opts({ email: 'vrios' + A + 'mismo.org', store }));
+    const puts = [], saved = {};
+    await o.page.route(/lambda-url/, async r => { const u = r.request().url(), name = decodeURIComponent((u.split('/data/')[1] || '').split('?')[0]), m = r.request().method();
+      if (m === 'PUT') { const b = JSON.parse(r.request().postData()); puts.push({ url: u, body: b }); saved[name] = b.content; return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ sha: 's' + Date.now() }) }); }
+      const d = saved[name] || store[name]; return r.fulfill({ contentType: 'application/json', body: JSON.stringify(d ? { data: d, sha: 's0' } : { data: null }) }); });
+    await o.page.evaluate(() => window.__show('modelexplorer')); await o.page.waitForTimeout(300);
+    await o.page.evaluate(() => document.querySelector('[data-meo="MLME-00001"]').click()); await o.page.waitForTimeout(300);
+    const drop = (bytes, name) => o.page.evaluate(([b, nm]) => { const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(b)], nm, { type: 'application/pdf' }));
+      document.getElementById('me-drop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }, [Array.from(bytes), name]);
+    const vals = () => o.page.evaluate(() => Object.fromEntries(['me-io', 'me-ia', 'me-iu', 'me-oa', 'me-oid', 'me-ol'].map(id => [id, document.getElementById(id).value])));
+    await drop(aptifyFixture(), 'Invoice.pdf'); await o.page.waitForTimeout(500);
+    let v = await vals(), msg = await o.page.textContent('#me-iread');
+    expect(v['me-io'] === '6301234' && Number(v['me-ia']) === 4800 && v['me-iu'] === '2026-12-14', 'order number, amount and date read from the invoice: ' + JSON.stringify(v));
+    expect(v['me-oa'] === '12 Sample Way Suite 300, Austin, TX 78701' && v['me-oid'] === '9800123', 'Bill To address and Customer ID # read from the invoice (not MISMO\'s own address): ' + JSON.stringify(v));
+    expect(/Filled in from the invoice/.test(msg) && !/deal/i.test(msg) && !/billed to/.test(msg) && await o.page.$('#me-oa.me-auto'), 'it says what it filled in, outlined: ' + msg);
+    /* typed by hand first: kept, with what the invoice says; a different total asks for the deal; a different Bill To name is pointed out */
+    await o.page.fill('#me-oid', '555'); await o.page.fill('#me-ol', 'Example Lending Company, LLC');
+    await drop(aptifyFixture({ order: '6301299', total: '$3,000.00', customer: '9800777', street: ['9', ' Other Road '], city: 'Dallas,TX,', zip: '75201' }), 'Invoice2.pdf'); await o.page.waitForTimeout(500);
+    v = await vals(); msg = await o.page.textContent('#me-iread');
+    expect(v['me-io'] === '6301299' && Number(v['me-ia']) === 3000 && v['me-oa'] === '9 Other Road, Dallas, TX 75201', 'a new invoice replaces what an earlier one filled in: ' + JSON.stringify(v));
+    expect(v['me-oid'] === '555' && /kept what was entered; the invoice says Customer ID # 9800777/.test(msg), 'what was typed by hand is kept, and the invoice\'s value is shown: ' + msg);
+    expect(/say what the deal is/.test(msg) && /billed to Example Lending Co\./.test(msg), 'a total that isn\'t the yearly price asks for the deal; a different Bill To name is pointed out: ' + msg);
+    /* a PDF that isn't an Aptify invoice can still be attached, typed by hand */
+    await drop(Buffer.from('%PDF-1.4\n%%EOF\n'), 'scan.pdf'); await o.page.waitForTimeout(400);
+    expect(/couldn.t be read|Nothing could be read/.test(await o.page.textContent('#me-iread')), 'a PDF with no readable details says to type them in');
+    /* attach the invoice: the Order Form keeps the address and account ID */
+    await o.page.fill('#me-oid', '9800777'); await drop(aptifyFixture({ order: '6301299', total: '$3,000.00', customer: '9800777', street: ['9', ' Other Road '], city: 'Dallas,TX,', zip: '75201' }), 'Invoice2.pdf');
+    await o.page.waitForTimeout(500); await o.page.fill('#me-id', 'Agreed by Jonathan'); await o.page.fill('#me-ol', 'Example Lending Co.');
+    await o.page.evaluate(() => document.querySelector('[data-meinvgo]').click()); await o.page.waitForTimeout(900);
+    const last = puts.filter(p => /model-explorer/.test(p.url)).pop(), a2 = last && last.body.content.docs['apps/MLME-00001'], of = a2 && a2.invoice.term.orderForm;
+    expect(a2 && a2.invoice.orderId === '6301299' && a2.invoice.amount === 3000 && of && of.address === '9 Other Road, Dallas, TX 75201' && of.accountId === '9800777', 'attached with the details from the invoice: ' + JSON.stringify(a2 && a2.invoice));
+    noErrors(o.errs); await o.close();
+  });
+
   await check('Model Explorer: non-members on hold until Jonathan decides', async () => {
     const at = new Date().toISOString(), A = String.fromCharCode(64);
     const app = (id, co, member) => ({ id, at, key: 'K'.repeat(32), company: co, name: 'Pat', email: 'pat' + A + 'example.com', member, users: [], log: [] });
