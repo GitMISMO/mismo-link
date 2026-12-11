@@ -744,6 +744,9 @@ board with cards you drag between statuses; the ticket panel timeline.
 .me-drop.has{border-style:solid;border-color:var(--good)}
 .me-drop .me-dn{flex:1 1 100%;font-weight:600;color:var(--good)}
 .me-drop .me-dn:empty{display:none}
+.me-read{grid-column:1/-1;border-left:3px solid var(--sky);background:var(--surface-3);padding:10px 14px;border-radius:0 7px 7px 0;font-size:13.5px;color:var(--ink)}
+.me-read p{margin:0}.me-read p+p{margin-top:6px}
+input.me-auto{border-color:var(--sky);box-shadow:inset 3px 0 0 var(--sky)}
 .me-msg[hidden]{display:none}
 .me-pending{color:var(--warn);font-weight:600;font-size:13.5px}
 .me-log{border:1px solid var(--border);border-radius:7px}
@@ -2684,7 +2687,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<p class="lead">MISMO Link Model Explorer is becoming a paid subscription: $400 a month, billed annually, with deals possible. Everyone who uses it today (members, for free) applies to keep their access.</p>' +
 '<ol><li><b>They apply</b> on the public form, <b>resources.mismo.org/mismo-link/model-explorer/</b>: company, name, email, whether they are a MISMO member, whether they used or beta tested Model Explorer before, who from the company needs access, and that they understand they will be sent a portal with their annual fee invoice and user agreement. They get a reference number (MLME-00001 and so on) on screen.</li>' +
 '<li><b>A member:</b> the invoicing team is emailed (Vanessa, with Kellie, Jonathan and Amy copied) and the application appears under <b>To Invoice</b>. <b>A non-member</b> (they answered No or Not sure): it goes <b>On Hold</b>, Jonathan is emailed (the team copied), and nothing can be invoiced or sent. Jonathan opens it and presses <b>Go Ahead and Invoice</b> (saying any price or terms) or <b>Don&rsquo;t Go Ahead</b> (saying why; it is archived). On Go Ahead the invoicing team is emailed and it moves to To Invoice. If someone turns out to be a member, anyone can press <b>They Are a Member</b>; <b>They Are Not a Member</b> puts one on hold. <b>Members</b> and <b>Non-Members</b> above the list show each group.</li>' +
-'<li><b>Create the invoice in Aptify</b>, then open the application and attach it, confirming the Order Form details (the address and account ID from Aptify).</li>' +
+'<li><b>Create the invoice in Aptify</b>, then open the application and drop the invoice PDF in: the order number, amount, date, Bill To address and Customer ID # fill in from it. Check them and the Order Form, then attach it.</li>' +
 '<li><b>Press Send Portal Link.</b> The applicant gets an email from link@mismo.org with a link to their own portal.</li>' +
 '<li><b>In the portal they download the invoice and sign the Master Subscription Agreement and Order Form.</b> The signature shows here straight away.</li>' +
 '<li><b>They pay the invoice.</b> When MISMO Money sees the Aptify order paid, it shows here on its own.</li>' +
@@ -2695,9 +2698,10 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<ol><li><b>You get an email</b> from link@mismo.org: &ldquo;New Model Explorer application: <i>Company</i> (MLME-#####)&rdquo;, with Kellie, Jonathan and Amy copied.</li>' +
 '<li><b>Create the invoice in Aptify</b>: $400 a month, billed annually, so <b>$4,800</b> for the year (a different amount only if you&rsquo;ve been told about a deal). Save it as a PDF.</li>' +
 '<li><b>Open the application in MISMO Link HQ</b>: Model Explorer, then the company under <b>To Invoice</b>. It shows a <b>Member</b> tag.</li>' +
-'<li><b>Fill in the Invoice section</b>: the <b>Aptify Order Number</b> (this is how the payment is matched, so it has to be right), the <b>Invoice Number</b> only if it differs, the <b>Amount</b> (starts at $4,800; for a deal, change it and say what the deal is) and <b>Issued On</b>. There are no term dates to enter: the subscription runs 12 months from the day they pay, and it is set on its own when the payment comes in.</li>' +
-'<li><b>Check the Order Form details</b> the company signs with its agreement: the legal name, billing contact and account administrator come from the application; add the company&rsquo;s <b>Address</b> and <b>MISMO Account ID</b> from Aptify.</li>' +
-'<li><b>Drop the invoice PDF into the box</b> (or click the box to choose it). When it shows &ldquo;Ready to attach&rdquo;, press <b>Attach the Invoice</b>. &ldquo;Invoice attached and checked&rdquo; means it saved correctly; if anything is wrong it says so and nothing is saved.</li>' +
+'<li><b>Drop the invoice PDF into the box</b> at the top of the Invoice section (or click the box to choose it). MISMO Link reads the invoice and fills in the <b>Aptify Order Number</b>, <b>Amount</b> (the Grand Total) and <b>Issued On</b>, and on the Order Form the company&rsquo;s <b>Address</b> (the Bill To address) and <b>MISMO Account ID</b> (the Customer ID #). What it filled in is outlined in blue and listed above the fields.</li>' +
+'<li><b>Check what it filled in.</b> The order number has to be right: it is how the payment is matched. Fill in anything it says it couldn&rsquo;t find, the <b>Invoice Number</b> only if it differs from the order number, and the <b>Deal</b> if the amount isn&rsquo;t $4,800. There are no term dates to enter: the subscription runs 12 months from the day they pay, and it is set on its own when the payment comes in.</li>' +
+'<li><b>Check the rest of the Order Form</b>: the legal name, billing contact and account administrator come from the application. If the invoice is billed to a different name than the legal name, it says so; change the legal name if it should match.</li>' +
+'<li><b>Press Attach the Invoice.</b> &ldquo;Invoice attached and checked&rdquo; means it saved correctly; if anything is wrong it says so and nothing is saved.</li>' +
 '<li><b>Check it and send the portal link</b>: <b>View</b> opens the invoice, <b>Download</b> saves a copy. Then press <b>Send Portal Link</b>; within a few minutes the company is emailed its own portal, where it views or downloads the invoice and signs the agreement.</li>' +
 '<li><b>That&rsquo;s it.</b> MISMO Money marks it <b>Paid</b> each morning once it&rsquo;s paid in Aptify, which also sets the term (12 months from that day), Brian countersigns, and once it&rsquo;s signed and paid Kellie is emailed to set up access.</li></ol>' +
 '<p><b>Replace the Invoice</b> attaches a new PDF and keeps the old one. A payment MISMO Money can&rsquo;t see: <b>Mark Paid by Hand</b>, with the date and a note.</p>'],
@@ -2709,8 +2713,8 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 '<li><b>Fixing the category:</b> anyone can press <b>They Are a Member</b> (after checking Aptify or Member 360) to take one off hold, or <b>They Are Not a Member</b> to put one on hold, which emails Jonathan. It shows under Application as Category, with who set it and when, and in the history.</li>' +
 '<li>The <b>On Hold: Non-Members</b> box at the top and the <b>On Hold</b> filter show what&rsquo;s waiting for Jonathan; <b>Members</b> and <b>Non-Members</b> above the list show each group.</li></ul>'],
 ["Model Explorer","Attaching the invoice",
-'<p>Open the application and fill in the <b>Invoice</b> section: the Aptify order number, the invoice number if it differs, the amount and the date it was issued, then drop the invoice PDF into the box (or click the box to choose it; up to 700 KB) and press <b>Attach the Invoice</b>. It is checked that it really is a PDF, and read back after saving, so a broken file is never attached. <b>View</b> opens the attached invoice in a new tab and <b>Download</b> saves it; the company has the same two buttons in its portal.</p>' +
-'<p>Below it, confirm the <b>Order Form</b> the company signs: the organization&rsquo;s legal name, its address and MISMO account ID (both from Aptify), and the billing contact and account administrator (the applicant to start with). The company sees these filled in on the Order Form in its portal.</p>' +
+'<p>Open the application and drop the invoice PDF into the box at the top of the <b>Invoice</b> section (or click the box to choose it; up to 700 KB). MISMO Link reads what Aptify printed on it and fills in the Aptify order number (from Invoice Number), the amount (Grand Total) and the date issued, and on the Order Form the address (Bill To) and the MISMO account ID (Customer ID #). Each one it filled is outlined in blue; it says what it couldn&rsquo;t find, and if something already typed differs from the invoice it keeps what was typed and shows what the invoice says. Change anything that needs it, add the invoice number only if it differs, then press <b>Attach the Invoice</b>. The PDF is read in your browser; nothing is sent anywhere until you attach it. It is checked that it really is a PDF, and read back after saving, so a broken file is never attached. <b>View</b> opens the attached invoice in a new tab and <b>Download</b> saves it; the company has the same two buttons in its portal.</p>' +
+'<p>Below it, confirm the <b>Order Form</b> the company signs: the organization&rsquo;s legal name, billing contact and account administrator come from the application (the applicant to start with); the address and MISMO account ID come from the invoice. If the invoice is billed to a different name than the legal name, it says so. The company sees these filled in on the Order Form in its portal.</p>' +
 '<p>The amount starts at 12 months of the price under Who Is Told ($4,800 at $400 a month). For a deal, change the amount and say what the deal is; the application shows a <b>Deal</b> tag.</p>' +
 '<p><b>The term</b> is 12 months from the day MISMO receives their payment, as the Order Form says, so there are no term dates to enter. When the payment is recorded (by MISMO Money, or Mark Paid by Hand) the term is set from that day: paid January 15, 2027 runs to January 14, 2028. It shows on the invoice here and in their portal.</p>' +
 '<p>The order number matters: it is how the payment is matched in MISMO Money. <b>Replace the Invoice</b> attaches a new one; the old one is kept on the record, never deleted.</p>'],
@@ -4748,15 +4752,17 @@ function drawPanel(){
     ]) + (edit ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-meinv>Replace the Invoice</button></div>' : "");
   } else if(edit){
     var v = inv || {}, start = (v.term && v.term.start) || "", end = (v.term && v.term.end) || "";
-    invoice = '<p class="muted" style="margin:0 0 10px">Create the invoice in Aptify first, then attach it here. The company sees these details and downloads the PDF in its portal.</p>' +
-      '<div class="fgrid"><div><label for="me-io">Aptify Order Number</label><input id="me-io" inputmode="numeric" autocomplete="off" value="' + esc(v.orderId || "") + '"></div>' +
+    invoice = '<p class="muted" style="margin:0 0 10px">Create the invoice in Aptify first, then drop the PDF in here: the order number, amount, date, address and Customer ID # fill in from it. The company sees these details and downloads the PDF in its portal.</p>' +
+      '<div class="fgrid"><div class="me-drop" id="me-drop" tabindex="0" role="button" aria-label="Invoice PDF: drop it here or choose a file"><input id="me-if" type="file" accept="application/pdf,.pdf" hidden>' +
+        '<span><b>Drop the invoice PDF here</b>, or click to choose it (up to 700 KB)</span><span class="me-dn" id="me-dn"></span></div>' +
+      '<div class="me-read" id="me-iread" role="status" hidden></div>' +
+      '<div><label for="me-io">Aptify Order Number</label><input id="me-io" inputmode="numeric" autocomplete="off" value="' + esc(v.orderId || "") + '"></div>' +
       '<div><label for="me-in">Invoice Number (if not the order number)</label><input id="me-in" autocomplete="off" value="' + esc(v.number && v.number !== v.orderId ? v.number : "") + '"></div>' +
       '<div><label for="me-ia">Amount ($)</label><input id="me-ia" type="number" min="0" step="0.01" value="' + esc(v.amount != null ? v.amount : set.price * 12) + '"></div>' +
       '<div><label for="me-id">Deal (if the amount is not ' + esc(money0(set.price * 12)) + ')</label><input id="me-id" autocomplete="off" value="' + esc(v.deal || "") + '"></div>' +
       '<div style="grid-column:1/-1"><p class="muted" style="margin:0"><b>Term:</b> 12 months from the day MISMO receives their payment (as the Order Form says). Nothing to enter: it is set on its own when the payment comes in.</p></div>' +
       '<div><label for="me-iu">Issued On</label><input id="me-iu" type="date" value="' + esc(v.issuedOn || iso(new Date())) + '"></div>' +
-      '<div class="me-drop" id="me-drop" tabindex="0" role="button" aria-label="Invoice PDF: drop it here or choose a file"><input id="me-if" type="file" accept="application/pdf,.pdf" hidden>' +
-        '<span><b>Drop the invoice PDF here</b>, or click to choose it (up to 700 KB)</span><span class="me-dn" id="me-dn"></span></div></div>' +
+      '</div>' +
       orderFields(a, v) +
       '<div class="msg me-msg" id="me-imsg" hidden></div>' +
       '<div class="pt-inline"><button class="btn" type="button" data-meinvgo>' + (inv ? "Replace the Invoice" : "Attach the Invoice") + '</button>' + (inv ? '<button class="btn ghost" type="button" data-mex>Cancel</button>' : "") + '</div>';
@@ -4817,11 +4823,11 @@ function orderFields(a, v){
   var o = orderOf(a, v), lock = !!a.signed, dis = lock ? " disabled" : "";
   var f = function(id, label, val, type, wide){ return '<div' + (wide ? ' style="grid-column:1/-1"' : "") + '><label for="' + id + '">' + label + '</label><input id="' + id + '"' + (type ? ' type="' + type + '"' : "") + ' autocomplete="off" value="' + esc(val) + '"' + dis + '></div>'; };
   return '<div class="me-fs"><div class="me-tk">Order Form</div><p class="muted" style="margin:0 0 10px">' + (lock ? "Signed: the Order Form stays as " + esc(a.company || "the company") + " signed it."
-      : "The company sees these filled in on the Order Form they sign with the Master Subscription Agreement. Filled in from the application; add the address (and account ID) from Aptify.") + '</p>' +
+      : "The company sees these filled in on the Order Form they sign with the Master Subscription Agreement. The legal name, billing contact and account administrator come from the application; the address and account ID fill in from the invoice when you drop it in.") + '</p>' +
     '<div class="fgrid">' + f("me-ol", "Organization Legal Name", o.legalName, "", true) + f("me-oa", "Address", o.address, "", true) +
     f("me-obn", "Billing Contact Name", o.billingName) + f("me-obe", "Billing Contact Email", o.billingEmail, "email") +
     f("me-oan", "Account Administrator Name", o.adminName) + f("me-oae", "Account Administrator Email", o.adminEmail, "email") +
-    f("me-oid", "MISMO Account ID (Aptify, if they have one)", o.accountId) + '</div></div>';
+    f("me-oid", "MISMO Account ID (the Aptify Customer ID #)", o.accountId) + '</div></div>';
 }
 function orderSummary(a, inv){
   var o = orderOf(a, inv), have = inv && inv.term && inv.term.orderForm;
@@ -4834,7 +4840,7 @@ function readOrder(a){
   var g = function(id){ var x = $(id); return x ? x.value.trim() : ""; };
   var of = {legalName:g("me-ol"), address:g("me-oa"), billingName:g("me-obn"), billingEmail:g("me-obe"), adminName:g("me-oan"), adminEmail:g("me-oae"), accountId:g("me-oid")};
   if(of.legalName.length < 2) return {say:"Add the organization's legal name for the Order Form."};
-  if(of.address.length < 5) return {say:"Add the company's address for the Order Form (it's on their Aptify record)."};
+  if(of.address.length < 5) return {say:"Add the company's address for the Order Form (it's the Bill To address on the Aptify invoice)."};
   if(of.billingName.length < 2 || !okEmail(of.billingEmail)) return {say:"Add the billing contact's name and email for the Order Form."};
   if(of.adminName.length < 2 || !okEmail(of.adminEmail)) return {say:"Add the account administrator's name and email for the Order Form."};
   of.billingEmail = lc(of.billingEmail); of.adminEmail = lc(of.adminEmail);
@@ -4889,6 +4895,125 @@ function attachInvoice(id){
     say(e && e.notPdf ? "That file isn't a readable PDF. Save the invoice from Aptify as a PDF and drop it in again." : e && e.check ? "The invoice saved but didn't read back the same, so it wasn't attached. Try again in a minute." : e && e.status === 413 ? "That PDF is too large to save. Save it smaller and try again." : e && e.status === 403 ? "Your account can view MISMO Link but not change it." : "The invoice did not save just now. Try again in a minute.");
   });
 }
+/* ---------- reading the Aptify invoice PDF (Dec 11, 2026) ----------
+   When the invoice is dropped in, MISMO Link reads what Aptify printed on it and fills the form: the order number, amount,
+   date, the Bill To address and the Customer ID #. Aptify's PDFs come from Microsoft Reporting Services: each label or value
+   is its own run of text with its place on the page, so each value is found next to its label ("Bill To:", "Customer ID #",
+   "Invoice Number:", "Date:", "Grand Total"). Read in the browser; nothing is sent anywhere. If a value can't be found, the
+   field is left for Vanessa to type, and she can change anything it filled. Same approach as the CMS invoice reader,
+   written separately for MISMO Link. */
+function aptifyLatin(b){ var s = ""; for(var i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return s; }
+function aptifyInflate(raw){
+  if(typeof DecompressionStream !== "function") return Promise.resolve(null);
+  function run(kind, src){
+    var ds = new DecompressionStream(kind), w = ds.writable.getWriter(), rd = ds.readable.getReader(), parts = [], n = 0;
+    w.write(src).catch(function(){}); w.close().catch(function(){});
+    function pump(){ return rd.read().then(function(r){ if(r.done) return; parts.push(r.value); n += r.value.length; return pump(); }); }
+    function join(){ var out = new Uint8Array(n), o = 0; parts.forEach(function(p){ out.set(p, o); o += p.length; }); return out; }
+    /* some Reporting Services streams fail the end check though every byte of text came out: keep what came out */
+    return pump().then(join, function(e){ if(n) return join(); throw e; });
+  }
+  return run("deflate", raw).catch(function(){ return run("deflate-raw", raw.subarray(2)); }).catch(function(){ return null; });
+}
+/* the text runs on the page, each with where it sits: [{t, x, y}] (y counts up from the bottom of the page) */
+function aptifyRuns(bytes){
+  var s = aptifyLatin(bytes);
+  if(s.slice(0, 5) !== "%PDF-") return Promise.resolve(null);
+  var jobs = [], re = /stream\r?\n/g, m;
+  while((m = re.exec(s))){
+    var start = m.index + m[0].length, end = s.indexOf("endstream", start); if(end < 0) break;
+    var dict = s.slice(Math.max(0, m.index - 300), m.index).split("obj").pop();
+    if(/\/Subtype\s*\/Image|\/Length1/.test(dict)) continue;
+    var raw = bytes.subarray(start, end);
+    jobs.push(/FlateDecode/.test(dict) ? aptifyInflate(raw) : Promise.resolve(raw));
+  }
+  return Promise.all(jobs).then(function(bodies){
+    var streams = bodies.filter(Boolean).map(aptifyLatin), umap = {};
+    /* a revised invoice saved from another program carries its text as glyph numbers; each font's ToUnicode map says what they are */
+    streams.forEach(function(t){ if(t.indexOf("begincmap") < 0) return;
+      (t.match(/beginbfchar[\s\S]*?endbfchar/g) || []).forEach(function(b){ (b.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g) || []).forEach(function(x){
+        var y = x.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/), k = y[1].toUpperCase(); if(!(k in umap)) umap[k] = String.fromCharCode(parseInt(y[2].slice(0, 4), 16)); }); });
+      (t.match(/beginbfrange[\s\S]*?endbfrange/g) || []).forEach(function(b){ (b.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g) || []).forEach(function(x){
+        var y = x.match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/), lo = parseInt(y[1], 16), hi = parseInt(y[2], 16), u = parseInt(y[3].slice(0, 4), 16);
+        for(var g = lo; g <= hi && g - lo < 256; g++){ var k = g.toString(16).toUpperCase(); while(k.length < y[1].length) k = "0" + k; if(!(k in umap)) umap[k] = String.fromCharCode(u + g - lo); } }); });
+    });
+    var lit = function(x){ return x.slice(1, -1).replace(/\\([0-7]{1,3}|[\s\S])/g, function(a, c){
+      return c === "n" ? "\n" : c === "r" ? "\r" : c === "t" ? "\t" : c === "b" ? "\b" : c === "f" ? "\f" : /^[0-7]+$/.test(c) ? String.fromCharCode(parseInt(c, 8)) : c; }); };
+    var hex = function(x){ var h = x.slice(1, -1).replace(/\s+/g, "").toUpperCase(), q = h.match(/.{4}/g);
+      if(q && h.length % 4 === 0 && q.every(function(g){ return g in umap; })) return q.map(function(g){ return umap[g]; }).join("");
+      var o = ""; for(var i = 0; i < h.length; i += 2) o += String.fromCharCode(parseInt((h.substr(i, 2) + "0").slice(0, 2), 16)); return o; };
+    var str = function(p){ return p[0] === "<" ? hex(p) : lit(p); };
+    var runs = [];
+    streams.forEach(function(t){
+      (t.match(/\bBT\b[\s\S]*?\bET\b/g) || []).forEach(function(blk){
+        var x = 0, y = 0, lx = 0, ly = 0, k,
+          op = /(-?[\d.]+)\s+(-?[\d.]+)\s+T[dD]\b|-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s+-?[\d.]+\s+(-?[\d.]+)\s+(-?[\d.]+)\s+Tm\b|(<[0-9A-Fa-f\s]*>|\((?:\\[\s\S]|[^\\)])*\))\s*Tj|\[((?:[^\]\\]|\\[\s\S])*)\]\s*TJ/g;
+        while((k = op.exec(blk))){
+          if(k[1] != null){ lx += +k[1]; ly += +k[2]; x = lx; y = ly; }
+          else if(k[3] != null){ lx = +k[3]; ly = +k[4]; x = lx; y = ly; }
+          else {
+            var v = k[5] != null ? str(k[5]) : (k[6].match(/<[0-9A-Fa-f\s]*>|\((?:\\[\s\S]|[^\\)])*\)/g) || []).map(str).join("");
+            v = v.replace(/\s+/g, " ").trim(); if(v) runs.push({t:v, x:x, y:y});
+          }
+        }
+      });
+    });
+    return runs;
+  });
+}
+/* what MISMO Link needs from those runs */
+function aptifyRead(runs){
+  if(!runs || !runs.length) return null;
+  var find = function(re){ for(var i = 0; i < runs.length; i++) if(re.test(runs[i].t)) return runs[i]; return null; };
+  var right = function(lab, re){ /* the value printed beside a label, on its line */
+    if(!lab) return null; var best = null;
+    runs.forEach(function(r){ if(r !== lab && Math.abs(r.y - lab.y) <= 3 && r.x > lab.x && re.test(r.t) && (!best || r.x < best.x)) best = r; });
+    return best; };
+  var below = function(lab, re){ /* the value printed under a column heading */
+    if(!lab) return null; var best = null;
+    runs.forEach(function(r){ if(r.y < lab.y - 2 && r.y > lab.y - 40 && Math.abs(r.x - lab.x) < 70 && re.test(r.t) && (!best || r.y > best.y)) best = r; });
+    return best; };
+  var out = {};
+  /* the order number: beside "Invoice Number:", else the 7-digit number printed most often */
+  var on = right(find(/^invoice\s*(number|no\.?|#)\s*:?$/i), /^\d{5,9}$/);
+  if(on) out.orderId = on.t;
+  /* the Customer ID #: under its heading */
+  var cl = find(/^customer\s*id/i), ci = below(cl, /^\d{3,12}$/);
+  if(ci) out.accountId = ci.t;
+  if(!out.orderId){ var counts = {}; runs.forEach(function(r){ if(/^\d{7}$/.test(r.t) && r.t !== out.accountId) counts[r.t] = (counts[r.t] || 0) + 1; });
+    var top = Object.keys(counts).sort(function(a, b){ return counts[b] - counts[a]; })[0]; if(top) out.orderId = top; }
+  /* the date: beside "Date:", else the first date on the page */
+  var dr = right(find(/^(invoice\s*)?date\s*:?$/i), /^\d{1,2}\/\d{1,2}\/\d{4}$/) || find(/^\d{1,2}\/\d{1,2}\/\d{4}$/);
+  if(dr){ var d = dr.t.split("/"); out.issuedOn = d[2] + "-" + ("0" + d[0]).slice(-2) + "-" + ("0" + d[1]).slice(-2); }
+  /* the amount: the Grand Total */
+  var money = function(t){ var x = String(t || "").match(/^\$?\s*([\d,]+\.\d{2})$/); return x ? Number(x[1].replace(/,/g, "")) : null; };
+  var gl = find(/^grand\s*total$/i), gv = right(gl, /^\$?\s*[\d,]+\.\d{2}$/);
+  if(!gv && gl){ var gi = runs.indexOf(gl); for(var j = gi + 1; j < Math.min(runs.length, gi + 4) && !gv; j++) if(money(runs[j].t) != null) gv = runs[j]; }
+  if(gv) out.amount = money(gv.t);
+  /* the Bill To block: the lines under "Bill To:", left of "Ship To:", above the Customer ID heading */
+  var bl = find(/^bill\s*to\s*:?$/i);
+  if(bl){
+    var sl = find(/^ship\s*to\s*:?$/i), xmax = sl && sl.x > bl.x + 40 ? sl.x - 5 : bl.x + 260, ymin = cl && cl.y < bl.y ? cl.y + 3 : bl.y - 90;
+    var mine = runs.filter(function(r){ return r !== bl && r.x >= bl.x - 5 && r.x < xmax && r.y < bl.y - 2 && r.y > ymin; });
+    var rows = [];
+    mine.sort(function(a, b){ return b.y - a.y || a.x - b.x; }).forEach(function(r){
+      var row = rows[rows.length - 1]; if(row && Math.abs(row.y - r.y) <= 2) row.parts.push(r); else rows.push({y:r.y, parts:[r]}); });
+    var lines = rows.map(function(row){ return row.parts.sort(function(a, b){ return a.x - b.x; }).map(function(p){ return p.t; }).join(" ").replace(/\s+/g, " ").replace(/\s+,/g, ",").trim(); }).filter(Boolean);
+    /* name and company come first; the address starts at the first line after them that begins with a number or PO Box */
+    var at = -1; for(var i = 1; i < lines.length; i++) if(/^(\d|p\.?\s*o\.?\s*box\b)/i.test(lines[i])){ at = i; break; }
+    if(at < 0) at = Math.min(2, Math.max(0, lines.length - 2));
+    var addr = lines.slice(at).map(function(l){
+      var c = l.match(/^(.*?)\s*,\s*([A-Za-z]{2})\s*,?\s*(\d{5}(?:-\d{4})?)$/); return c ? c[1] + ", " + c[2].toUpperCase() + " " + c[3] : l.replace(/,$/, ""); });
+    if(addr.length) out.address = addr.join(", ");
+    if(at >= 1) out.billCompany = lines[at - 1];
+    if(at >= 2) out.billName = lines[at - 2];
+  }
+  return out;
+}
+function readAptifyInvoice(file){
+  if(!file || !file.arrayBuffer) return Promise.resolve(null);
+  return file.arrayBuffer().then(function(buf){ return aptifyRuns(new Uint8Array(buf)); }).then(aptifyRead).catch(function(){ return null; });
+}
 /* ---------- the invoice PDF: drop it or choose it; it must really be a PDF ---------- */
 var pickedInv = null;
 function showPicked(){
@@ -4901,7 +5026,38 @@ function takeFile(f){
   if(!f) return;
   if(f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)){ say("That isn't a PDF. Drop the invoice PDF from Aptify."); return; }
   if(f.size > MAXPDF){ say("That PDF is over 700 KB. Save it smaller from Aptify (or print it to PDF again) and try again."); return; }
-  say(""); pickedInv = f; showPicked();
+  say(""); pickedInv = f; showPicked(); fillFromInvoice(f);
+}
+/* fill the form from what the invoice says; anything already typed that differs is kept, and the difference is shown */
+function fillFromInvoice(f){
+  var box = $("me-iread"); if(!box) return;
+  box.hidden = false; box.innerHTML = "<p>Reading the invoice&hellip;</p>";
+  readAptifyInvoice(f).then(function(r){
+    if(pickedInv !== f || !$("me-iread")) return;
+    var got = [], kept = [], none = [], set = settings(), dflt = set.price * 12;
+    var norm = function(x){ return String(x == null ? "" : x).toLowerCase().replace(/[^a-z0-9]/g, ""); };
+    var put = function(id, val, what, show, always){
+      var el = $(id);
+      if(!el || el.disabled) return;
+      if(val == null || val === ""){ none.push(what); return; }
+      var cur = el.value.trim(), v = String(val);
+      if(always || !cur || el.getAttribute("data-auto") === "1" || norm(cur) === norm(v)){ el.value = v; el.setAttribute("data-auto", "1"); el.classList.add("me-auto"); got.push(show); }
+      else kept.push(what + ": kept what was entered; the invoice says " + show);
+    };
+    if(!r){ box.innerHTML = "<p>This PDF&rsquo;s details couldn&rsquo;t be read, so type them in below. It can still be attached.</p>"; return; }
+    put("me-io", r.orderId, "the order number", "Aptify order " + esc(r.orderId || ""), true);
+    put("me-ia", r.amount, "the amount", esc(r.amount != null ? money(r.amount) : ""), true);
+    put("me-iu", r.issuedOn, "the date", "issued " + esc(r.issuedOn ? day(r.issuedOn) : ""), true);
+    put("me-oa", r.address, "the Bill To address", esc(r.address || ""));
+    put("me-oid", r.accountId, "the Customer ID #", "Customer ID # " + esc(r.accountId || ""));
+    var html = got.length ? "<p><b>Filled in from the invoice:</b> " + got.join(" &middot; ") + ". Check them below (outlined in blue) before you attach it.</p>" : "<p>Nothing could be read from this PDF, so type the details in below. It can still be attached.</p>";
+    if(kept.length) html += "<p>" + kept.join("<br>") + ".</p>";
+    if(none.length && got.length) html += "<p>Not found on the invoice, so type it in: " + none.join(", ") + ".</p>";
+    if(r.amount != null && Number(r.amount) !== dflt) html += "<p>The total isn&rsquo;t " + esc(money0(dflt)) + ": say what the deal is in <b>Deal</b>.</p>";
+    var ol = $("me-ol");
+    if(r.billCompany && ol && ol.value.trim() && norm(r.billCompany) !== norm(ol.value)) html += "<p>The invoice is billed to <b>" + esc(r.billCompany) + "</b>; the Order Form&rsquo;s legal name (from the application) is <b>" + esc(ol.value.trim().replace(/\.$/, "")) + "</b>. Change the legal name if it should match.</p>";
+    box.innerHTML = html;
+  });
 }
 function wireDrop(){
   var z = $("me-drop"), inp = $("me-if"); if(!z || !inp) return;
@@ -4909,6 +5065,7 @@ function wireDrop(){
   z.onclick = function(e){ if(e.target !== inp) inp.click(); };
   z.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); inp.click(); } };
   inp.onchange = function(){ takeFile(inp.files && inp.files[0]); };
+  ["me-io", "me-ia", "me-iu", "me-oa", "me-oid"].forEach(function(id){ var el = $(id); if(el) el.addEventListener("input", function(){ el.removeAttribute("data-auto"); el.classList.remove("me-auto"); }); });
   z.ondragover = function(e){ e.preventDefault(); z.classList.add("over"); };
   z.ondragleave = function(){ z.classList.remove("over"); };
   z.ondrop = function(e){ e.preventDefault(); z.classList.remove("over"); takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); };
