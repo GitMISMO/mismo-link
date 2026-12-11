@@ -485,6 +485,32 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     noErrors(o.errs); await o.close();
   });
 
+  /* Model Explorer (Dec 10, 2026): the Order Form is confirmed with the invoice; only Jonna approves an announcement. */
+  await check('Model Explorer: Order Form and announcements', async () => {
+    const at = new Date().toISOString(), A = String.fromCharCode(64);
+    const store = { feedback: { docs: {} }, progress: { docs: {} }, settings: { docs: {} }, helpdesk: { docs: {} }, mailin: { docs: {} }, partners: { docs: {} }, signatures: { docs: {} }, countersign: { docs: {} },
+      'model-explorer': { docs: { 'apps/MLME-00001': { id: 'MLME-00001', at, key: 'K'.repeat(32), company: 'Example Lending Co.', name: 'Pat Example', email: 'pat' + A + 'example.com', member: 'Yes', users: [], log: [] } } },
+      announce: { docs: { 'campaigns/t': { subject: 'A test announcement', html: '<p>Hello</p>', recipients: [{ name: 'One', email: 'one' + A + 'example.com' }], log: [] } } } };
+    for (const who of ['kstoll' + A + 'mismo.org', 'jcritchley' + A + 'mismo.org']) {
+      const o = await open(opts({ email: who, store }));
+      const puts = []; o.page.on('request', r => { if (r.method() === 'PUT') puts.push({ url: r.url(), body: JSON.parse(r.postData() || '{}') }); });
+      await o.page.evaluate(() => window.__show('modelexplorer')); await o.page.waitForTimeout(300);
+      expect(/A test announcement/.test(await o.page.textContent('#app-modelexplorer .me-ann')), 'the announcement box shows (' + who + ')');
+      await o.page.evaluate(() => document.querySelector('[data-meo="MLME-00001"]').click()); await o.page.waitForTimeout(300);
+      expect(await o.page.inputValue('#me-ol') === 'Example Lending Co.' && await o.page.$('#me-oa') && await o.page.$('#me-acn'), 'Order Form fields and access notes on the application');
+      await o.page.evaluate(() => document.querySelector('[data-meann]').click()); await o.page.waitForTimeout(300);
+      const boss = /^jcritchley/.test(who), ask = await o.page.$('[data-meannask]');
+      expect(boss ? !!ask : !ask, boss ? 'Jonna can approve sending' : 'only Jonna can approve sending');
+      if (boss) {
+        await ask.click(); await o.page.waitForTimeout(150); expect(!puts.length, 'approving asks first');
+        await o.page.click('[data-meanngo]'); await o.page.waitForTimeout(600);
+        const c = puts.length && puts[puts.length - 1].body.content.docs['campaigns/t'];
+        expect(c && c.approved && c.approved.list.join() === 'one' + A + 'example.com', 'approved: the person on the list, by Jonna');
+      }
+      noErrors(o.errs); await o.close();
+    }
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');
