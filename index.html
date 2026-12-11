@@ -3953,12 +3953,19 @@ function plain(html, keepThread){
   return (cut > 0 && !keepThread ? t.slice(0, cut) : t).slice(0, 8000).trim();
 }
 function normSubject(s){ return lc(String(s || "").replace(/^\s*((re|fw|fwd)\s*:\s*)+/i, "").replace(/\[?mlhd-\d+\]?/gi, "")).replace(/\s+/g, " "); }
-/* Newsletters and automatic emails (MBA news, no-reply senders, bounces, out-of-office) are not help requests. */
+/* Newsletters and automatic emails are not help requests: MBA news, MISMO Connect digests and other mailing-list
+   platforms (Higher Logic, Mailchimp, Informz, Constant Contact, HubSpot, LinkedIn, Zoom...), no-reply senders, bounces,
+   out-of-office, and any first email from outside the team with an unsubscribe or "view in browser" link (never a reply,
+   a forward or a ticket email; "please unsubscribe me" typed in an email is still a request). Same rule as mailin.mjs. */
+var BULK_DOMAINS = /(^|\.)(connectedcommunity\.org|higherlogic\.com|informz\.(net|com)|mcsv\.net|mcdlv\.net|rsgsv\.net|list-manage\.com|mailchimp(app)?\.(com|net)|constantcontact\.com|ccsend\.com|hubspotemail\.net|hubspot\.com|sendgrid\.net|exacttarget\.com|mktomail\.com|cvent\.com|zoom\.us|linkedin\.com|substack\.com|beehiiv\.com)$/i;
+var UNSUB_LINK = /<a\b[^>]*href\s*=\s*["'][^"']*(unsubscribe|optout|opt-out|email-?preferences|manage-?preferences|subscription-?center)[^"']*["']|<a\b[^>]*>[^<]{0,80}(unsubscribe|opt[ -]?out|manage (your )?(email |subscription )?preferences|view (it |this email )?(online|in (your |a )?browser))[^<]{0,80}<\/a>/i;
 function bulk(m, from){
-  var d = domainOf(from);
-  if(/^(no-?reply|do-?not-?reply|donotreply|news|newsletters?|mailer-daemon|postmaster|notifications?|bounces?)[@+.]/i.test(from)) return true;
+  var d = domainOf(from), subj = String(m.subject || "");
+  if(/^(no-?reply|do-?not-?reply|donotreply|news|newsletters?|mailer-daemon|postmaster|notifications?|bounces?|marketing|digest|updates|announcements?)[@+.]/i.test(from)) return true;
   if(d !== "mba.org" && d !== "mismo.org" && /\.(mba|mismo)\.org$/.test(d)) return true;
-  return /^\s*(automatic reply|auto-?reply|out of (the )?office|undeliverable|delivery status notification)/i.test(String(m.subject || ""));
+  if(BULK_DOMAINS.test(d)) return true;
+  if(/^\s*(automatic reply|auto-?reply|out of (the )?office|undeliverable|delivery status notification)/i.test(subj)) return true;
+  return !isStaff(from) && !/^\s*(re|fw|fwd)\s*:/i.test(subj) && !/MLHD-?\s?\d{5}/i.test(subj) && UNSUB_LINK.test(String(m.html || m.body || m.text || ""));
 }
 function processMail(o){
   lastMail = Date.now();
