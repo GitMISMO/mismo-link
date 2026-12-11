@@ -2683,7 +2683,7 @@ if(a("data-kickundo") != null){ var ku = a("data-kickundo");
 ["Model Explorer","Model Explorer subscriptions, step by step",
 '<p class="lead">MISMO Link Model Explorer is becoming a paid subscription: $400 a month, billed annually, with deals possible. Everyone who uses it today (members, for free) applies to keep their access.</p>' +
 '<ol><li><b>They apply</b> on the public form, <b>resources.mismo.org/mismo-link/model-explorer/</b>: company, name, email, whether they are a MISMO member, whether they used or beta tested Model Explorer before, who from the company needs access, and that they understand they will be sent a portal with their annual fee invoice and user agreement. They get a reference number (MLME-00001 and so on) on screen.</li>' +
-'<li><b>The invoicing team is emailed</b> (Vanessa, with Kellie, Jonathan and Amy copied) and the application appears under <b>To Invoice</b>.</li>' +
+'<li><b>A member:</b> the invoicing team is emailed (Vanessa, with Kellie, Jonathan and Amy copied) and the application appears under <b>To Invoice</b>. <b>A non-member</b> (they answered No or Not sure): it goes <b>On Hold</b>, Jonathan is emailed (the team copied), and nothing can be invoiced or sent. Jonathan opens it and presses <b>Go Ahead and Invoice</b> (saying any price or terms) or <b>Don&rsquo;t Go Ahead</b> (saying why; it is archived). On Go Ahead the invoicing team is emailed and it moves to To Invoice. If someone turns out to be a member, anyone can press <b>They Are a Member</b>; <b>They Are Not a Member</b> puts one on hold. <b>Members</b> and <b>Non-Members</b> above the list show each group.</li>' +
 '<li><b>Create the invoice in Aptify</b>, then open the application and attach it, confirming the Order Form details (the address and account ID from Aptify).</li>' +
 '<li><b>Press Send Portal Link.</b> The applicant gets an email from link@mismo.org with a link to their own portal.</li>' +
 '<li><b>In the portal they download the invoice and sign the Master Subscription Agreement and Order Form.</b> The signature shows here straight away.</li>' +
@@ -4264,11 +4264,22 @@ var DEFAULTS = {
   ready: {to: [{name: "Kellie Stoll", email: "kstoll@mismo.org"}], cc: []}
 };
 var STAGE = {
+  hold: {label: "On Hold: Non-Member", c: "var(--warn)"},
   invoice: {label: "To Invoice", c: "var(--me-inv)"}, send: {label: "Portal to Send", c: "var(--me-send)"},
   waiting: {label: "With the Company", c: "var(--me-wait)"}, setup: {label: "Ready to Set Up", c: "var(--me-setup)"},
   active: {label: "Active", c: "var(--me-on)"}, archived: {label: "Archived", c: "var(--ink-3)"}
 };
-var ORDER = ["invoice", "send", "waiting", "setup", "active"];
+var ORDER = ["hold", "invoice", "send", "waiting", "setup", "active"];
+/* Members and non-members (Jonna, Dec 11, 2026: "if they are not members, there needs to be a hold until Jonathan decides
+   what needs to have happen so that we don't accidentally invoice them"). Member: said Yes on the form, or confirmed here
+   (They Are a Member). "No" and "Not sure" are non-members and on hold (no invoice, no portal link) until Jonathan presses
+   Go Ahead and Invoice or Don't Go Ahead; only he can. The Model Explorer job emails him when one comes in, and the
+   invoicing team when he says go ahead; it sends nothing else for a held application. */
+var DECIDERS = ["jkearns@mismo.org", "jkearns@mba.org"];
+function isMember(a){ return a && a.membership && a.membership.status ? a.membership.status === "Member" : !!a && a.member === "Yes"; }
+function held(a){ return !!a && !a.archived && !isMember(a) && !(a.decision && a.decision.go && DECIDERS.indexOf(lc(a.decision.email)) >= 0); }
+function meDecider(){ try{ var x = window.ResourcesSession && ResourcesSession.current(); return DECIDERS.indexOf(lc(x && x.email)) >= 0; }catch(e){ return false; } }
+var cat = "all";
 
 var me = {docs: {}, sha: null}, loaded = false, failed = null, canEdit = false, started = false;
 var filter = "all", q = "", openId, tmr = null, busy = false, form = "";
@@ -4371,6 +4382,7 @@ function allApps(){
 }
 function stage(a){
   if(a.archived) return "archived";
+  if(held(a)) return "hold";
   if(a.setup) return "active";
   if(a.signed && a.paid) return "setup";
   if(a.sendLink && a.sendLink.requestedAt) return "waiting";
@@ -4384,7 +4396,9 @@ function counts(list){
 }
 function chip(a){ var s = STAGE[stage(a)]; return '<span class="chip me-st" style="--sc:' + s.c + '"><i></i>' + esc(s.label) + '</span>'; }
 function memberChip(a){
-  return a.member === "Yes" ? '<span class="chip ok">Member</span>' : a.member === "No" ? '<span class="chip wait">Not a Member</span>' : '<span class="chip review">Member?</span>';
+  if(isMember(a)) return '<span class="chip ok">Member</span>';
+  return '<span class="chip wait">Non-Member' + (a.member === "Not sure" && !(a.membership && a.membership.status) ? " (Not Sure)" : "") + '</span>' +
+    (a.decision && a.decision.go && !held(a) ? '<span class="chip ok">Jonathan: Go Ahead</span>' : "");
 }
 function sendState(a){
   var s = a.sendLink; if(!s || !s.requestedAt) return null;
@@ -4412,7 +4426,7 @@ function render(){
     return;
   }
   var all = allApps(), n = counts(all);
-  if(window.__mlNavCount) window.__mlNavCount("modelexplorer", n.invoice + n.send + n.setup, (n.invoice + n.send + n.setup) > 0);
+  if(window.__mlNavCount) window.__mlNavCount("modelexplorer", n.hold + n.invoice + n.send + n.setup, (n.hold + n.invoice + n.send + n.setup) > 0);
   var live = all.filter(function(a){ return !a.archived; });
   var week = live.filter(function(a){ return daysSince(a.at) < 7; }).length;
   var waiting = live.filter(function(a){ return stage(a) === "waiting"; });
@@ -4424,17 +4438,20 @@ function render(){
     return '<button type="button" class="tile me-tile" data-mef="' + f + '"' + (filter === f ? ' aria-pressed="true"' : "") + '><div class="v' + (hot ? " hot" : "") + '">' + v + '</div><div class="k">' + esc(k) + '</div><div class="s">' + esc(sub) + '</div></button>';
   };
   var band = '<div class="band"><div class="tiles">' +
-    tile("all", n.all, "Applications", week ? week + " came in this week" : "none this week") +
+    tile("hold", n.hold, "On Hold: Non-Members", n.hold ? "waiting for Jonathan to decide" : (week ? week + " applied this week" : "none waiting"), n.hold > 0) +
     tile("invoice", n.invoice, "To Invoice", n.invoice ? "oldest " + (oldestInv ? plural(oldestInv, "day") : "today") : "all invoiced", n.invoice > 0) +
     tile("send", n.send, "Portal to Send", n.send ? "invoice attached, not sent" : "none waiting", n.send > 0) +
     tile("waiting", n.waiting, "With the Company", n.waiting ? signedN + " signed · " + paidN + " paid" : "nobody waiting") +
     tile("setup", n.setup, "Ready to Set Up", n.setup ? "signed and paid" : "nobody waiting", n.setup > 0) +
     tile("active", n.active, "Active", n.active ? persons(users) + " · " + money0(value) + " a year" : "none yet") +
     '</div></div>';
-  var segs = [["all","All"],["invoice","To Invoice"],["send","Portal to Send"],["waiting","With the Company"],["setup","Ready to Set Up"],["active","Active"],["archived","Archived"]];
+  var segs = [["all","All"],["hold","On Hold"],["invoice","To Invoice"],["send","Portal to Send"],["waiting","With the Company"],["setup","Ready to Set Up"],["active","Active"],["archived","Archived"]];
   var bar = '<div class="ta-tools"><input type="search" id="me-q" placeholder="Find by company, person, email or MLME number" aria-label="Find an application">' +
     '<div class="pt-seg" role="group" aria-label="Show">' + segs.map(function(g){
       return '<button type="button" data-mef="' + g[0] + '" aria-pressed="' + (filter === g[0]) + '">' + esc(g[1]) + ' (' + n[g[0]] + ')</button>';
+    }).join("") + '</div>' +
+    '<div class="pt-seg" role="group" aria-label="Members or non-members">' + [["all", "Everyone", live.length], ["member", "Members", live.filter(isMember).length], ["non", "Non-Members", live.filter(function(a){ return !isMember(a); }).length]].map(function(g){
+      return '<button type="button" data-mecat="' + g[0] + '" aria-pressed="' + (cat === g[0]) + '">' + esc(g[1]) + ' (' + g[2] + ')</button>';
     }).join("") + '</div></div>';
   el.innerHTML = head + annCard() + band + bar + '<div class="card"><div class="rows" id="me-rows"></div></div>' +
     '<div class="grid2">' + toldCard(s) + howCard() + '</div>' +
@@ -4448,6 +4465,7 @@ function paint(){
   var list = allApps().filter(function(a){
     var s = stage(a);
     if(filter === "archived" ? s !== "archived" : (s === "archived" || (filter !== "all" && s !== filter))) return false;
+    if(cat === "member" ? !isMember(a) : cat === "non" ? isMember(a) : false) return false;
     if(!q) return true;
     return lc([a.id, a.company, a.name, a.email].concat((a.users || []).map(function(u){ return u.name + " " + u.email; })).join(" ")).indexOf(q) >= 0;
   });
@@ -4482,7 +4500,7 @@ function toldCard(s){
 }
 function howCard(){
   return '<div class="card"><div class="ch"><h2>Step by Step</h2></div><div class="cb"><ol class="me-steps">' +
-    '<li><b>An application comes in</b> from the form. The invoicing team is emailed.</li>' +
+    '<li><b>An application comes in</b> from the form. A member: the invoicing team is emailed. A non-member (or not sure): it goes <b>On Hold</b> and Jonathan is emailed to decide; nothing is invoiced until he presses Go Ahead and Invoice.</li>' +
     '<li><b>Create the invoice in Aptify</b>, then open the application and attach it: the Aptify order number, the amount (any deal), the term and the PDF.</li>' +
     '<li><b>Press Send Portal Link.</b> The applicant is emailed their own portal, with the invoice, and the Master Subscription Agreement and Order Form to sign.</li>' +
     '<li><b>They sign in the portal and pay the invoice.</b> The signature shows here at once; the payment when MISMO Money sees the order paid.</li>' +
@@ -4651,12 +4669,12 @@ function drawPanel(){
   $("rp-eye").textContent = a.id + " · " + STAGE[s].label;
   $("rp-title").textContent = a.company || "Company not given";
   var foot = $("rp-foot"); if(foot){ foot.hidden = true; foot.innerHTML = ""; }
-  var steps = [["Applied", true], ["Invoice Attached", !!inv], ["Portal Sent", !!(ss && ss.sent)], ["Signed", !!a.signed], ["Paid", !!a.paid], ["Access Set Up", !!a.setup]];
+  var steps = [["Applied", true]].concat(isMember(a) ? [] : [["Jonathan Decided", !held(a)]]).concat([["Invoice Attached", !!inv], ["Portal Sent", !!(ss && ss.sent)], ["Signed", !!a.signed], ["Paid", !!a.paid], ["Access Set Up", !!a.setup]]);
   var track = '<div class="me-track">' + steps.map(function(t){ return '<span class="' + (t[1] ? "on" : "") + '"><i></i>' + esc(t[0]) + '</span>'; }).join("") + '</div>';
   var acts = "";
   if(canEdit){
     acts = '<div class="hd-acts me-acts">' +
-      (edit && inv && a.email ? '<button class="btn" type="button" data-mesend>' + (ss ? "Send the Portal Link Again" : "Send Portal Link to " + esc(a.email)) + '</button>' : "") +
+      (edit && inv && a.email && !held(a) ? '<button class="btn" type="button" data-mesend>' + (ss ? "Send the Portal Link Again" : "Send Portal Link to " + esc(a.email)) + '</button>' : "") +
       (edit && a.signed && a.paid && !a.setup ? '<button class="btn" type="button" data-mesetup>Mark Access Set Up</button>' : "") +
       (a.key ? '<button class="btn ghost" type="button" data-mecopy>Copy Portal Link</button>' : "") +
       (a.archived ? '<button class="btn" type="button" data-meback>Put Back</button>' : '<button class="btn ghost danger" type="button" data-mearch>Archive</button>') + '</div>';
@@ -4673,14 +4691,30 @@ function drawPanel(){
     ["Used Model Explorer before", esc(a.previous || "")],
     ["Applied", esc(when(a.at)) + (a.source ? " &middot; " + esc(a.source) : "")],
     ["They confirmed", a.ack && a.ack.text ? esc(a.ack.text) : ""],
-    ["Invoicing team told", a.notice && a.notice.newAppAt ? esc(when(a.notice.newAppAt)) + (a.notice.to ? " &middot; " + esc(a.notice.to) : "") : '<span class="muted">Not yet: the email goes within a few minutes.</span>']
+    isMember(a) || !(a.notice && a.notice.holdAt) ? ["Invoicing team told", a.notice && a.notice.newAppAt && !(a.notice.holdAt && !isMember(a)) ? esc(when(a.notice.newAppAt)) + (a.notice.to ? " &middot; " + esc(a.notice.to) : "") : '<span class="muted">Not yet: the email goes within a few minutes.</span>']
+      : ["Jonathan emailed", esc(when(a.notice.holdAt)) + " &middot; on hold for his decision"]
   ]);
   var us = a.users || [];
   var people = '<div class="plist">' + (us.length ? us.map(function(u){ return '<div class="prow"><span class="pwho static"><b>' + esc(u.name) + '</b><span>' + esc(u.email) + '</span></span></div>'; }).join("") : '<div class="prow"><span class="muted">Nobody listed.</span></div>') + '</div>' +
     (us.length ? '<div class="pt-inline"><button class="btn sm ghost" type="button" data-mecopyusers>Copy Their Emails</button></div>' : "");
 
+  var dec = a.decision, hold = "";
+  if(held(a) && !a.archived){
+    hold = '<div class="ms-decide" style="border-left-color:var(--warn)"><p style="margin:0 0 10px"><b>On hold: not a MISMO member.</b> ' + esc(a.company || "They") + (a.member === "Not sure" ? " weren&rsquo;t sure whether they are a member" : " said they are not a MISMO member") +
+      ', so nothing is invoiced and no portal link goes until Jonathan decides.' + (a.notice && a.notice.holdAt ? " He was emailed " + esc(when(a.notice.holdAt)) + "." : "") + '</p>' +
+      (canEdit && meDecider() ? '<label for="me-dn2" class="muted" style="display:block;margin:0 0 6px">What you decided (price, terms, or why not): shown to the invoicing team</label><input id="me-dn2" autocomplete="off" style="width:100%;box-sizing:border-box;margin:0 0 10px">' +
+        '<div class="pt-inline"><button class="btn" type="button" data-mego>Go Ahead and Invoice</button><button class="btn ghost danger" type="button" data-meno>Don&rsquo;t Go Ahead</button></div>'
+        : '<p class="muted" style="margin:0">Only Jonathan Kearns can decide. If they turn out to be a member, press <b>They Are a Member</b> under Application.</p>') + '</div>';
+  }
+  var membership = kv([
+    ["Category", memberChip(a) + (a.membership && a.membership.status ? ' <span class="muted">set by ' + esc(a.membership.by || "") + " " + esc(day(a.membership.at)) + '</span>' : "") +
+      (edit ? ' <button class="linkbtn" type="button" ' + (isMember(a) ? 'data-menonmem>They Are Not a Member' : 'data-memem>They Are a Member') + '</button>' : "")],
+    ["Jonathan's decision", dec ? (dec.go ? "Go ahead and invoice" : "Don&rsquo;t go ahead") + " &middot; " + esc(when(dec.at)) + (dec.note ? " &middot; " + esc(dec.note) : "") : ""]
+  ]);
   var invoice;
-  if(inv && form !== "invoice"){
+  if(held(a)){
+    invoice = '<p class="muted" style="margin:0">On hold until Jonathan decides: nothing can be invoiced yet.</p>';
+  } else if(inv && form !== "invoice"){
     var dflt = set.price * 12;
     invoice = kv([
       ["Aptify order", esc(inv.orderId)], ["Invoice number", esc(inv.number && inv.number !== inv.orderId ? inv.number : "")],
@@ -4741,8 +4775,8 @@ function drawPanel(){
   var history = '<div class="me-log">' + (log.length ? log.map(function(l){ return '<div class="me-le"><span class="me-lw">' + esc(when(l.at)) + '</span><span><b>' + esc(l.by || "") + '</b> ' + esc(l.text || "") + '</span></div>'; }).join("") : '<p class="muted">Nothing yet.</p>') + '</div>' +
     (canEdit ? '<div class="pt-inline"><input type="text" id="me-note" placeholder="Add a note" autocomplete="off"><button class="btn sm" type="button" data-menote>Save Note</button></div>' : "");
 
-  $("rp-body").innerHTML = track + acts + arch +
-    sect("Application", applicant) + sect("Who Needs Access (" + us.length + ")", people) + sect("Invoice", invoice) + sect("Portal", portal) +
+  $("rp-body").innerHTML = track + hold + acts + arch +
+    sect("Application", applicant + membership) + sect("Who Needs Access (" + us.length + ")", people) + sect("Invoice", invoice) + sect("Portal", portal) +
     sect("Agreement", agreement) + sect("Payment", payment) + sect("Access", access + accessNotes) + sect("Notes and History", history);
   var st = $("me-is"); if(st) st.addEventListener("change", function(){ var e = $("me-ie"); if(e && !e.value && st.value) e.value = yearOn(st.value); });
   wireDrop();
@@ -4913,11 +4947,12 @@ function saveSettings(change){
 
 /* ---------- wiring ---------- */
 document.addEventListener("click", function(e){
-  var b = e.target.closest("[data-mef],[data-meo],[data-mecopyform],[data-mesend],[data-mesetup],[data-meunsetup],[data-mecopy],[data-mearch],[data-mearchgo],[data-meback],[data-mex],[data-mecopyusers],[data-meinv],[data-meinvgo],[data-medl],[data-mepaid],[data-mepaidgo],[data-meunpaid],[data-menote],[data-merm],[data-meadd],[data-meprice],[data-meann],[data-meannprev],[data-meanntest],[data-meannadd],[data-meannrm],[data-meannask],[data-meanngo],[data-meannpause],[data-meannresume],[data-meannretry],[data-meanncopy],[data-meacsave],[data-meview]");
+  var b = e.target.closest("[data-mef],[data-meo],[data-mecopyform],[data-mesend],[data-mesetup],[data-meunsetup],[data-mecopy],[data-mearch],[data-mearchgo],[data-meback],[data-mex],[data-mecopyusers],[data-meinv],[data-meinvgo],[data-medl],[data-mepaid],[data-mepaidgo],[data-meunpaid],[data-menote],[data-merm],[data-meadd],[data-meprice],[data-meann],[data-meannprev],[data-meanntest],[data-meannadd],[data-meannrm],[data-meannask],[data-meanngo],[data-meannpause],[data-meannresume],[data-meannretry],[data-meanncopy],[data-meacsave],[data-meview],[data-mecat],[data-mego],[data-meno],[data-memem],[data-menonmem]");
   if(!b || !b.closest("#app-modelexplorer,#rpane")) return;
   if(/data-meann/.test(Array.prototype.map.call(b.attributes, function(x){ return x.name; }).join(" "))){ annClick(b); return; }
   if(b.hasAttribute("data-mex") && openId === ANNID){ form = ""; drawPanel(); return; }
   if(b.hasAttribute("data-mef")){ filter = b.getAttribute("data-mef"); render(); return; }
+  if(b.hasAttribute("data-mecat")){ cat = b.getAttribute("data-mecat"); render(); return; }
   if(b.hasAttribute("data-meo")){ openPanel(b.getAttribute("data-meo")); return; }
   if(b.hasAttribute("data-mecopyform")){ copy("https://resources.mismo.org/mismo-link/model-explorer/", "Application form link copied."); return; }
   if(b.hasAttribute("data-merm")){
@@ -4961,6 +4996,21 @@ document.addEventListener("click", function(e){
     return;
   }
   if(b.hasAttribute("data-meback")){ logTo(id, {kind:"archive", text:"Put back."}, function(x){ delete x.archived; }).catch(failedSave); return; }
+  if(b.hasAttribute("data-mego") || b.hasAttribute("data-meno")){
+    if(!meDecider()) return;
+    var go = b.hasAttribute("data-mego"), dn = ($("me-dn2") && $("me-dn2").value.trim()) || "", meE = lc((ResourcesSession.current() || {}).email);
+    if(!go && !dn){ toast("Say why, so the team knows.", true); if($("me-dn2")) $("me-dn2").focus(); return; }
+    logTo(id, {kind:"decision", text:(go ? "Go ahead and invoice" : "Don't go ahead") + (dn ? ": " + dn : "") + "."}, function(x){
+      x.decision = {go:go, note:dn, at:nowIso(), by:who(), email:meE};
+      if(!go) x.archived = {at:nowIso(), by:who(), reason:"Not a member: Jonathan decided not to go ahead", note:dn};
+    }).then(function(){ toast(go ? "Go ahead: the invoicing team is emailed to invoice them." : "Not going ahead: archived. Put Back returns it."); }, failedSave); return;
+  }
+  if(b.hasAttribute("data-memem") || b.hasAttribute("data-menonmem")){
+    var mem = b.hasAttribute("data-memem");
+    logTo(id, {kind:"membership", text:mem ? "Confirmed a MISMO member." : "Not a MISMO member: on hold for Jonathan to decide."}, function(x){
+      x.membership = {status:mem ? "Member" : "Non-Member", by:who(), at:nowIso()};
+    }).then(function(){ toast(mem ? "Marked a member: ready to invoice." : "Marked a non-member: on hold, and Jonathan is emailed to decide."); }, failedSave); return;
+  }
   if(b.hasAttribute("data-meacsave")){
     var an = $("me-acn").value.trim();
     logTo(id, {kind:"access", text:"Updated the access notes."}, function(x){ x.access = {notes:an, at:nowIso(), by:who()}; }).then(function(){ toast("Access notes saved."); }, failedSave); return;
