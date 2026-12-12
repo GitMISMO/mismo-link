@@ -9,7 +9,7 @@
 <title>MISMO Link</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://resources.mismo.org/assets/favicon-48x48.png">
 <meta name="description" content="MISMO Link AI pilot: agreements, testers, help desk tickets, feedback and Model Explorer subscriptions">
-<meta name="theme-color" content="#2477b8">
+<meta name="theme-color" content="#1a68a6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
@@ -26,9 +26,9 @@
     --sky:#74bfeb; --sky-soft:#94c8e9; --sky-wash:#dcedf8;
     --ground:#f1f6fa; --surface:#ffffff; --surface-2:#f6fafd; --surface-3:#e9f1f8;
     --border:#d5e2ed; --border-strong:#adc4d6; --rule:#e5eef5;
-    --ink:#0f314c; --ink-2:#456179; --ink-3:#7794aa;
-    --good:#0f7b5c; --bad:#b3372c; --warn:#a2701a;
-    --c1:#2477b8; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
+    --ink:#0f314c; --ink-2:#456179; --ink-3:#52697c;
+    --good:#0f7b5c; --bad:#b3372c; --warn:#7f5810;
+    --c1:#1a68a6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
     --tab-active:#ffffff; --chip:#eef4f9; --track:#e9f1f8;
     --sunk:#e9f1f8; --line:#e5eef5; --accent-soft:#dcedf8;
     --display:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -493,7 +493,7 @@ body.railmini .hq .mast-right #theme-btn{margin-top:4px;padding-top:10px;border-
 .grid2 .card+.card{margin-top:0}
 .note{color:var(--ink-3);font-size:12.5px}
 .muted{color:var(--ink-3);font-size:12.5px}
-.foot{color:var(--ink-3);font-size:11.5px;margin-top:26px;line-height:1.5}
+.foot{color:var(--ink-2);font-size:11.5px;margin-top:26px;line-height:1.5}
 .empty{padding:22px 16px;color:var(--ink-2);font-size:13.5px;border:0;background:none;border-radius:0;text-align:left}
 .empty b{color:var(--ink)}
 
@@ -570,7 +570,8 @@ body.railmini .hq .mast-right #theme-btn{margin-top:4px;padding-top:10px;border-
 .rpane{position:fixed;top:calc(var(--hq-h) + env(safe-area-inset-top,0px));right:0;bottom:0;width:min(76vw,1180px);z-index:96;background:var(--surface);
   border-left:1px solid var(--border-strong);box-shadow:-10px 0 34px rgba(6,32,47,.22);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .22s cubic-bezier(.4,0,.2,1);
   padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.rpane.open{transform:none}
+.rpane{visibility:hidden;transition:transform .22s cubic-bezier(.4,0,.2,1),visibility 0s .22s}
+.rpane.open{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.4,0,.2,1),visibility 0s}
 @media(max-width:760px){.rpane{width:100%}}
 @media (prefers-reduced-motion:reduce){.rpane{transition:none}}
 .rpane .ph{display:flex;align-items:flex-start;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--rule)}
@@ -629,7 +630,7 @@ body.railmini .hq .mast-right #theme-btn{margin-top:4px;padding-top:10px;border-
 .helpbody ul,.helpbody ol{padding-left:20px;margin:6px 0}
 .helpbody li{margin:5px 0}
 
-.hq nav .navsep{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.42);padding:10px 10px 4px}
+.hq nav .navsep{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.7);padding:10px 10px 4px}
 body.railmini .hq nav .navsep{display:none}
 </style>
 <style>
@@ -944,7 +945,7 @@ box-shadow:0 1px 2px rgba(6,32,47,.05);transition:box-shadow .15s,transform .15s
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -16px rgba(0,0,0,.6);--shadow-h:0 2px 4px rgba(0,0,0,.35),0 16px 34px -14px rgba(0,0,0,.7)}}
 
 /* the menu: groups and counts */
-.hq nav .navsep{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.45);padding:12px 10px 4px}
+.hq nav .navsep{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.72);padding:12px 10px 4px}
 .hq nav .navsep:first-child{padding-top:4px}
 body.railmini .hq nav .navsep{display:none}
 .hq nav button .navn{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:18px;line-height:18px;padding:0 6px;border-radius:4px;background:rgba(116,191,235,.22);color:#d6ecfa;text-align:center;font-variant-numeric:tabular-nums}
@@ -967,11 +968,11 @@ body.railmini .hq nav button .navn{position:absolute;top:2px;right:0;min-width:1
 .rows .row:hover{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--sky)}
 .sechead{display:flex;align-items:center;gap:10px;font-size:17px;margin:26px 0 12px}
 .sechead:before{content:"";width:4px;height:18px;border-radius:2px;background:var(--sky)}
-.foot{opacity:.85}
+.foot{opacity:1}
 
 /* company monograms on every list */
 .mono{flex:0 0 auto;width:36px;height:36px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
-  font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#fff;background:var(--mc,#2477b8);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+  font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#fff;background:var(--mc,#1a68a6);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 .row .mono{margin-right:-2px}
 
 /* the navy hero */
@@ -1466,7 +1467,7 @@ c57 -33 76 -84 76 -200 0 -116 -19 -167 -76 -200 -32 -19 -52 -20 -294 -20
    __mlMono(name): a company's monogram, the same colour everywhere; every list row gets one. */
 (function(){
   "use strict";
-  var COL = ["#2477b8","#14486e","#1b8f6a","#b26a12","#8a4fa8","#c0504d","#0f7b8c","#5b6fa8"];
+  var COL = ["#1a68a6","#14486e","#1b8f6a","#b26a12","#8a4fa8","#c0504d","#0f7b8c","#5b6fa8"];
   function initials(n){
     var w = String(n || "").replace(/[^A-Za-z0-9 &]/g, " ").split(/\s+/).filter(function(x){ return x && !/^(the|of|and|llc|inc|corp|co|ltd|lp|llp|&)$/i.test(x); });
     return ((w[0] || "?").charAt(0) + (w[1] ? w[1].charAt(0) : (w[0] || "").charAt(1) || "")).toUpperCase();
@@ -3559,7 +3560,7 @@ function sourceOf(t){
   if(/^logged/i.test(s)) return {k:"pen", label:s};
   return {k:"mail", label:s || "Email to " + SUPPORT};
 }
-var AV = ["#2477b8", "#eb6834", "#1baf7a", "#c98500", "#d55181", "#7a6fb0", "#14486e", "#008300"];
+var AV = ["#1a68a6", "#eb6834", "#1baf7a", "#c98500", "#d55181", "#7a6fb0", "#14486e", "#008300"];
 function initials(t){
   var n = String(t.name || "").replace(/[^A-Za-z\s'-]/g, " ").trim().split(/\s+/).filter(Boolean);
   if(n.length) return (n[0][0] + (n.length > 1 ? n[n.length - 1][0] : "")).toUpperCase();

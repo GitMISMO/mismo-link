@@ -179,7 +179,7 @@
     white-space:nowrap; min-width:max-content; display:inline-flex; align-items:center;}
   .btn:hover{background:var(--navy-deep);}
   .btn[disabled]{opacity:.45; cursor:not-allowed;}
-  .btn.ghost{background:transparent; color:var(--ink-2); border:1px solid var(--border-strong);}
+  .btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--border-strong);}
   .btn.ghost:hover{background:var(--surface-3); color:var(--ink);}
   .btn:focus-visible{outline:2px solid var(--sky); outline-offset:2px;}
   :root[data-theme="dark"] .btn{background:var(--sky); color:#06202f;}
@@ -255,7 +255,7 @@ color-scheme:light;
 }
 body{font-family:var(--mm-font); font-size:16px; line-height:1.6;
 background:#ffffff; color:var(--mm-ink,#0d314c);}
-a{color:var(--mm-blue);}
+a{color:#1366a8;text-decoration:underline;}
 
 /* ---------- Header bar (70px, dark navy, logo left, nav, Log in pill right) ---------- */
 .mm-header{position:relative;z-index:5;height:70px;background:var(--mm-hero);box-shadow:0 2px 4px 0 rgba(0,0,0,.1),0 0 2px 0 rgba(153,153,153,.25);display:flex;align-items:center;padding:0 50px}
@@ -294,7 +294,7 @@ justify-content:space-between; gap:10px 28px; padding:18px 50px; font-family:var
 .mm-f-logo{flex:0 0 auto; line-height:0; --logo-body:#0d314c; --logo-s:#50a4db;}
 .mm-f-mark{display:block; width:197px; height:30px;}
 .mm-f-addr{flex:1 1 300px; text-align:center; font-size:12.5px; line-height:20px; color:#5b7183;}
-.mm-f-addr a{color:#0d314c; text-decoration:none;}
+.mm-f-addr a{color:#0d314c;text-decoration:underline}
 .mm-f-addr a:hover{text-decoration:underline;}
 .mm-f-env{width:15px; height:12px; margin:0 7px 0 14px; color:#5b7183; vertical-align:-1px;}
 .mm-f-links{flex:0 0 auto; display:flex; gap:16px;}
@@ -320,9 +320,9 @@ border:1.5px solid var(--mm-blue); color:#ffffff;
 background:linear-gradient(180deg,var(--mm-blue-top) 0%, var(--mm-blue) 100%);
 box-shadow:0 5px 16px -4px rgba(26,143,227,.55);}
 .btn:hover{background:linear-gradient(180deg,var(--mm-blue) 0%, #1580cc 100%);}
-.btn.ghost{background:#ffffff; color:var(--mm-blue); border:1.5px solid var(--mm-blue);
+.btn.ghost{background:#ffffff; color:#1366a8; border:1.5px solid var(--mm-blue);
 box-shadow:none;}
-.btn.ghost:hover{background:#f2f9fe; color:var(--mm-blue);}
+.btn.ghost:hover{background:#f2f9fe; color:#1366a8;}
 .btn:focus-visible{outline:3px solid rgba(26,143,227,.35); outline-offset:2px;}
 
 /* ---------- cards, notes and fields take the site's measurements ---------- */

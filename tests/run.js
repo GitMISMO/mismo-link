@@ -595,6 +595,35 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     }
   });
 
+  /* 11. Accessibility scan (CN-485, link-a11y): axe-core scans every page for labels, contrast, keyboard use and the
+     other WCAG 2.1 A and AA rules, and the check fails on any problem. HQ is scanned on every view; the public pages
+     are opened from the files with everything outside blocked (the redirect-only email/ page has nothing to scan). */
+  const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+  const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+  const scan = async page => {
+    await page.evaluate(AXE);
+    const r = await page.evaluate(tags => axe.run(document, { runOnly: tags }), AXE_TAGS);
+    return r.violations.map(v => v.id + ' (' + v.nodes.length + '): ' + v.help + ' - e.g. ' + v.nodes[0].target.join(' '));
+  };
+  await check('Accessibility: MISMO Link HQ views have no axe problems', async () => {
+    const o = await open(opts()), bad = [];
+    for (const v of ['overview', 'feedback', 'agreement', 'helpdesk', 'modelexplorer', 'mismosign', 'access', 'email', 'help']) {
+      await o.page.evaluate(n => window.__show && window.__show(n), v); await o.page.waitForTimeout(300);
+      (await scan(o.page)).forEach(m => bad.push(v + ': ' + m));
+    }
+    await o.close(); expect(!bad.length, bad.join('\n'));
+  });
+  await check('Accessibility: public pages have no axe problems', async () => {
+    const bad = [];
+    for (const f of htmlFiles().filter(x => x !== 'index.html' && !x.startsWith('email/'))) {
+      const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await p.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
+      await p.goto('file://' + path.join(ROOT, f)); await p.waitForTimeout(500);
+      (await scan(p)).forEach(m => bad.push(f + ': ' + m)); await p.close();
+    }
+    expect(!bad.length, bad.join('\n'));
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   console.log('\n' + (results.length - failed.length) + ' of ' + results.length + ' checks passed.');

@@ -84,3 +84,11 @@
 - **GitHub keys (CN-287):** every job in mismo-link and mismo-link-data uses its repository's own key (GITHUB_TOKEN). The
   mail-in flow's own key and the relay's key are the only other keys that save there. Keep it so unless a job must touch
   another repository or start another job with its save.
+- **Accessibility scan (CN-485):** check 11 in `tests/run.js` runs axe-core (WCAG 2.1 A and AA: labels, contrast, names,
+  keyboard use) on every HQ view (`overview`, `feedback`, `agreement`, `helpdesk`, `modelexplorer`, `mismosign`, `access`,
+  `email`, `help`) and on every public page (`help/`, `sign/`, `user/`, `portal/`, `model-explorer/`; `email/` only
+  forwards), and fails on any problem. A new view or page is added to those lists. Text blue is `#1366a8` on the public
+  pages and the page's `--ink-2` / `--ink-3` on HQ; the closed right-hand panel (`#rpane`) is `visibility:hidden` so
+  keyboard focus can't reach it. The scan can't see a browser-only state such as an open pop-up, so check those by hand.
+- **Data inventory (CN-485):** `DATA-INVENTORY.md` lists the personal data kept in mismo-link-data, per
+  `DATA-RETENTION.md` in GitMISMO/mismo-connections. Update it when a data file or field with personal details is added.
