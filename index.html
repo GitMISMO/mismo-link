@@ -1699,6 +1699,58 @@ window.MLRelay = (function(){
 
 <script>
 /* ===================================================================
+   Page errors go to the health report (link-errs, Dec 12, 2026). A script
+   error or an unhandled failed promise on a signed-in screen is written
+   (quietly, no pop-up) to data/page-errors.json in mismo-link-data, through
+   the save relay. The Health report job there lists them for the Failure
+   Watcher. Kept: when, which page of the app, the message, the file and line;
+   never the person's name or email. At most 3 different errors per visit,
+   the newest 50 kept, and nothing is sent when nobody is signed in. A failure
+   to report is ignored (it must never cause another error).
+   =================================================================== */
+window.MLErrors = (function(){
+  "use strict";
+  var RELAY = "https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws", seen = {}, sent = 0, MAX = 3, KEEP = 50;
+  function clip(v, n){ return String(v == null ? "" : v).replace(/\s+/g, " ").slice(0, n); }
+  function page(){ try{ var c = document.querySelector('[data-hq][aria-current]'); return clip(c ? c.getAttribute("data-hq") : "", 40); }catch(e){ return ""; } }
+  function save(rec, tries){
+    var rs = window.ResourcesSession, tk = rs && typeof rs.token === "function" ? rs.token() : null;
+    if(!tk || !window.MLRelay) return;
+    var h = {Authorization:"Bearer " + tk, "Content-Type":"application/json"}, url = RELAY + "/mismo-link/data/page-errors";
+    MLRelay.send(url, {method:"GET", headers:h, cache:"no-store"}, {background:true}).then(function(r){
+      return r.ok ? r.json() : (r.status === 404 ? {data:null, sha:null} : null);
+    }).then(function(j){
+      if(!j) return;
+      var d = (j.data && Array.isArray(j.data.errors)) ? j.data : {errors:[]};
+      d.errors = [rec].concat(d.errors).slice(0, KEEP);
+      var body = {content:d}; if(j.sha) body.sha = j.sha;
+      return MLRelay.send(url, {method:"PUT", headers:h, cache:"no-store", body:JSON.stringify(body)}, {background:true}).then(function(r){
+        if(r.status === 409 && (tries || 0) < 2) return save(rec, (tries || 0) + 1);
+      });
+    }).catch(function(){});
+  }
+  function report(msg, src, line, col){
+    try{
+      msg = clip(msg, 300); if(!msg || /^script error\.?$/i.test(msg)) return; /* a script from another site: nothing to learn */
+      var k = msg + "|" + clip(src, 120) + "|" + line;
+      if(seen[k] || sent >= MAX) return; seen[k] = 1; sent++;
+      save({at:new Date().toISOString(), page:page(), message:msg, file:clip(String(src || "").replace(/[?#].*$/, ""), 120), line:line || null, col:col || null});
+    }catch(e){}
+  }
+  window.addEventListener("error", function(ev){
+    if(ev && ev.target && ev.target !== window) return; /* a picture or file that did not load is not a script error */
+    report(ev && ev.message, ev && ev.filename, ev && ev.lineno, ev && ev.colno);
+  });
+  window.addEventListener("unhandledrejection", function(ev){
+    var r = ev && ev.reason; if(r && (r.status === 401 || r.status === 429 || r.message === "SIGNED_OUT")) return; /* handled elsewhere: sign-in, hourly limit */
+    report("Unhandled promise failure: " + ((r && (r.message || r.error)) || r), "", null, null);
+  });
+  return {report:report};
+})();
+</script>
+
+<script>
+/* ===================================================================
    MISMO Link HQ - the beta, from four private files in mismo-link-data,
    read and saved through MISMO's save relay with the shared sign-in:
 

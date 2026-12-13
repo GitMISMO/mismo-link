@@ -19,7 +19,7 @@ email-only contacts). This page changes no data and clears nothing. The data liv
 | `progress.json` | Email, company and who sent or set up each onboarding step | A step being sent or set up |
 | `feedback.json` | Name, company and feedback text | Giving feedback, or staff updating it |
 | `settings.json` | Names and emails of staff who are notified | Staff changing the setting |
-| `emails.json`, `health-report.json` | Email wording and health status only, no personal data | None |
+| `emails.json`, `health-report.json`, `page-errors.json` | Email wording and health status only, no personal data | None |
 
 ## How long it keeps it today
 

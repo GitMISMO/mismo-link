@@ -76,6 +76,13 @@
   aren't weighed. Logs that only grow roll into one file a month: the mail-in's six-hourly tidy moves emails filed in an
   earlier month (with their `mailin/handled` lines) into `data/mailin-YYYY-MM.json`, kept, never deleted. Check 8b covers
   the page; `health.test.mjs` and `mailin.test.mjs` cover the data repository.
+- **Page errors go to the health report (link-errs, Dec 12, 2026):** `index.html` has `MLErrors` (right after `MLRelay`): a
+  script error or unhandled failed promise on the signed-in page is saved quietly through the relay to
+  `data/page-errors.json` in mismo-link-data (`{errors:[{at,page,message,file,line,col}]}`, newest first, 50 kept; no
+  names or emails; 3 different errors per visit; cross-site "Script error.", 401/429 and sign-in answers are skipped; a
+  failed report is ignored). The Health report job reads it and reports an amber `page-errors` problem for anything in
+  the last 24 hours, so the Failure Watcher sees it. The public pages (`help/`, `sign/`, `user/`, `email/`, `portal/`)
+  have no signed-in relay access, so they don't report. Check 8c in `tests/run.js` and `health.test.mjs` cover it.
 - **Date-proof checks (CN-287):** no check may assume today's date, month or year. Build sample dates from the check's own
   clock or fix the clock inside it. Prove it before going live with a change to dates:
   `MISMO_TEST_NOW=2027-02-28T23:30:00Z npm test` and `MISMO_TEST_NOW=2026-12-31T23:59:00Z npm test` (the harness runs the

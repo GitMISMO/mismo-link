@@ -270,6 +270,27 @@ const htmlFiles = () => ['index.html'].concat(fs.readdirSync(ROOT, { withFileTyp
     noErrors(s.errs); await s.close();
   });
 
+  /* 8c. Page errors go to the health report (link-errs, Dec 12, 2026): a script error or unhandled failed promise on the
+         signed-in page is saved to data/page-errors (no name or email), the same error once, handled sign-in answers never. */
+  await check('Page errors: a script error is saved to data/page-errors for the health report', async () => {
+    const s = await open(opts({ email: 'jcritchley@mismo.org', relay: (m, name) => {
+      if (m === 'GET' && name === 'page-errors') return { status: 404, body: { error: 'NOT_FOUND' } };
+    } }));
+    const puts = []; s.page.on('request', r => { if (r.method() === 'PUT' && /\/data\/page-errors/.test(r.url())) puts.push(JSON.parse(r.postData() || '{}')); });
+    await s.page.evaluate(() => {
+      MLErrors.report('Boom one', 'https://resources.mismo.org/mismo-link/index.html?x=1', 10, 2);
+      MLErrors.report('Boom one', 'https://resources.mismo.org/mismo-link/index.html?x=1', 10, 2);
+      window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { promise: Promise.resolve(), reason: Object.assign(new Error('x'), { status: 401 }) }));
+      MLErrors.report('Script error.', '', 0, 0);
+    });
+    await s.page.waitForTimeout(600);
+    expect(puts.length === 1, 'expected one saved error, got ' + puts.length + ': ' + JSON.stringify(puts));
+    const e = puts[0].content.errors[0], txt = JSON.stringify(puts[0]);
+    expect(e.message === 'Boom one' && e.file === 'https://resources.mismo.org/mismo-link/index.html' && e.line === 10 && e.at, 'record is wrong: ' + txt);
+    expect(!/jcritchley|@/.test(txt), 'a person\'s email is in the record: ' + txt);
+    await s.close();
+  });
+
   /* 9. The "I'm not a robot" check on the public forms (CN-161, Dec 3): help/, sign/ and user/ load Turnstile with
         MISMO's site key and send its token in X-Turnstile-Token. Today's relay doesn't accept that header (the browser
         refuses the send), so the form sends again without it and still goes through. CHECK_NEEDED, CHECK_FAILED and
