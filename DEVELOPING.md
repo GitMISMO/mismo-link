@@ -1,7 +1,7 @@
 # Developing MISMO Link
 
-- `index.html` is MISMO Link HQ (the team's app, behind the shared sign-in). `help/`, `sign/`, `user/` and
-  `email/` are public one-screen pages with no left menu.
+- `index.html` is MISMO Link HQ (the team's app, behind the shared sign-in). `help/`, `sign/`, `user/`,
+  `model-explorer/` and `portal/` are public pages with no left menu; `email/` only forwards to the Pilot Email tab.
 - **Checks:** `npm install`, `npx playwright install chromium`, then `npm test` (see `tests/README.md`).
   They also run on GitHub on every upload (`.github/workflows/checks.yml`, "Checks and Publish").
 - **Going live (CN-239):** run `npm test`, then push to main. "Checks and Publish" runs every check first and publishes to
@@ -50,8 +50,8 @@
   its own health; the Failure Watcher in GitMISMO/mismo-connections decides that. The "Health report" workflow in
   mismo-link-data (`.github/workflows/health.yml`, `.github/scripts/health.mjs`, checks in `health.test.mjs`; every 6
   hours and after the mail-in and Model Explorer jobs) writes `data/health-report.json` in the README format, listing only
-  what isn't fine: `mailin` (emails to linksupport@ not filed after an hour) and `model-explorer` (emails due over two
-  hours). The relay and hourly-limit lines happen only in a browser, so they stay on the page line. A new background
+  what isn't fine: `mailin` (emails to linksupport@ not filed after an hour) `model-explorer` (emails due over two
+  hours), `page-errors` and `storage` (both below). The relay and hourly-limit lines happen only in a browser, so they stay on the page line. A new background
   problem that the data can show gets a key in `health.mjs` as well as an `MLHealth.set` line.
 - **"I'm not a robot" check on the public forms (CN-161):** `help/`, `sign/` and `user/` show Cloudflare Turnstile
   (site key `0x4AAAAAAGZ04dm-MXsV7nnC`, public; IT limited it to resources.mismo.org, so the box only works there).

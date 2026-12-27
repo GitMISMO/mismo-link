@@ -9,7 +9,7 @@ MISMO Link HQ and MISMO Link's public pages, published at resources.mismo.org/mi
   `model-explorer/` (the Model Explorer application form), `portal/` (each company's own Model Explorer portal),
   `email/`.
 - Data: the private GitMISMO/mismo-link-data, read and saved through the save relay (project `mismo-link`). Its GitHub
-  workflows file linksupport@ emails as tickets, send the Model Explorer emails, and write the health report for the
-  Failure Watcher.
+  workflows file linksupport@ emails as tickets, send the Model Explorer emails and announcements, check and send the
+  agreements Brian signs for MISMO, and write the health report for the Failure Watcher.
 
 How to change it and go live: `DEVELOPING.md`. What changed: `CHANGELOG.md`. How it works for staff: Help in MISMO Link HQ.
