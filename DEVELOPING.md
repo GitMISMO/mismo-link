@@ -6,10 +6,8 @@
   They also run on GitHub on every upload (`.github/workflows/checks.yml`, "Checks and Publish").
 - **Going live (CN-239):** run `npm test`, then push to main. "Checks and Publish" runs every check first and publishes to
   resources.mismo.org/mismo-link/ only if all of them pass; a failed check publishes nothing and the live pages stay as
-  they were. **Not switched on yet (Dec 6, 2026):** that needs GitHub Pages' source set to "GitHub Actions" (Settings >
-  Pages > Source), a repository admin's setting the automation key can't change. Until then GitHub still publishes main
-  by itself, the publish jobs say so in a warning and skip, and running `npm test` before pushing is the only gate.
-  Once switched, to publish again without a change: `gh workflow run checks.yml -R GitMISMO/mismo-link`.
+  they were. GitHub Pages' source is "GitHub Actions" (Settings > Pages > Source), so this gate is on; keep it so.
+  To publish again without a change: `gh workflow run checks.yml -R GitMISMO/mismo-link`.
 - **Page safety list (CN-239):** every page (`index.html` and each folder's `index.html`) has a
   `<meta http-equiv="Content-Security-Policy">` as the first thing after `<meta charset>`, naming the only places it may
   load from and send to: itself, Google Fonts, the save relay, resources.mismo.org, and on the public pages the MISMO logo
